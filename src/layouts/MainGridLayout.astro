@@ -934,3 +934,22 @@ const hasMultipleImages =
 
 </style>
 
+
+
+<style is:global>
+    #main-grid:has([data-ee-workspace]) {
+        display: block;
+    }
+
+    #main-grid:has([data-ee-workspace]) > :is(
+        #left-sidebar-wrapper,
+        #left-sidebar-dynamic,
+        #right-sidebar-static,
+        #right-sidebar-dynamic,
+        #mobile-bottom-sidebar
+    ),
+    #main-grid:has([data-ee-workspace]) #category-bar-wrapper,
+    #swup-container:has([data-ee-workspace]) > h1.sr-only {
+        display: none;
+    }
+</style>

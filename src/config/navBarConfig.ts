@@ -11,6 +11,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		LinkPresets.Posts,
 		LinkPresets.Projects,
 		LinkPresets.CareerNavigator,
+		LinkPresets.EEIntelligence,
 		LinkPresets.Shop,
 		LinkPresets.About,
 	];
@@ -66,6 +67,13 @@ export const LinkPresets: Record<string, NavBarLink> = {
 		icon: "material-symbols:route",
 		highlight: true,
 		highlightVariant: "career",
+	},
+	EEIntelligence: {
+		name: "EE Intelligence",
+		url: "/tools/ee-intelligence/",
+		icon: "material-symbols:memory",
+		highlight: true,
+		highlightVariant: "intelligence",
 	},
 	About: {
 		name: "About",

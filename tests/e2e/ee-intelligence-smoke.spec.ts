@@ -5,10 +5,10 @@ test("EE Intelligence links Phase 2, Hardware Atlas, Case Explorer, Diagnosis an
 }) => {
 	await page.goto("/tools/ee-intelligence/");
 	await expect(
-		page.getByText("EE INTELLIGENCE", { exact: false }).first(),
+		page.locator(".ee-hero").getByRole("heading", { name: "EE Intelligence" }),
 	).toBeVisible();
 	await expect(
-		page.getByRole("link", { name: /Hardware Atlas/ }).first(),
+		page.getByRole("link", { name: /Open full Atlas/ }),
 	).toHaveAttribute("href", /hardware-atlas/);
 	await expect(
 		page.getByRole("link", { name: /Board Lab/ }).first(),

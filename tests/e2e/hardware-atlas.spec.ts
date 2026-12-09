@@ -5,7 +5,7 @@ test("hardware atlas traces GPU fault to a case and diagnosis context", async ({
 }) => {
 	await page.goto("/tools/ee-intelligence/hardware-atlas/");
 	await expect(
-		page.getByText("Hardware Atlas", { exact: true }).first(),
+		page.getByRole("heading", { name: "Hardware Atlas", exact: true }),
 	).toBeVisible();
 	await expect(
 		page.getByText("Educational Simulation — Not Live Hardware Telemetry"),

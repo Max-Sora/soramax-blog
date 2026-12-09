@@ -127,7 +127,7 @@ export const hardwareModules: HardwareModule[] = [
 		],
 		relatedCaseIds: ["case-01", "case-04", "case-06"],
 		connectedModuleIds: ["cpu", "gpu", "ram", "storage", "psu", "display"],
-		visualPosition: { x: 100, y: 92, w: 360, h: 318, shape: "rect" },
+		visualPosition: { x: 115, y: 78, w: 366, h: 278, shape: "rect" },
 		accent: "teal",
 	},
 	{
@@ -149,7 +149,7 @@ export const hardwareModules: HardwareModule[] = [
 		],
 		relatedCaseIds: ["case-05", "case-07"],
 		connectedModuleIds: ["motherboard", "ram", "cooling"],
-		visualPosition: { x: 148, y: 148, w: 98, h: 82, shape: "round" },
+		visualPosition: { x: 195, y: 116, w: 124, h: 86, shape: "round" },
 		accent: "violet",
 	},
 	{
@@ -177,7 +177,7 @@ export const hardwareModules: HardwareModule[] = [
 		],
 		relatedCaseIds: ["case-01", "case-02", "case-03", "case-08"],
 		connectedModuleIds: ["motherboard", "psu", "cooling", "display"],
-		visualPosition: { x: 132, y: 278, w: 276, h: 62, shape: "bar" },
+		visualPosition: { x: 108, y: 263, w: 342, h: 62, shape: "bar" },
 		accent: "cyan",
 	},
 	{
@@ -199,7 +199,7 @@ export const hardwareModules: HardwareModule[] = [
 		],
 		relatedCaseIds: ["case-04", "case-06"],
 		connectedModuleIds: ["motherboard", "cpu"],
-		visualPosition: { x: 282, y: 136, w: 26, h: 112, shape: "bar" },
+		visualPosition: { x: 344, y: 104, w: 82, h: 128, shape: "bar" },
 		accent: "amber",
 	},
 	{
@@ -215,7 +215,7 @@ export const hardwareModules: HardwareModule[] = [
 		symptomIds: ["disk-slowness", "boot-failure", "application-crash"],
 		relatedCaseIds: ["case-05"],
 		connectedModuleIds: ["motherboard", "cpu"],
-		visualPosition: { x: 314, y: 252, w: 102, h: 22, shape: "bar" },
+		visualPosition: { x: 193, y: 212, w: 143, h: 37, shape: "bar" },
 		accent: "teal",
 	},
 	{
@@ -236,7 +236,7 @@ export const hardwareModules: HardwareModule[] = [
 		],
 		relatedCaseIds: ["case-02", "case-07"],
 		connectedModuleIds: ["motherboard", "gpu", "cooling"],
-		visualPosition: { x: 490, y: 332, w: 180, h: 102, shape: "rect" },
+		visualPosition: { x: 125, y: 377, w: 217, h: 53, shape: "rect" },
 		accent: "amber",
 	},
 	{
@@ -257,7 +257,7 @@ export const hardwareModules: HardwareModule[] = [
 		],
 		relatedCaseIds: ["case-07"],
 		connectedModuleIds: ["cpu", "fans"],
-		visualPosition: { x: 132, y: 116, w: 130, h: 26, shape: "bar" },
+		visualPosition: { x: 205, y: 122, w: 103, h: 64, shape: "bar" },
 		accent: "violet",
 	},
 	{
@@ -273,7 +273,7 @@ export const hardwareModules: HardwareModule[] = [
 		symptomIds: ["overheating", "excessive-fan-noise", "stuttering"],
 		relatedCaseIds: ["case-07"],
 		connectedModuleIds: ["cooling", "gpu", "psu"],
-		visualPosition: { x: 528, y: 102, w: 86, h: 86, shape: "round" },
+		visualPosition: { x: 495, y: 103, w: 65, h: 65, shape: "round" },
 		accent: "teal",
 	},
 	{
@@ -294,7 +294,7 @@ export const hardwareModules: HardwareModule[] = [
 		],
 		relatedCaseIds: ["case-01", "case-03", "case-08"],
 		connectedModuleIds: ["gpu", "motherboard"],
-		visualPosition: { x: 650, y: 240, w: 60, h: 42, shape: "port" },
+		visualPosition: { x: 51, y: 266, w: 57, h: 56, shape: "port" },
 		accent: "cyan",
 	},
 ];

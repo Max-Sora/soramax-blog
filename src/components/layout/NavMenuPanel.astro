@@ -89,6 +89,10 @@ function isCurrent(link: NavBarLink): boolean {
 </div>
 
 <style>
+	#nav-menu-panel.float-panel-closed {
+		visibility: hidden;
+	}
+
     @reference "../../styles/main.css";
 
     .mobile-submenu {
@@ -216,6 +220,20 @@ function isCurrent(link: NavBarLink): boolean {
 		.mobile-link-highlight {
 			transition: none;
 		}
+	}
+
+	.mobile-link-highlight.mobile-link-highlight-intelligence,
+	:global(.dark) .mobile-link-highlight.mobile-link-highlight-intelligence {
+		color: #f0fdfa;
+		background: linear-gradient(132deg, #15556d, #09685f);
+		box-shadow: 0 6px 16px rgb(13 148 136 / 0.2);
+	}
+	.mobile-link-highlight.mobile-link-highlight-intelligence:hover {
+		filter: brightness(1.12);
+	}
+	.mobile-link-highlight.mobile-link-highlight-intelligence:focus-visible {
+		outline: 2px solid #2dd4bf;
+		outline-offset: 2px;
 	}
 </style>
 

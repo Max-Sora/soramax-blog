@@ -33,7 +33,7 @@ const hasChildren = processedLink.children && processedLink.children.length > 0;
 	{hasChildren ? (
 		<button 
 			class:list={[
-				"btn-plain scale-animation rounded-lg h-10 font-bold px-4 pr-8 active:scale-95 dropdown-trigger relative",
+				"btn-plain scale-animation rounded-lg h-10 font-bold whitespace-nowrap px-2.5 2xl:px-4 pr-8 active:scale-95 dropdown-trigger relative",
 				processedLink.highlight && `nav-link-highlight nav-link-highlight-${processedLink.highlightVariant ?? "default"}`,
 					 isCurrent && "nav-link-current",
 			]}
@@ -71,7 +71,7 @@ const hasChildren = processedLink.children && processedLink.children.length > 0;
 			href={processedLink.external ? processedLink.url : url(processedLink.url)} 
 			target={processedLink.external ? "_blank" : null}
 			class:list={[
-				"btn-plain scale-animation rounded-lg h-10 font-bold px-4 active:scale-95",
+				"btn-plain scale-animation rounded-lg h-10 font-bold whitespace-nowrap px-2.5 2xl:px-4 active:scale-95",
 				processedLink.highlight && `nav-link-highlight nav-link-highlight-${processedLink.highlightVariant ?? "default"}`,
 					 isCurrent && "nav-link-current",
 			]}
@@ -236,6 +236,20 @@ const hasChildren = processedLink.children && processedLink.children.length > 0;
 		.dropdown-container {
 			@apply hidden;
 		}
+	}
+
+	.nav-link-highlight.nav-link-highlight-intelligence,
+	:global(.dark) .nav-link-highlight.nav-link-highlight-intelligence {
+		color: #f0fdfa;
+		background: linear-gradient(132deg, #15556d, #09685f);
+		box-shadow: 0 6px 16px rgb(13 148 136 / 0.2);
+	}
+	.nav-link-highlight.nav-link-highlight-intelligence:hover {
+		filter: brightness(1.12);
+	}
+	.nav-link-highlight.nav-link-highlight-intelligence:focus-visible {
+		outline: 2px solid #2dd4bf;
+		outline-offset: 2px;
 	}
 </style>
 

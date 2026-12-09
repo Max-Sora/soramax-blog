@@ -99,20 +99,20 @@ function evidenceLabels(
 					Describe the hardware problem
 					<textarea bind:value={description} on:input={() => (submitted = false)} maxlength="2000" placeholder="Example: After swapping GPU, my PC black screens under load."></textarea>
 				</label>
-				<label>Module <span>(optional)</span>
+				<label><span>Module <small>(optional)</small></span>
 					<select bind:value={moduleId} on:change={() => { failureId = ""; submitted = false; }}>
 						<option value="">Infer from description</option>
 						{#each hardwareModules as item}<option value={item.id}>{item.name} · {item.nameZh}</option>{/each}
 					</select>
 				</label>
-				<label>Observed symptom <span>(optional)</span>
+				<label><span>Observed symptom <small>(optional)</small></span>
 					<select bind:value={symptomId} on:change={() => { failureId = ""; submitted = false; }}>
 						<option value="">Infer from description</option>
 						{#each symptoms as item}<option value={item.id}>{item.title}</option>{/each}
 					</select>
 				</label>
 				{#if symptomId || failureId}
-					<label>Working hypothesis <span>(optional)</span>
+					<label><span>Working hypothesis <small>(optional)</small></span>
 						<select bind:value={failureId} on:change={() => (submitted = false)}>
 							<option value="">Keep hypotheses open</option>
 							{#if failureId && !candidateFailures.some((item) => item.id === failureId)}
@@ -191,7 +191,7 @@ function evidenceLabels(
 	@media (max-width: 800px) { .diagnosis-header { align-items: start; flex-direction: column; }.header-links { justify-items: start; }.diagnosis-grid { grid-template-columns: 1fr; }.mini-case-grid { grid-template-columns: repeat(2, 1fr); } }
 	@media (max-width: 560px) { .diagnosis-shell { width: min(100% - 1rem, 760px); }.panel-heading, .section-heading { display: grid; }.secondary { justify-self: start; }.mini-case-grid { grid-template-columns: 1fr; } }
 
-	.context-form label span { color: var(--diag-muted); }
+	.context-form label small { margin-inline-start: .2rem; font-size: .76em; }
 	.context-form textarea::placeholder { color: var(--diag-muted); opacity: 1; }
 	.context-form label:first-child { margin-bottom: .2rem; }
 	.run-button { min-height: 2.8rem; font-size: .82rem; }

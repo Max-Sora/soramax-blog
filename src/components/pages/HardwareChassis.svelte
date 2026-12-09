@@ -52,7 +52,6 @@ function activate(event: KeyboardEvent, id: HardwareModuleId) {
 		<path d="M 65 357 H 553 V 438 H 65 Z" class="bay" />
 		<path d="M 78 443 v 9 h 45 v -9 M 491 443 v 9 h 45 v -9" class="foot" />
 		<path d="M 49 58 H 569 M 566 69 V 427 M 86 69 V 260 M 86 324 V 427" class="rail" />
-		<path d="M 580 133 H 552 M 560 125 l -8 8 8 8 M 580 214 H 552 M 560 206 l -8 8 8 8 M 88 135 H 20 M 28 127 l -8 8 8 8" class="airflow" />
 		<text x="66" y="24" class="frame-label">REAR · EXHAUST</text>
 		<text x="554" y="24" text-anchor="end" class="frame-label">FRONT · INTAKE</text>
 
@@ -136,6 +135,7 @@ function activate(event: KeyboardEvent, id: HardwareModuleId) {
 				{/if}
 			</g>
 		{/each}
+		<path d="M 588 135 H 548 M 556 127 l -8 8 8 8 M 588 216 H 548 M 556 208 l -8 8 8 8 M 48 135 H 20 M 28 127 l -8 8 8 8" class="airflow" />
 	</svg>
 	<figcaption>Simplified ATX Layout — Educational Illustration</figcaption>
 </figure>

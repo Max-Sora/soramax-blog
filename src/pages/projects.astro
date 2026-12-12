@@ -1,67 +1,208 @@
 ---
+import { Image } from "astro:assets";
+import atlasPreview from "@/assets/images/ee-intelligence-atlas-preview.webp";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getTagUrl } from "@/utils/url-utils";
 
+const repository = "https://github.com/Max-Sora/soramax-blog";
+const intelligence = "/tools/ee-intelligence/";
 const projects = [
 	{
+		id: "career-navigator",
 		name: "Career Navigator",
-		status: "Live tool",
+		type: "Planning tool",
 		description:
-			"Reverse-plan a target role into evidence, an editable roadmap, and manual application tracking.",
-		href: "/tools/career-navigator/",
-		label: "Open tool",
+			"Work backward from a target engineering role. Compare a job description with your coursework and project experience, then turn the gaps into an editable roadmap.",
+		demo: "/tools/career-navigator/",
+		source: `${repository}/tree/main/src/lib/career-navigator`,
 	},
 	{
-		name: "EE Intelligence",
-		status: "Live public demo",
+		id: "housex",
+		name: "HouseX",
+		type: "UCI hackathon team project",
 		description:
-			"Explore provenance-aware event intelligence, engineering cases, hardware diagnosis, and leakage-safe signal experiments.",
-		href: "/tools/ee-intelligence/",
-		label: "Open tool",
+			"Preview gaps in an Irvine housing permit package. The prototype extracts evidence from plan sheets and uses a rule engine to flag missing documents and possible corrections with source links.",
+		demo: "https://housex-team.vercel.app",
+		source: "https://github.com/Max-Sora/HouseX",
 	},
-	{
-		name: "Hardware and PC Builds",
-		status: "Ongoing notes",
-		description:
-			"PC building, firmware tuning, troubleshooting, and practical hardware experiments documented as posts.",
-		href: "/posts/?tag=Hardware",
-		label: "Browse posts",
-	},
-	{
-		name: "Servers and Networking",
-		status: "Ongoing notes",
-		description:
-			"Home server deployment, Linux services, networking, and self-hosting experiments.",
-		href: "/posts/?tag=Servers",
-		label: "Browse posts",
-	},
-	{
-		name: "Embedded Prototypes",
-		status: "Ongoing notes",
-		description:
-			"Arduino, ESP32, embedded systems, and small hardware prototypes built while learning by iteration.",
-		href: "/posts/?tag=Embedded%20Systems",
-		label: "Browse posts",
-	},
+];
+
+const notes = [
+	{ name: "Hardware and PC Builds", tag: "Hardware" },
+	{ name: "Servers and Networking", tag: "Servers" },
+	{ name: "Embedded Prototypes", tag: "Embedded Systems" },
 ];
 ---
 
-<MainGridLayout title="Projects" description="Hardware, server, software, and public engineering tools.">
-	<div class="card-base p-8">
-		<p class="text-lg">A single entry point for the tools, experiments, and engineering notes I am actively building.</p>
-	</div>
-	<div class="mt-6 grid gap-4 md:grid-cols-2">
-		{projects.map((project) => (
-			<a href={project.href} class="card-base group block p-6 transition hover:-translate-y-1">
-				<div class="flex items-start justify-between gap-4">
-					<div>
-						<p class="text-xs font-bold tracking-[0.16em] text-[var(--primary)]">{project.status}</p>
-						<h2 class="mt-2 text-xl font-semibold">{project.name}</h2>
-						<p class="mt-3 text-[var(--content-meta)]">{project.description}</p>
-						<span class="mt-5 inline-block text-sm font-semibold text-[var(--primary)]">{project.label}</span>
-					</div>
-					<span class="text-xl text-[var(--primary)] transition group-hover:translate-x-1">-&gt;</span>
+<MainGridLayout title="Engineering projects" description="Engineering projects by Max Tang, with live demos and source code.">
+	<div class="project-showcase" lang="en">
+		<header class="card-base p-6 sm:p-8">
+			<p class="text-3xl font-bold tracking-tight sm:text-4xl" aria-hidden="true">Engineering projects</p>
+			<p class="mt-3 max-w-xl text-[var(--content-meta)]">
+				I’m Max Tang, an electrical engineering student at UC Irvine. I build tools for hardware troubleshooting and engineering workflows.
+			</p>
+		</header>
+
+		<section id="ee-intelligence" class="card-base featured mt-5 p-6 sm:p-8" aria-labelledby="ee-title">
+			<div class="featured-copy">
+				<p class="eyebrow">Hardware troubleshooting</p>
+				<h2 id="ee-title" class="mt-2 text-3xl font-bold tracking-tight">EE Intelligence</h2>
+				<p class="mt-3 text-[var(--content-meta)]">
+					A PC can lose display for several different reasons. EE Intelligence turns a symptom into a set of plausible causes and suggests what to measure, inspect, or swap next.
+				</p>
+				<p class="mt-3 text-sm text-[var(--content-meta)]">
+					I built an interactive component atlas and a case-based diagnostic workflow. The public demo uses example cases and ranks matches with retrieval and rules.
+				</p>
+				<div class="project-links mt-5">
+					<a class="project-link primary-link" href={intelligence}>Open EE Intelligence</a>
+					<a class="project-link" href={`${repository}/tree/main/src/lib/ee-intelligence`}>Source code</a>
 				</div>
+			</div>
+			<a class="atlas-preview" href={`${intelligence}hardware-atlas/`}>
+				<Image src={atlasPreview} alt="Hardware Atlas screenshot showing a PC diagram and the GPU inspector" loading="eager" />
+				<span>Explore the Hardware Atlas <span aria-hidden="true">→</span></span>
 			</a>
-		))}
+			<div class="feature-links">
+				<a href={`${intelligence}case-explorer/`}>Case Explorer</a>
+				<a href={`${intelligence}diagnosis/`}>Try a diagnosis</a>
+				<a href="/posts/building-ee-intelligence-my-personal-engineering-ai-agent/">Build notes</a>
+			</div>
+		</section>
+
+		<div class="mt-5 grid gap-5 sm:grid-cols-2">
+			{projects.map((project) => (
+				<article id={project.id} class="card-base flex flex-col p-6">
+					<p class="eyebrow">{project.type}</p>
+					<h2 class="mt-2 text-xl font-bold">{project.name}</h2>
+					<p class="mb-5 mt-3 grow text-sm text-[var(--content-meta)]">{project.description}</p>
+					<div class="project-links">
+						<a class="project-link primary-link" href={project.demo} aria-label={`Open ${project.name} demo`}>Open demo</a>
+						<a class="project-link" href={project.source} aria-label={`View ${project.name} source code`}>Source code</a>
+					</div>
+				</article>
+			))}
+		</div>
+
+		<section class="card-base mt-5 p-6" aria-labelledby="notes-title">
+			<h2 id="notes-title" class="text-lg font-bold">Engineering notes</h2>
+			<ul class="feature-links notes-links mt-3">
+				{notes.map((note) => <li><a href={getTagUrl(note.tag)}>{note.name}</a></li>)}
+			</ul>
+		</section>
 	</div>
 </MainGridLayout>
+
+<style>
+	.project-showcase {
+		container-type: inline-size;
+	}
+
+	.featured {
+		display: grid;
+		gap: 1.5rem;
+		border: 1px solid var(--line-divider);
+	}
+
+	.featured-copy {
+		align-self: center;
+	}
+
+	.eyebrow {
+		color: var(--content-meta);
+		font-size: 0.75rem;
+		font-weight: 650;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.project-links,
+	.feature-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem 1rem;
+		align-items: center;
+	}
+
+	.project-link {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		padding: 0.5rem 0.85rem;
+		border: 1px solid var(--line-divider);
+		border-radius: 0.65rem;
+		font-size: 0.875rem;
+		font-weight: 650;
+	}
+
+	.primary-link {
+		background: var(--btn-regular-bg);
+		color: var(--btn-content);
+		border-color: transparent;
+	}
+
+	.project-link:hover {
+		background: var(--btn-regular-bg-hover);
+	}
+
+	.atlas-preview {
+		align-self: center;
+		overflow: hidden;
+		border: 1px solid #284653;
+		border-radius: 0.9rem;
+		background: #0d202a;
+		color: #d2f6ff;
+	}
+
+	.atlas-preview img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.atlas-preview > span {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding: 0.85rem 1rem;
+		border-top: 1px solid #284653;
+		font-size: 0.875rem;
+		font-weight: 650;
+	}
+
+	.atlas-preview:hover > span,
+	.feature-links a:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.featured .feature-links {
+		grid-column: 1 / -1;
+		border-top: 1px solid var(--line-divider);
+		padding-top: 1rem;
+	}
+
+	.feature-links a {
+		display: inline-flex;
+		min-height: 2rem;
+		align-items: center;
+		color: var(--btn-content);
+		font-size: 0.875rem;
+		font-weight: 650;
+	}
+
+	.notes-links {
+		list-style: none;
+		padding: 0;
+	}
+
+	.project-showcase a:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 3px;
+	}
+
+	@container (min-width: 630px) {
+		.featured {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
+	}
+</style>

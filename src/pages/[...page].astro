@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 import Pagination from "@/components/common/Pagination.astro";
+import Explore from "@/components/hardware/Explore.astro";
 import PostPage from "@/components/layout/PostPage.astro";
 import ShopPromo from "@/components/shop/ShopPromo.astro";
 import { siteConfig } from "@/config";
@@ -20,7 +21,14 @@ const len = page.data.length;
 ---
 
 <MainGridLayout>
+	{page.currentPage === 1 && (
+		<a class="card-base flex items-center justify-between gap-3 px-5 py-3 mb-4 font-bold" href="/hardware/" data-no-swup>
+			<span>Hardware Projects</span>
+			<span class="text-sm text-[var(--content-meta)]">7 engineering studies →</span>
+		</a>
+	)}
 	{page.currentPage === 1 && <ShopPromo />}
+	{page.currentPage === 1 && <Explore />}
   <PostPage page={page} />
   {
     page.total > page.size && (

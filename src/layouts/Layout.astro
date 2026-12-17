@@ -39,6 +39,7 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
+	shareImage?: string;
 }
 
 let { title, description, lang, setOGTypeArticle, postSlug } = Astro.props;
@@ -70,7 +71,8 @@ if (title) {
 		: siteConfig.title;
 }
 
-let ogImageUrl: string | undefined;
+const { shareImage } = Astro.props;
+let ogImageUrl = shareImage ? new URL(shareImage, Astro.site).href : undefined;
 if (siteConfig.post.generateOgImages && postSlug) {
 	ogImageUrl = new URL(`/og/${postSlug}.png`, Astro.site).toString();
 }
@@ -130,6 +132,8 @@ const siteLang = lang.replace("_", "-");
     }
     <meta name="author" content={profileConfig.name} />
 
+    {shareImage && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    {shareImage && <meta name="twitter:image" content={ogImageUrl} />}
     <meta property="og:site_name" content={siteConfig.title} />
     <meta property="og:url" content={Astro.url} />
     <meta property="og:title" content={pageTitle} />

@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import atlasPreview from "@/assets/images/ee-intelligence-atlas-preview.webp";
+import Explore from "@/components/hardware/Explore.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getTagUrl } from "@/utils/url-utils";
 
@@ -68,6 +69,8 @@ const notes = [
 				<a href="/posts/building-ee-intelligence-my-personal-engineering-ai-agent/">Build notes</a>
 			</div>
 		</section>
+
+		<div class="mt-5"><Explore /></div>
 
 		<div class="mt-5 grid gap-5 sm:grid-cols-2">
 			{projects.map((project) => (

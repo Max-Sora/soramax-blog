@@ -1,0 +1,70 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import Gallery from "@/components/hardware/Gallery.astro";
+import Plate from "@/components/hardware/Plate.astro";
+import { projects } from "@/data/hardware";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+
+export const getStaticPaths = (() =>
+	projects.map((project) => ({
+		params: { slug: project.slug },
+		props: { project },
+	}))) satisfies GetStaticPaths;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { project: p } = Astro.props;
+const related = projects.find((project) => project.slug === p.related);
+if (!related) throw new Error(`Unknown project ${p.related}`);
+const [headers, ...rows] = p.table;
+---
+<MainGridLayout title={p.title} description={p.result} shareImage={`/hardware-media/share-${p.slug}.jpg`}>
+	<Gallery>
+		<article class="hw-box card-base hw-detail">
+			<header class="hw-head">
+				<a href="/hardware/" data-no-swup>← Hardware Projects</a>
+				<h2>{p.title}</h2>
+			</header>
+			<div class="hw-hero">
+				<Plate art={p.cover} priority />
+				<div>
+					<p class="hw-label">{p.evidence}</p>
+					<h3>{p.question}</h3>
+					<p class="hw-result">{p.result}</p>
+					<p class="hw-scope">{p.scope}</p>
+				</div>
+			</div>
+			<section class="hw-body">
+				<h3>Design & verification</h3>
+				<p>{p.design}</p>
+				{(p.slug === "buck" || p.slug === "autotest") && <Plate art={p.figures[0]} />}
+				<p>{p.method}</p>
+				{p.slug === "autotest" ? (
+					<div class="hw-reports">
+						<div class="hw-switch" role="group" aria-label="Report source">
+							<button type="button" data-report="synthetic" aria-pressed="true">Synthetic data · 120</button>
+							<button type="button" data-report="simulation" aria-pressed="false">Simulation replay · 180</button>
+						</div>
+						{p.figures.slice(1).map((art) => <div id={art.id}><Plate art={art} /></div>)}
+					</div>
+				) : p.figures.slice(p.slug === "buck" ? 1 : 0).map((art) => <Plate art={art} />)}
+				<h3>What the results show</h3>
+				<p>{p.conclusion}</p>
+				<details>
+					<summary>Test conditions & data</summary>
+					<p>{p.conditions}</p>
+					<table aria-label={p.title + " results"}>
+						<thead><tr>{headers.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+						<tbody>{rows.map(([name, before, after]) => <tr><th scope="row">{name}</th><td>{before}</td><td>{after}</td></tr>)}</tbody>
+					</table>
+				</details>
+				<h3>What to verify next</h3>
+				<p>{p.next}</p>
+				<a class="hw-link" href={p.reference[1]}>{p.reference[0]} ↗</a>
+				{p.slug === "rtl" && <a class="hw-link" href="/tools/ee-intelligence/hardware-atlas/">Explore storage in Hardware Atlas →</a>}
+			</section>
+		</article>
+		<nav class="hw-box card-base hw-foot" aria-label="Related projects">
+			<a class="hw-link" data-no-swup href="/hardware/">← All hardware projects</a>
+			<a class="hw-link" data-no-swup href={`/hardware/${related.slug}/`}>{related.title} →</a>
+		</nav>
+	</Gallery>
+</MainGridLayout>

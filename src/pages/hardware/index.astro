@@ -1,0 +1,43 @@
+---
+import Gallery from "@/components/hardware/Gallery.astro";
+import Plate from "@/components/hardware/Plate.astro";
+import { projects } from "@/data/hardware";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+
+const [lead, ...rest] = projects;
+---
+<MainGridLayout title="Hardware Projects" description="Seven electrical engineering projects by Max Tang, from a four-layer buck converter to RTL packet verification, analog layout and RF stability." shareImage="/hardware-media/share-index.jpg">
+	<Gallery>
+		<div class="hw-box card-base">
+			<header class="hw-head">
+				<a href="/projects/">← Projects</a>
+				<h2>Hardware Projects</h2>
+			</header>
+			<article class="hw-hero">
+				<Plate art={lead.cover} priority />
+				<div>
+					<p class="hw-label">{lead.evidence}</p>
+					<h3>{lead.question}</h3>
+					<p class="hw-result">{lead.result}</p>
+					<a href="/hardware/buck/" data-no-swup class="hw-link">{lead.title} →</a>
+				</div>
+			</article>
+		</div>
+		<div class="hw-list">
+			{rest.map((p) => (
+				<article class="hw-box card-base">
+					<Plate art={p.cover} compact />
+					<div>
+						<p class="hw-label">{p.evidence}</p>
+						<h3><a href={`/hardware/${p.slug}/`} data-no-swup>{p.title} <span aria-hidden="true">→</span></a></h3>
+						<p class="hw-result">{p.result}</p>
+					</div>
+				</article>
+			))}
+		</div>
+		<footer class="hw-box card-base hw-foot">
+			<p>Across all seven projects, 109 software tests passed in the recorded regression runs. The studies use CAD, simulation and modeled data.</p>
+			<a class="hw-link" href="/tools/ee-intelligence/">Explore EE Intelligence →</a>
+		</footer>
+	</Gallery>
+</MainGridLayout>

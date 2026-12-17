@@ -1,0 +1,27 @@
+---
+import type { Figure } from "@/data/hardware";
+import Artwork from "./Artwork.astro";
+
+interface Props {
+	art: Figure;
+	priority?: boolean;
+	compact?: boolean;
+}
+const { art, priority, compact } = Astro.props;
+---
+<figure class="hw-plate">
+	<a data-hw-zoom data-no-swup href={`/hardware-media/${art.id}${art.photo ? "-1600.webp" : ".svg"}`} aria-label={`Enlarge figure. ${art.alt}`}>
+		<Artwork art={art} priority={priority} />
+	</a>
+	<figcaption>
+		{!compact && art.caption}
+		<button type="button" data-enlarge aria-label={`Enlarge ${art.alt}`}>Zoom <span aria-hidden="true">↗</span></button>
+	</figcaption>
+</figure>
+<style>
+	figure {min-width:0}
+	a{display:block;border-radius:.8rem;overflow:hidden;cursor:zoom-in;outline-offset:4px}
+	figcaption{font-size:.95rem;line-height:1.5;color:var(--content-meta);margin-top:.7rem}
+	button{color:var(--hw-accent);font-weight:700;cursor:zoom-in;display:none;white-space:nowrap;padding:0 .2em}
+	:global(hardware-gallery:defined) button {display:inline}
+</style>

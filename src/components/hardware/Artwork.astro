@@ -1,0 +1,24 @@
+---
+import type { Figure } from "@/data/hardware";
+
+interface Props {
+	art: Figure;
+	priority?: boolean;
+	compact?: boolean;
+}
+const { art, priority, compact } = Astro.props;
+const path = `/hardware-media/${art.id}`;
+---
+<picture>
+	{!compact && art.id === "lane" && <source media="(max-width: 540px)" srcset="/hardware-media/lane-stack.svg" width="400" height="798" />}
+	<img
+		src={art.photo ? path + "-800.webp" : path + ".svg"}
+		srcset={art.photo ? path + "-800.webp 800w, " + path + "-1600.webp 1600w" : undefined}
+		sizes={art.photo ? "(min-width: 840px) 720px, 100vw" : undefined}
+		width="800" height={art.height ?? 480} alt={art.alt}
+		loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : "auto"} decoding="async"
+	/>
+</picture>
+<style>
+	picture, img {display:block;width:100%;height:auto}
+</style>

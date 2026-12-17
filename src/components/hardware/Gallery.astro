@@ -1,0 +1,63 @@
+---
+import "@/styles/hardware.css";
+---
+<hardware-gallery class="hw" data-pagefind-body>
+	<slot />
+	<dialog data-pagefind-ignore aria-label="Enlarged figure">
+		<div class="hw-controls">
+			<button type="button" data-size>Zoom in</button>
+			<button type="button" data-close>Close ×</button>
+		</div>
+		<div class="hw-canvas" tabindex="0" role="region" aria-label="Figure. Use arrow keys to pan when zoomed."></div>
+	</dialog>
+</hardware-gallery>
+<script>
+	class HardwareGallery extends HTMLElement {
+		connectedCallback() {
+			const dialog = this.querySelector("dialog")!;
+			const canvas = this.querySelector<HTMLElement>(".hw-canvas")!;
+			const size = dialog.querySelector<HTMLButtonElement>("[data-size]")!;
+			let trigger: HTMLElement | undefined;
+			const resize = (large: boolean) => {
+				canvas.classList.toggle("large", large);
+				size.textContent = large ? "Fit to screen" : "Zoom in";
+				canvas.scrollTo(0, 0);
+			};
+			dialog.onclose = () => {
+				canvas.replaceChildren();
+				trigger?.focus({ preventScroll: true });
+			};
+			this.onclick = (event) => {
+				if (!(event.target instanceof Element)) return;
+				const target = event.target;
+				const zoom = target.closest<HTMLElement>("[data-hw-zoom], [data-enlarge]");
+				if (zoom) {
+					const link = zoom.closest("figure")!.querySelector<HTMLAnchorElement>("[data-hw-zoom]")!;
+					event.preventDefault();
+					trigger = zoom;
+					const img = new Image();
+					img.alt = link.querySelector("img")!.alt;
+					img.src = link.href;
+					canvas.replaceChildren(img);
+					dialog.showModal();
+					resize(window.innerWidth < 760);
+				}
+				if (target === dialog || target.closest("[data-close]")) dialog.close();
+				if (target === size || target.closest(".hw-canvas img")) {
+					resize(!canvas.classList.contains("large"));
+					canvas.focus();
+				}
+				const tab = target.closest<HTMLButtonElement>("[data-report]");
+				if (tab) {
+					for (const button of this.querySelectorAll<HTMLButtonElement>("[data-report]")) {
+						button.setAttribute("aria-pressed", String(button === tab));
+						const panel = this.querySelector<HTMLElement>("#" + button.dataset.report)!;
+						panel.hidden = button !== tab;
+					}
+				}
+			};
+			this.querySelector<HTMLButtonElement>("[data-report]")?.click();
+		}
+	}
+	if (!customElements.get("hardware-gallery")) customElements.define("hardware-gallery", HardwareGallery);
+</script>

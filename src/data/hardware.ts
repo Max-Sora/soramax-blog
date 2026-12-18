@@ -7,6 +7,7 @@ export type Figure = {
 };
 type Project = {
 	slug: string;
+	repo: string;
 	title: string;
 	area: string;
 	evidence: string;
@@ -27,6 +28,7 @@ type Project = {
 export const projects: Project[] = [
 	{
 		slug: "buck",
+		repo: "https://github.com/Max-Sora/buck-converter-pcb",
 		title: "12 V to 5 V Buck Converter",
 		area: "Power electronics",
 		evidence: "KiCad · ngspice",
@@ -99,6 +101,7 @@ export const projects: Project[] = [
 	},
 	{
 		slug: "rtl",
+		repo: "https://github.com/Max-Sora/rtl-storage-datapath",
 		title: "RTL Storage Datapath & CRC-32",
 		area: "Digital design",
 		evidence: "RTL simulation · FPGA routing",
@@ -144,6 +147,7 @@ export const projects: Project[] = [
 	},
 	{
 		slug: "autotest",
+		repo: "https://github.com/Max-Sora/hardware-test-automation",
 		title: "Automated Test & Report Pipeline",
 		area: "Test engineering",
 		evidence: "Synthetic data · Simulation replay",
@@ -204,6 +208,7 @@ export const projects: Project[] = [
 	},
 	{
 		slug: "ddr",
+		repo: "https://github.com/Max-Sora/ddr3l-byte-lane-routing",
 		title: "DDR3L Byte-Lane Routing",
 		area: "Signal integrity",
 		evidence: "KiCad geometry · Delay estimate",
@@ -251,6 +256,7 @@ export const projects: Project[] = [
 	},
 	{
 		slug: "cmos",
+		repo: "https://github.com/Max-Sora/sky130-cmos-current-mirror",
 		title: "SKY130A CMOS Current Mirror",
 		area: "Analog layout",
 		evidence: "GDS readback · SPICE",
@@ -298,6 +304,7 @@ export const projects: Project[] = [
 	},
 	{
 		slug: "rf",
+		repo: "https://github.com/Max-Sora/rf-amplifier-matching",
 		title: "RF Matching & Stability",
 		area: "RF design",
 		evidence: "Two-port analysis · Model sweeps",
@@ -351,6 +358,7 @@ export const projects: Project[] = [
 	},
 	{
 		slug: "pump",
+		repo: "https://github.com/Max-Sora/pump-scheduling-optimization",
 		title: "Pump Scheduling Under Time-of-Use Pricing",
 		area: "Energy systems",
 		evidence: "Synthetic demand · Linear optimization",

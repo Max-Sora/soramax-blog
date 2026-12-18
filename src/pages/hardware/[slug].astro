@@ -22,6 +22,7 @@ const [headers, ...rows] = p.table;
 			<header class="hw-head">
 				<a href="/hardware/" data-no-swup>← Hardware Projects</a>
 				<h2>{p.title}</h2>
+				<a data-no-swup class="hw-link" href={p.repo}>View on GitHub ↗</a>
 			</header>
 			<div class="hw-hero">
 				<Plate art={p.cover} priority />

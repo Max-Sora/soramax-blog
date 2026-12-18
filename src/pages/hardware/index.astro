@@ -12,6 +12,7 @@ const [lead, ...rest] = projects;
 			<header class="hw-head">
 				<a href="/projects/">← Projects</a>
 				<h2>Hardware Projects</h2>
+				<a data-no-swup href="https://github.com/Max-Sora">GitHub profile ↗</a>
 			</header>
 			<article class="hw-hero">
 				<Plate art={lead.cover} priority />
@@ -20,6 +21,7 @@ const [lead, ...rest] = projects;
 					<h3>{lead.question}</h3>
 					<p class="hw-result">{lead.result}</p>
 					<a href="/hardware/buck/" data-no-swup class="hw-link">{lead.title} →</a>
+					<p><a data-no-swup class="hw-link" href={lead.repo}>View on GitHub ↗</a></p>
 				</div>
 			</article>
 		</div>
@@ -31,6 +33,7 @@ const [lead, ...rest] = projects;
 						<p class="hw-label">{p.evidence}</p>
 						<h3><a href={`/hardware/${p.slug}/`} data-no-swup>{p.title} <span aria-hidden="true">→</span></a></h3>
 						<p class="hw-result">{p.result}</p>
+						<a data-no-swup class="hw-link" href={p.repo}>View on GitHub ↗</a>
 					</div>
 				</article>
 			))}

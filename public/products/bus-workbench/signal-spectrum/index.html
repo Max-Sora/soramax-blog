@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src data:; media-src 'none'; base-uri 'none'; form-action 'none'">
+<title>双通道频谱与相位校验</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="spectrum.css">
+<script defer src="spectrum.js"></script>
+<script defer src="signals.js"></script>
+<script defer src="plot.js"></script>
+<script defer src="app.js"></script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../product.css"><script defer src="../ee.js"></script><script defer src="../bridge.js"></script></head>
+<body data-pagefind-body data-lab="signal-spectrum"><div class="topline"><nav><b>离线仿真 / 工程实验</b><a data-no-swup href="../">波形检查</a><a data-no-swup href="../capture-import/">采集导入</a><a data-no-swup href="../virtual-i2c/">虚拟主从</a><a data-no-swup href="../can-lab/">CAN 仲裁</a><a data-no-swup href="../parts-selection/">元件组合</a><a data-no-swup aria-current="page" href="../signal-spectrum/">频谱相位</a><a href="/projects/" data-no-swup class="global">Projects</a><a href="/tools/" data-no-swup class="global">Tools</a></nav></div>
+<header>
+  <div class="brand"><strong>SCOPE</strong><h1>双通道频谱与相位</h1></div>
+  <span class="offline">离线计算</span>
+  <select id="preset" aria-label="选择仿真样例">
+    <option value="" disabled>切换仿真样例</option>
+    <option value="normal" selected>非整频点 · B 滞后</option>
+    <option value="lead">非整频点 · B 超前</option>
+    <option value="mismatch">异频对照</option>
+    <option value="weak">强噪声对照</option>
+    <option value="flat">B 路平直</option>
+  </select>
+  <button class="primary" id="open">↑ 导入 CSV</button>
+  <input type="file" id="file" accept=".csv" hidden>
+</header>
+<div class="utility"><details><summary>操作与原理</summary><p>生成数值正弦或导入时间列和两列以 V 为单位的 CSV，调整触发与窗函数。导出的双通道 CSV 可直接回读。</p><p>频谱去均值并校正窗增益，主峰附近以正弦拟合细化。相位 B 减 A，正值代表 B 超前。信号不稳定或主频不一致时不报相位。</p></details><details id="eeBox"><summary>EE 工程 · 导入与追加</summary><p>先导入已有工程，或为新工程填写代号。仅使用无身份信息的记录。每次导出追加本次计算的数值，跨页请显式导入导出的文件。1 MiB、5000 条以内。</p><div class="eeTools"><label>工程代号 <input id="projectKey" value="demo" maxlength="64"></label><button id="eeOpen">导入工程</button><input type="file" id="eeFile" hidden accept=".json"><button id="eeSave">追加并导出</button></div><p id="projectStatus" role="status"></p><pre id="projectRows"></pre></details></div><main>
+  <details class="panel" id="generator">
+    <summary>合成双通道正弦采样　<small>可调频率、相位和噪声，只生成数值</small></summary>
+    <form id="synth">
+      <label>采样率 Sa/s<input type="number" step="any" min="0.000001" id="fs" required></label>
+      <label>样点数<input type="number" min="32" max="65536" id="n" required></label>
+      <label>A 频率 Hz<input type="number" step="any" id="hz" required></label>
+      <label>B 频率 Hz<input type="number" step="any" id="hzB" required></label>
+      <label>B − A 初相 °<input type="number" step="any" id="phase" required></label>
+      <label>B 幅值 V<input type="number" step="any" min="0" id="ampB" required></label>
+      <label>噪声峰值 V<input type="number" step="any" min="0" id="noise" required></label>
+      <button class="primary">生成并分析</button>
+    </form>
+  </details>
+  <div class="source">
+    <div class="name"><span id="type"></span><b id="filename"></b><small id="meta"></small></div>
+    <button id="samples">↓ 双通道 CSV</button>
+  </div>
+  <p id="alert" role="alert" hidden></p>
+  <section id="metrics" aria-live="polite"></section>
+  <p id="warning" role="status" hidden></p>
+  <section class="instrument">
+    <div class="tools">
+      <h2>触发</h2>
+      <select id="channel" aria-label="触发通道"><option>A</option><option>B</option></select>
+      <select id="edge" aria-label="触发方向"><option value="rise">上升沿</option><option value="fall">下降沿</option></select>
+      <label>电平 V <input id="level" type="number" step="any" value="0" required></label>
+      <label>回差 V <input id="hyst" type="number" min="0" step="any" value="0" required></label>
+      <span class="spacer"></span>
+      <label>窗函数 <select id="window"><option value="hann">Hann</option><option value="hamming">Hamming</option><option value="blackman">Blackman</option><option value="rect">矩形</option></select></label>
+      <button id="update">重新分析</button>
+    </div>
+    <div class="tools second">
+      <button id="prev" aria-label="上一触发">‹</button><span id="trigger"></span><button id="next" aria-label="下一触发">›</button>
+      <span class="spacer"></span>
+      <label><input type="checkbox" id="fullTime">完整时域</label>
+      <label><input type="checkbox" id="fullSpectrum">全频带</label>
+      <label><input type="checkbox" id="log">对数幅值</label>
+      <button id="svg">↓ 图表 SVG</button>
+    </div>
+    <div id="plot" aria-label="双通道时域波形及加窗单边谱"></div>
+    <div class="legend"><span id="cursor">点图读取最近样点或频点</span><button id="clear">清除游标</button></div>
+  </section>
+  <section class="panel summary">
+    <div class="bar"><h2>频率细化与质量核对</h2><small id="stats"></small>
+      <button id="spectrum">↓ 频谱 CSV</button><button id="events">↓ 触发 CSV</button><button id="json">↓ 结果 JSON</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>通道</th><th>均值 V</th><th>峰值频点</th><th>粗估 Hz</th><th>细化 Hz</th><th>拟合幅值 Vpk</th><th>拟合 R²</th><th>判据</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="note" id="quality"></div>
+  </section>
+  <footer>相位差为 B − A，正值表示 B 超前。时延为主值，无法判定相差的整周期数。频谱始终基于完整记录。</footer>
+</main>
+</body></html>

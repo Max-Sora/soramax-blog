@@ -1,0 +1,1571 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>拆机账 · 拆机件去向账</title><style>*{box-sizing:border-box}
+:root{font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#173442;background:#f2f5f6;--teal:#006958;--border:#d6e0e4;--mid:#516b76;font-variant-numeric:tabular-nums}
+body,h2,h3,p,ol{margin:0}
+header{background:#132f3f;color:white;padding:17px 0}
+header strong{font-size:19px}
+header span{color:#91e5d3;font-size:13px}
+.wrap{width:min(1150px,94%);margin:auto}
+.row,.tabs,nav,form,.filters{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.row,.tabs{justify-content:space-between}
+#note{position:sticky;top:0;z-index:1;padding:11px 4px;color:var(--teal);background:#f2f5f6;font-size:14px}
+#note.error{color:#a4381a}
+.switch{margin:2px 0 18px}
+.switch label{display:flex;align-items:center;gap:10px}
+.switch select{font-weight:650;margin:0;width:auto}
+button,input,select{background:white;color:inherit;font:inherit;border:1px solid #c9d6dd;border-radius:7px;padding:9px 12px;max-width:100%}
+button,select,summary{cursor:pointer}
+button{font-size:14px;font-weight:600;line-height:1.45}
+button.primary{background:var(--teal);color:white;border-color:var(--teal)}
+button:hover{border-color:var(--teal);color:var(--teal);background:#e8f7f4}
+:focus-visible{outline:3px solid #267fb5;outline-offset:2px}
+label,small,p,footer{font-size:13px;color:var(--mid)}
+label{display:block;min-width:0}
+label :is(input,select){display:block;width:100%;margin-top:4px;font-size:14px;color:#173442}
+.metrics,aside,article{border:1px solid var(--border);border-radius:13px;background:white;box-shadow:0 3px 9px #102c3705;min-width:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
+.metrics>div{padding:14px 22px;color:var(--mid);font-size:14px;border-right:1px solid var(--border)}
+.metrics b{display:block;font-size:24px;color:#173442}
+.metrics>div:first-child{background:#096255;color:#c6eee6}
+.metrics>div:first-child :is(b,small){color:white}
+.metrics>div:last-child{border:0}
+.tabs{margin:20px 0 14px}
+nav{gap:15px}
+nav button{border:0;background:none;padding:9px 3px;font-size:15px;border-radius:0;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+.grid{display:grid;grid-template-columns:minmax(330px,1fr) minmax(0,1.93fr);gap:18px;align-items:start}
+aside{padding:16px}
+.filters{margin-bottom:10px}
+.filters label{flex:1}
+.list{margin-top:14px;max-height:620px;overflow:auto}
+.piece{text-align:left;width:100%;padding:12px;border:1px solid transparent;margin-bottom:4px}
+.piece small{display:block;font-weight:400;margin-top:5px}
+.piece[aria-pressed=true]{border-color:#8ec9ba;background:#eef8f6;box-shadow:inset 3px 0 var(--teal)}
+.tag,em{padding:3px 9px;font-weight:600;font-style:normal;display:inline-block;font-size:12px;border-radius:5px}
+.free{background:#d9f3ea;color:#016454}
+.mounted{background:#e0edf9;color:#194f7b}
+.hold,em{background:#ffebd4;color:#8e430a}
+.scrap{background:#e9ebef;color:#4c5965}
+article{padding:22px 24px}
+h2{font-size:19px}
+h3{font-size:16px;margin:20px 0 8px}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:12px;background:#163746;color:#b8d9e1;padding:18px 22px;margin:18px 0;border-radius:10px;font-size:13px}
+.flow b{display:block;color:white;font-size:20px;margin:4px 0}
+.flow small,.flow i{color:#9de5d5;font-style:normal}
+.flow i{font-size:20px}
+.control{border-bottom:1px solid var(--border);padding-bottom:15px}
+summary{color:#8e430a;font-size:14px;margin-top:12px}
+form{margin:12px 0 18px;align-items:end}
+form label{flex:1 1 125px}
+.path,.audit{padding:12px 15px;border-radius:7px;background:#f2f7f8;margin:8px 0;font-size:14px}
+.path{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+p{margin:8px 0}
+ol{padding:0}
+li{display:grid;grid-template-columns:56px 110px 1fr;align-items:baseline;gap:6px;padding:10px 4px;border-bottom:1px solid #e5ecee;font-size:14px}
+li span{color:var(--mid)}
+.tools{justify-content:flex-start}
+footer{text-align:center;padding:22px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.list{max-height:295px}article{padding:17px}}
+@media(max-width:565px){.metrics{grid-template-columns:1fr 1fr}.metrics>div{padding:10px 16px}.flow{padding:13px;gap:5px}.flow b{font-size:16px}.flow small{font-size:12px}li{grid-template-columns:38px 85px 1fr;font-size:13px}nav{gap:8px}nav button{font-size:14px}header strong{font-size:16px}.tools{gap:6px}button{padding:8px 9px}}
+.sitebar,.guide{font:600 14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+.sitebar{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:4px max(3%,calc((100% - 1160px)/2));background:#0c202c;color:white}
+.sitebar a{display:inline-flex;align-items:center;min-height:42px;color:#d7e9ed;text-decoration:none;white-space:nowrap}
+.sitebar a:nth-child(3){margin-left:auto}
+.sitebar a[aria-current],.sitebar a:hover{color:#96edd3;text-decoration:underline;text-underline-offset:6px}
+.guide{background:#e7f2f0;color:#143e43;padding:0 max(3%,calc((100% - 1160px)/2));border:none;border-radius:0;margin:0}
+.guide summary,#exchange summary,.verifybox summary{cursor:pointer;padding:10px 0;min-height:42px;color:inherit}
+.guide p{margin:0;padding:0 0 14px;color:inherit;font-weight:400;max-width:84ch}
+.stage{border-left:4px solid #067969;background:white;margin-bottom:16px;padding:14px 18px;overflow-wrap:anywhere}
+.stage p,#preview{margin-top:8px;display:block;color:#425e69;font-size:14px}
+.stage #exchange{color:#006958;font-weight:600;margin-top:4px}
+.stage a{color:inherit}
+.stage #exchange p{font-weight:400}
+#note{overflow-wrap:anywhere;max-width:94vw}
+input[type=file],.moves>*{max-width:100%;min-width:0}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #329cdb;outline-offset:2px}
+@media (max-width:680px){
+.sitebar{gap:0 10px;justify-content:space-between}
+.sitebar a:nth-child(3){margin-left:0}
+.sitebar a{justify-content:center;flex:1 1 21%}
+.stage{padding:12px}
+.stage h2{font-size:16px}
+button{min-height:42px}
+input,select,textarea{font-size:16px}
+}
+@media print{.sitebar,.guide{display:none}}
+
+@media screen and (prefers-color-scheme:dark){*{box-sizing:border-box}
+:root{font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#c7dee9;background:#1b1e1f;--teal:#aefff4;--border:#262e32;--mid:#97acb4;font-variant-numeric:tabular-nums}
+body,h2,h3,p,ol{margin:0}
+header{background:#c6ddea;color:#162d38;padding:17px 0}
+header strong{font-size:19px}
+header span{color:#2c7061;font-size:13px}
+.wrap{width:min(1150px,94%);margin:auto}
+.row,.tabs,nav,form,.filters{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.row,.tabs{justify-content:space-between}
+#note{position:sticky;top:0;z-index:1;padding:11px 4px;color:var(--teal);background:#1b1e1f;font-size:14px}
+#note.error{color:#e18b73}
+.switch{margin:2px 0 18px}
+.switch label{display:flex;align-items:center;gap:10px}
+.switch select{font-weight:650;margin:0;width:auto}
+button,input,select{background:#162d38;color:inherit;font:inherit;border:1px solid #2e383e;border-radius:7px;padding:9px 12px;max-width:100%}
+button,select,summary{cursor:pointer}
+button{font-size:14px;font-weight:600;line-height:1.45}
+button.primary{background:var(--teal);color:#162d38;border-color:var(--teal)}
+button:hover{border-color:var(--teal);color:var(--teal);background:#172321}
+:focus-visible{outline:3px solid #62aad5;outline-offset:2px}
+label,small,p,footer{font-size:13px;color:var(--mid)}
+label{display:block;min-width:0}
+label :is(input,select){display:block;width:100%;margin-top:4px;font-size:14px;color:#c7dee9}
+.metrics,aside,article{border:1px solid var(--border);border-radius:13px;background:#162d38;box-shadow:0 3px 9px #102c3705;min-width:0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
+.metrics>div{padding:14px 22px;color:var(--mid);font-size:14px;border-right:1px solid var(--border)}
+.metrics b{display:block;font-size:24px;color:#c7dee9}
+.metrics>div:first-child{background:#b4fcf1;color:#1f3f39}
+.metrics>div:first-child :is(b,small){color:#162d38}
+.metrics>div:last-child{border:0}
+.tabs{margin:20px 0 14px}
+nav{gap:15px}
+nav button{border:0;background:none;padding:9px 3px;font-size:15px;border-radius:0;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+.grid{display:grid;grid-template-columns:minmax(330px,1fr) minmax(0,1.93fr);gap:18px;align-items:start}
+aside{padding:16px}
+.filters{margin-bottom:10px}
+.filters label{flex:1}
+.list{margin-top:14px;max-height:620px;overflow:auto}
+.piece{text-align:left;width:100%;padding:12px;border:1px solid transparent;margin-bottom:4px}
+.piece small{display:block;font-weight:400;margin-top:5px}
+.piece[aria-pressed=true]{border-color:#467569;background:#19211f;box-shadow:inset 3px 0 var(--teal)}
+.tag,em{padding:3px 9px;font-weight:600;font-style:normal;display:inline-block;font-size:12px;border-radius:5px}
+.free{background:#192d26;color:#b0fff3}
+.mounted{background:#131d27;color:#b1dcff}
+.hold,em{background:#31210e;color:#f2b688}
+.scrap{background:#1b1c1f;color:#a7b1bb}
+article{padding:22px 24px}
+h2{font-size:19px}
+h3{font-size:16px;margin:20px 0 8px}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:12px;background:#c5dfeb;color:#2c474d;padding:18px 22px;margin:18px 0;border-radius:10px;font-size:13px}
+.flow b{display:block;color:#162d38;font-size:20px;margin:4px 0}
+.flow small,.flow i{color:#2b6558;font-style:normal}
+.flow i{font-size:20px}
+.control{border-bottom:1px solid var(--border);padding-bottom:15px}
+summary{color:#f2b688;font-size:14px;margin-top:12px}
+form{margin:12px 0 18px;align-items:end}
+form label{flex:1 1 125px}
+.path,.audit{padding:12px 15px;border-radius:7px;background:#1b1f1f;margin:8px 0;font-size:14px}
+.path{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+p{margin:8px 0}
+ol{padding:0}
+li{display:grid;grid-template-columns:56px 110px 1fr;align-items:baseline;gap:6px;padding:10px 4px;border-bottom:1px solid #1c2223;font-size:14px}
+li span{color:var(--mid)}
+.tools{justify-content:flex-start}
+footer{text-align:center;padding:22px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.list{max-height:295px}article{padding:17px}}
+@media(max-width:565px){.metrics{grid-template-columns:1fr 1fr}.metrics>div{padding:10px 16px}.flow{padding:13px;gap:5px}.flow b{font-size:16px}.flow small{font-size:12px}li{grid-template-columns:38px 85px 1fr;font-size:13px}nav{gap:8px}nav button{font-size:14px}header strong{font-size:16px}.tools{gap:6px}button{padding:8px 9px}}
+.sitebar,.guide{font:600 14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+.sitebar{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:4px max(3%,calc((100% - 1160px)/2));background:#cbdbe5;color:#162d38}
+.sitebar a{display:inline-flex;align-items:center;min-height:42px;color:#1e2d30;text-decoration:none;white-space:nowrap}
+.sitebar a:nth-child(3){margin-left:auto}
+.sitebar a[aria-current],.sitebar a:hover{color:#256a56;text-decoration:underline;text-underline-offset:6px}
+.guide{background:#192120;color:#c5e7eb;padding:0 max(3%,calc((100% - 1160px)/2));border:none;border-radius:0;margin:0}
+.guide summary,#exchange summary,.verifybox summary{cursor:pointer;padding:10px 0;min-height:42px;color:inherit}
+.guide p{margin:0;padding:0 0 14px;color:inherit;font-weight:400;max-width:84ch}
+.stage{border-left:4px solid #aafff9;background:#162d38;margin-bottom:16px;padding:14px 18px;overflow-wrap:anywhere}
+.stage p,#preview{margin-top:8px;display:block;color:#a4bac3;font-size:14px}
+.stage #exchange{color:#aefff4;font-weight:600;margin-top:4px}
+.stage a{color:inherit}
+.stage #exchange p{font-weight:400}
+#note{overflow-wrap:anywhere;max-width:94vw}
+input[type=file],.moves>*{max-width:100%;min-width:0}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #3f94c6;outline-offset:2px}
+@media (max-width:680px){
+.sitebar{gap:0 10px;justify-content:space-between}
+.sitebar a:nth-child(3){margin-left:0}
+.sitebar a{justify-content:center;flex:1 1 21%}
+.stage{padding:12px}
+.stage h2{font-size:16px}
+button{min-height:42px}
+input,select,textarea{font-size:16px}
+}
+@media print{.sitebar,.guide{display:none}}
+
+:root{color-scheme:dark}header,.sitebar,.metrics>div:nth-child(3),button.primary,button.solid,button[data-act=issue]:enabled{background:#0a4548;color:#ebfffa}.sitebar a,.sitebar a[aria-current],header span,.metrics>div:nth-child(3) small{color:#adf6df}.guide{background:#14383e;color:#d5edeb}}</style></head>
+<body data-pagefind-body><div class="sitebar" role="navigation" aria-label="维修工具"><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><a data-no-swup href="../index.html">备件台</a><a data-no-swup href="../trace/index.html" aria-current="page">拆机件</a><a data-no-swup href="../reconcile/index.html">联合对账</a><a data-no-swup href="../value/index.html">翻新估算</a><a data-no-swup href="../resale/index.html">寄售分账</a><a data-no-swup href="../close/index.html">月结</a></div><details class="guide"><summary>操作与原理　·　合成样例，离开前请导出</summary><p>选 P-004，模拟同版争用或安装和退回。库存对账可导出工单、库存和映射三份文件。导出拆机账后可在翻新估算回读。撤销会新增一笔事件，同一会话按版本拒绝重复分配。</p><p>仅在本页内存中演示。切换工具前请保存文件，通过文件选择器交接。只使用匿名模拟数据。金额按整数美分核算。</p></details><header><div class="wrap row"><strong>拆机账　/　拆机件去向账</strong><span>●　离线模拟　·　USD</span></div></header>
+<main class="wrap"><div id="note" role="status">模拟例账 · 只在当前页面保存，刷新前请导出。</div>
+<input type="file" id="file" accept=".json,application/json" hidden><div id="root"></div>
+<footer>全部设备与价格均为虚构 · 不接触实际设备 · 账本仅存于本页内存</footer>
+<noscript>请启用 JavaScript。</noscript></main><script type="module">
+const module0=(()=>{
+
+const issues = {
+  slow: ['运行缓慢', 'Slow performance', 25, 1, 1.5, 'speed'],
+  boot: ['无法开机', 'Startup failure', 40, 1, 2, 'power'],
+  heat: ['过热或异响', 'Heat or fan noise', 30, 0.5, 1.5, 'fan'],
+  network: ['网络故障', 'Network issues', 20, 0.5, 1, 'wifi']
+}
+
+function example(known = false) {
+  return { issue: 'slow', visit: 'onsite', miles: '5', parts: known ? 'known' : 'unknown',
+    partLow: known ? '55' : '', partHigh: known ? '85' : '', hoursLow: '1', hoursHigh: '1.5',
+    hourly: '80', dispatch: '15', perMile: '2',
+    fees: Object.fromEntries(Object.entries(issues).map(([id, value]) => [id, String(value[2])])) }
+}
+
+class InputError extends Error {
+  constructor(field, zh, en) {
+    super(en)
+    this.field = field
+    this.messages = [zh, en]
+  }
+}
+
+
+function decimal(value, key, max = 99999) {
+  if (!['string','number'].includes(typeof value) || !/^\d+(?:\.\d{1,2})?$/.test(String(value))
+      || Number(value) > max) {
+    throw new InputError(key, '请输入 0 到 ' + max + ' 之间的数字，最多两位小数。',
+      'Enter a number from 0 to ' + max + ' with up to two decimal places.')
+  }
+  return Math.round(Number(value) * 100)
+}
+
+function checkRange(low, high, field) {
+  if (high < low) throw new InputError(field, '上限不能低于下限。', 'Maximum must be at least the minimum.')
+}
+
+function calculate(s) {
+  if (!Object.hasOwn(issues, s.issue) || !['onsite','dropoff'].includes(s.visit)
+      || !['unknown','known','none'].includes(s.parts)) {
+    throw new InputError('issue', '请选择有效的维修选项。', 'Choose valid repair options.')
+  }
+  const onsite = s.visit === 'onsite'
+  const miles = onsite ? decimal(s.miles, 'miles', 100) : 0
+  let parts = null
+  if (s.parts === 'known') {
+    const low = decimal(s.partLow, 'partLow')
+    const high = decimal(s.partHigh, 'partHigh')
+    checkRange(low, high, 'partHigh')
+    parts = [low, high]
+  } else if (s.parts === 'none') parts = [0, 0]
+  const hours = [decimal(s.hoursLow, 'hoursLow', 100), decimal(s.hoursHigh, 'hoursHigh', 100)]
+  checkRange(...hours, 'hoursHigh')
+  const base = decimal(s.fees?.[s.issue], 'fee')
+  const hourly = decimal(s.hourly, 'hourly')
+  const dispatch = onsite ? decimal(s.dispatch, 'dispatch') : 0
+  const perMile = onsite ? decimal(s.perMile, 'perMile') : 0
+  const travel = dispatch + Math.round(miles * perMile / 100)
+  const labor = hours.map(h => Math.round(h * hourly / 100))
+  const subtotal = labor.map(cost => base + travel + cost)
+  const total = parts === null ? null : subtotal.map((cost,i) => cost + parts[i])
+  return {issue: s.issue, onsite, miles, base, hourly, dispatch, perMile, travel,
+    hours, labor, parts, noParts: s.parts === 'none', subtotal, total}
+}
+
+const currency = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', minimumFractionDigits:0, maximumFractionDigits:2})
+const money = cents => currency.format(cents / 100)
+const span = ([a,b], format) => a === b ? format(a) : format(a) + ' – ' + format(b)
+const amount = range => span(range, money)
+
+function items(q, lang) {
+  const t = (zh,en) => lang ? en : zh
+  return [
+    [t('故障检测','Diagnostics'), issues[q.issue][lang], money(q.base)],
+    [t('上门交通','Travel'), q.onsite
+      ? money(q.dispatch) + ' + ' + q.miles/100 + ' mi × ' + money(q.perMile) + '/mi'
+      : t('送修，无上门费','Drop-off'), money(q.travel)],
+    [t('维修工时','Labor'), span(q.hours, h => h/100) + ' h × ' + money(q.hourly) + '/h', amount(q.labor)],
+    [t('配件','Parts'), q.parts === null ? t('待确认，未计入小计','Pending, excluded from subtotal')
+      : q.noParts ? t('无需配件','No parts required') : t('手动输入的费用','Entered cost'), q.parts === null ? t('待定','TBD') : amount(q.parts)]
+  ]
+}
+
+const paperStyle = `
+  .paper{box-sizing:border-box;max-width:720px;margin:4vh auto;padding:32px;color:#142f32;font:16px/1.5 Arial,sans-serif}
+  .paper h1{font-size:31px;line-height:1.2;margin:32px 0 10px}
+  .paper table{width:100%;border-collapse:collapse;margin:28px 0;font-size:15px}
+  .paper th,.paper td{text-align:left;border-bottom:1px solid #bcc8c7;padding:13px 4px}
+  .paper tr>*:last-child{text-align:right}
+  .paper .sum{border-top:2px solid;padding-top:14px;font-size:20px}
+  .paper small{display:block;margin-top:32px}
+  @media(max-width:520px){.paper{padding:8px}.paper table{font-size:13px}}
+  @media print{.paper{margin:0 auto;padding:0;break-inside:avoid}}
+`
+
+function paper(q) {
+  return `<article class="paper" lang="en">
+    <b>BENCHSIDE &nbsp; / &nbsp; IRVINE, CA</b>
+    <h1>Computer repair estimate</h1>
+    Demo only · All prices are editable examples in USD.
+    <p>${issues[q.issue][1]} · ${q.onsite ? 'On-site service, one-way mileage' : 'Drop-off service'}</p>
+    <table><thead><tr><th>Service</th><th>Details</th><th>Amount</th></tr></thead>
+    <tbody>${items(q,1).map(row => '<tr>' + row.map(v => '<td>' + v + '</td>').join('') + '</tr>').join('')}</tbody></table>
+    <p class="sum"><strong>${q.total ? 'Estimated total' : 'Known subtotal'} &nbsp; ${amount(q.total ?? q.subtotal)}</strong></p>
+    ${q.total ? '' : '<p><b>Final total pending.</b> Parts cost is unknown and will be added after confirmation.</p>'}
+    <small>Fictional example for planning only. No appointment, payment or work authorization.</small>
+  </article>`
+}
+
+function englishFile(q) {
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Benchside | Repair estimate</title><style>${paperStyle}</style><body>${paper(q)}</body></html>`
+}
+
+return {issues,example,InputError,calculate,money,amount,items,paperStyle,paper,englishFile}
+})();
+const module1=(()=>{
+const { calculate, example }=module0;
+
+
+const catalog = { SSD:'固态硬盘', RAM:'内存条', FAN:'散热风扇', BAT:'电池' }
+const phases = ['初修','返修']
+const verbs = {create:'新建', receive:'入库', add:'增需', cut:'减需', reserve:'预留',
+  release:'释放', issue:'领用', back:'退件', price:'改价', rework:'登记返修'}
+
+function check(ok, message) {
+  if (!ok) throw Error(message)
+}
+function qty(n) {
+  check(Number.isInteger(n) && n > 0 && n <= 999, '件数须为 1 至 999 的整数')
+  return n
+}
+function units(value, max = 99999) {
+  const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value))
+  check(m && ['string','number'].includes(typeof value), '请输入非负数，最多两位小数')
+  const n = Number(m[1])*100 + Number((m[2] || '').padEnd(2,'0'))
+  check(n <= max*100, '数值上限为 ' + max)
+  return n
+}
+
+const defaults = {
+  hours:125, wage:3200, trip:800, risk:1000, redoHours:75, replacement:1200,
+  actualHours:50, shipping:1800, buy:12500, goal:5000, low:22000, mid:28000, high:34000
+}
+function validate(quote, costs) {
+  calculate(quote)
+  for (const key of Object.keys(defaults)) {
+    const max = ['hours','risk','redoHours','actualHours'].includes(key) ? 10000 : 9999900
+    check(Number.isInteger(costs[key]) && costs[key] >= 0 && costs[key] <= max, '成本或情景参数超出范围')
+  }
+  check(costs.low <= costs.mid && costs.mid <= costs.high, '成交价应满足保守 ≤ 基准 ≤ 乐观')
+}
+
+function balance(s, b) {
+  let reserved = 0, issued = 0
+  for (const o of s.orders) for (const line of o.lines) {
+    const a = line.alloc[b.id]
+    if (a) { reserved += a.reserved; issued += a.issued }
+  }
+  const onHand = b.qty - issued
+  return {reserved,issued,onHand,free:onHand-reserved}
+}
+function allocated(line, kind) {
+  return Object.values(line.alloc).reduce((n,a)=> n+a[kind],0)
+}
+function position(s, line) {
+  const reserved = allocated(line,'reserved'), issued = allocated(line,'issued')
+  const open = line.qty - reserved - issued
+  const free = s.batches.filter(b=>b.sku===line.sku).reduce((n,b)=>n+balance(s,b).free,0)
+  return {reserved,issued,open,free,short:Math.max(0,open-free)}
+}
+function overview(s, sku) {
+  const sum = {onHand:0,reserved:0,free:0,issued:0}
+  for (const b of s.batches.filter(b=>b.sku===sku)) {
+    const row = balance(s,b)
+    for (const k in sum) sum[k] += row[k]
+  }
+  const demand = s.orders.flatMap(o=>o.lines).filter(l=>l.sku===sku).reduce((n,l)=>n+l.qty,0)
+  return {...sum,short:Math.max(0,demand-sum.onHand-sum.issued)}
+}
+
+function empty() {
+  return {batches:[],orders:[],log:[]}
+}
+
+
+function apply(state, command) {
+  const {rev,type,order,sku,n} = command
+  check(rev === state.log.length,'操作已处理或页面已过期，请核对流水')
+  check(Object.hasOwn(verbs,type),'不支持的操作')
+  const s = structuredClone(state)
+  const e = {type,rev,parts:[]}
+  if (type === 'create') {
+    e.order = 'IRV-' + (101+s.orders.length)
+    s.orders.push({id:e.order,quote:example(command.known !== false), costs:{...defaults}, lines:[],phase:0})
+  } else if (type === 'receive') {
+    check(Object.hasOwn(catalog,sku),'请选择零件')
+    const unit = command.unit
+    check(Number.isInteger(unit) && unit >= 0 && unit <= 9999900, '批次单价无效')
+    const id = 'B'+String(s.batches.length+1).padStart(3,'0')
+    s.batches.push({id,sku,qty:qty(n),unit})
+    Object.assign(e,{sku,n,parts:[{id,n,unit}]})
+  } else {
+    const o = s.orders.find(x=>x.id===order)
+    check(o,'未找到工单')
+    e.order = order
+    if (type === 'price') {
+      const {quote,costs} = structuredClone(command)
+      validate(quote,costs)
+      check(quote.parts !== 'none' || !o.lines.some(l=>!l.phase), '仍有初修用件，请先退件、释放并减去需求')
+      check(!o.phase || o.lines.some(l=>!l.phase) || quote.parts==='none','纯人工初修已锁定，请保持无需配件')
+      Object.assign(o,{quote,costs})
+    } else if (type === 'rework') {
+      check(!o.phase,'已登记返修')
+      check(o.lines.every(l=>position(s,l).issued===l.qty) &&
+        (o.lines.length || o.quote.parts==='none'),'请先领齐初修零件，或将报价设为无需配件')
+      o.phase = 1
+    } else {
+      check(Object.hasOwn(catalog,sku),'请选择零件')
+      Object.assign(e,{sku,n:qty(n)})
+      let l = o.lines.find(x=>x.sku===sku && x.phase===o.phase)
+      if (type === 'add') {
+        check(o.phase || o.quote.parts!=='none','初修报价为无需配件，请先调整报价')
+        if (!l) {
+          l = {sku,phase:o.phase,qty:0,alloc:{}}
+          o.lines.push(l)
+        }
+        l.qty = qty(l.qty+n)
+      } else {
+        check(l,'当前阶段没有此用件需求')
+        const p = position(s,l)
+        if (type === 'cut') {
+          check(n<=p.open,'只能减去尚未预留的需求')
+          l.qty -= n
+          if (!l.qty) o.lines = o.lines.filter(x=>x!==l)
+        } else {
+          check(type!=='reserve' || n<=p.open,'超过未预留需求')
+          let left = n
+          const batches = s.batches.filter(b=>b.sku===sku)
+
+          if (type==='release' || type==='back') batches.reverse()
+          for (const b of batches) {
+            const a = l.alloc[b.id] ?? {reserved:0,issued:0}
+            const available = type==='reserve' ? balance(s,b).free : type==='back' ? a.issued : a.reserved
+            const take = Math.min(available,left)
+            if (!take) continue
+            if (type==='reserve') a.reserved += take
+            if (type==='release') a.reserved -= take
+            if (type==='issue') { a.reserved -= take; a.issued += take }
+            if (type==='back') a.issued -= take
+            l.alloc[b.id] = a
+            e.parts.push({id:b.id,n:take,unit:b.unit})
+            left -= take
+            if (!left) break
+          }
+          check(!left, type==='reserve'?'可用库存不足':type==='back'?'超过本单已领件数':'本单预留不足')
+        }
+      }
+    }
+    e.phase = o.phase
+  }
+  s.log.push(e)
+  return s
+}
+
+const round = (a,b,scale=100)=>Math.floor((a*b+scale/2)/scale)
+function report(s,o) {
+  const q = calculate(o.quote), c = o.costs
+  let issuedCost=0, reservedCost=0, short=0, pending=0
+  const lines = o.lines.map(l=>{
+    const p = position(s,l)
+    let cost=0, need=p.open
+    const detail=[]
+    for (const b of s.batches.filter(b=>b.sku===l.sku)) {
+      const {issued=0,reserved=0} = l.alloc[b.id] || {}
+      const planned = Math.min(need,balance(s,b).free)
+      need -= planned
+      if (!(issued+reserved+planned)) continue
+      detail.push({id:b.id,unit:b.unit,issued,reserved,planned})
+      issuedCost += issued*b.unit
+      reservedCost += reserved*b.unit
+      cost += (issued+reserved+planned)*b.unit
+    }
+    short += need
+    pending += l.qty-p.issued
+    return {...p,sku:l.sku,phase:l.phase,qty:l.qty,cost:need?null:cost,detail}
+  })
+  const missing = !q.noParts && !lines.some(l=>!l.phase)
+  const parts = short || missing ? null : lines.reduce((v,l)=>v+l.cost,0)
+  const labor = round(c.hours,c.wage)
+  const exposure = round(c.redoHours,c.wage)+c.replacement
+  const reserve = o.phase ? 0 : round(exposure,c.risk,10000)
+  const extra = o.phase ? round(c.actualHours,c.wage) : 0
+  const cost = parts===null ? null : parts+labor+c.trip+reserve+extra
+  const margin = cost===null || !q.total ? null : q.total.map(t=>t-cost)
+  const scenarios = ['low','mid','high'].map(key=>{
+    const sale = c[key]
+    if (cost===null) return {sale,limit:null,profit:null,gap:null,loss:null}
+    const net = sale-c.shipping-cost
+    const profit = net-c.buy
+    return {sale,limit:net-c.goal,profit,gap:Math.max(0,c.goal-profit),loss:Math.max(0,-profit)}
+  })
+  return {q,lines,issuedCost,reservedCost,short,missing,pending,parts,labor,exposure,reserve,extra,cost,margin,scenarios}
+}
+
+function demo() {
+  let s=empty()
+  const push = (type,fields={})=>{s=apply(s,{type,rev:s.log.length,...fields})}
+  for (const [sku,n,unit] of [['SSD',1,3450],['SSD',1,3900],['RAM',4,2150],['FAN',3,1275],['BAT',2,4100]]) {
+    push('receive',{sku,n,unit})
+  }
+  push('create')
+  push('create',{known:false})
+  const item = {order:'IRV-101',sku:'SSD',n:1}
+  for(const t of ['add','reserve','issue']) push(t,item)
+  push('add',{...item,order:'IRV-102',n:2})
+  push('reserve',{...item,order:'IRV-102'})
+  return s
+}
+
+return {catalog,phases,verbs,units,defaults,validate,balance,position,overview,empty,apply,report,demo}
+})();
+const module2=(()=>{
+const {catalog}=module1;
+
+
+const devices={laptop:'笔记本',desktop:'台式机',mini:'迷你主机'}
+const reasons={swap:'更换方案',unused:'未使用',fault:'故障待检',damaged:'破损',failed:'检验不合格'}
+const names={donor:'登记供体',harvest:'拆出入库',job:'新增去向',install:'安装',back:'退回',pass:'复检通过',scrap:'报废',rework:'开始返修',undo:'撤销'}
+const states={free:'可用',mounted:'已安装',hold:'隔离待检',scrap:'已报废'}
+const label=(kind,n)=>kind+'-'+String(n).padStart(3,'0')
+const schema={donor:['model'],harvest:['donor','slot','sku','unit'],job:['model'],install:['part','job'],
+  back:['part','job','reason'],pass:['part'],scrap:['part','reason'],rework:['job'],undo:['target']}
+const books=new WeakSet()
+function need(test,message){if(!test) throw Error(message)}
+function freezeTree(obj){
+  if(obj && typeof obj==='object'&&!Object.isFrozen(obj)){
+    for(const v of Object.values(obj)) freezeTree(v)
+    Object.freeze(obj)
+  }
+  return obj
+}
+function member(dict,key){return typeof key==='string'&&Object.hasOwn(dict,key)}
+function valid(n,max){return Number.isInteger(n)&&n>0&&n<=max}
+
+function start(){
+  return {donors:[],parts:[],jobs:[{id:1,model:'laptop',phase:0},{id:2,model:'desktop',phase:0}],cycles:[]}
+}
+function reduceEvent(view,e){
+  const {donors,parts,jobs,cycles}=view
+  const p=parts.find(x=>x.id===e.part)
+  const j=jobs.find(x=>x.id===e.job)
+  if('part' in e) need(p,'件号无效')
+  if('job' in e) need(j,'目标设备无效')
+  if('model' in e) need(member(devices,e.model),'设备类型无效')
+  switch(e.type){
+    case 'donor':
+      donors.push({id:e.seq,model:e.model})
+      break
+    case 'job':
+      jobs.push({id:e.seq+2,model:e.model,phase:0})
+      break
+    case 'harvest':
+      need(donors.some(x=>x.id===e.donor),'供体不存在')
+      need(valid(e.slot,32)&&member(catalog,e.sku),'槽位或品类无效')
+      need(!parts.some(x=>x.donor===e.donor && x.slot===e.slot),'该供体槽位已有登记，禁止重复拆出')
+      need(Number.isInteger(e.unit)&&e.unit>=0&&e.unit<=9999900,'成本须为非负整数美分')
+      parts.push({id:e.seq,donor:e.donor,slot:e.slot,sku:e.sku,unit:e.unit,state:'free',job:null})
+      break
+    case 'install':
+      need(p.state==='free','仅可安装可用件，禁止重复分配')
+      p.state='mounted'
+      p.job=j.id
+      cycles.push({part:p.id,job:j.id,phase:j.phase,out:e.seq,back:null})
+      break
+    case 'back': {
+      need(p.state==='mounted' && p.job===j.id,'退件必须来自当前安装设备')
+      need(['swap','unused','fault'].includes(e.reason),'退件原因无效')
+      const cycle=cycles.find(x=>x.part===p.id && !x.back)
+      cycle.back=e.seq
+      cycle.reason=e.reason
+      p.state=e.reason==='fault'?'hold':'free'
+      p.job=null
+      break
+    }
+    case 'pass':
+      need(p.state==='hold','只有隔离件可复检放行')
+      p.state='free'
+      break
+    case 'scrap':
+      need(['free','hold'].includes(p.state),'在机件须先退回，禁止重复报废')
+      need(['damaged','failed'].includes(e.reason),'报废原因无效')
+      p.state='scrap'
+      break
+    case 'rework':
+      need(!j.phase && parts.some(x=>x.job===j.id),'返修需要初修在机件，每单仅一次')
+      j.phase=1
+      break
+  }
+}
+
+
+function make(events){
+  const stack=[]
+  let view=start()
+  for(const e of events){
+    if(e.type==='undo'){
+      need(stack.length && stack.at(-1).seq===e.target,'只能撤销最近一笔有效操作')
+      stack.pop()
+      view=start()
+      for(const prior of stack) reduceEvent(view,prior)
+    }else{
+      reduceEvent(view,e)
+      stack.push(e)
+    }
+  }
+  const b=freezeTree({...view,events,rev:events.length,last:stack.at(-1)?.seq??null})
+  books.add(b)
+  return b
+}
+function event(seq,type,values){
+  need(member(schema,type) && values.length===schema[type].length,'操作类型或字段不符')
+  need(values.every(v=>typeof v==='string'||Number.isSafeInteger(v)),'只接受固定选项和整数')
+  const e={seq,type}
+  schema[type].forEach((k,i)=>{e[k]=values[i]})
+  return e
+}
+function empty(){return make([])}
+function append(book,cmd){
+  need(books.has(book),'请使用账本接口')
+  need(cmd && cmd.rev===book.rev,'版本冲突，请重新读取当前账本')
+  need(book.rev<400,'已达 400 条事件上限')
+  const keys=member(schema,cmd.type)?schema[cmd.type]:null
+  need(keys && Object.keys(cmd).length===keys.length+2 && keys.every(k=>Object.hasOwn(cmd,k)),'命令字段不符')
+  const e=event(book.rev+1,cmd.type,keys.map(k=>cmd[k]))
+  return make([...book.events,e])
+}
+function trace(book,id){
+  const part=book.parts.find(p=>p.id===id)
+  need(part,'找不到该件')
+  const relevant=new Set(book.events.filter(e=>e.part===id||e.seq===id||e.seq===part.donor).map(e=>e.seq))
+  const history=book.events.filter(e=>relevant.has(e.seq)||relevant.has(e.target))
+  return {part,donor:book.donors.find(d=>d.id===part.donor),cycles:book.cycles.filter(c=>c.part===id),history}
+}
+function stamp(rows){
+
+  let n=0
+  for(const ch of JSON.stringify(rows)) n=(Math.imul(n,31)+ch.charCodeAt(0))>>>0
+  return n
+}
+function backup(b){
+  need(books.has(b),'账本无效')
+  const rows=b.events.map(e=>[e.seq,e.type,...schema[e.type].map(k=>e[k])])
+  return JSON.stringify(['pc08/1',rows,stamp(rows)])
+}
+function readBackup(text){
+  need(typeof text==='string'&&text.length<=100000,'备份超过长度限制')
+  let packet
+  try{packet=JSON.parse(text)}catch{throw Error('无效 JSON')}
+  need(Array.isArray(packet)&&packet.length===3&&packet[0]==='pc08/1','备份版本无效')
+  const [,rows,check]=packet
+  need(Array.isArray(rows)&&rows.length<=400,'流水过长或缺失')
+  const parsed=rows.map((r,i)=>{
+    need(Array.isArray(r)&&r[0]===i+1,'流水缺失或编号重复')
+    return event(r[0],r[1],r.slice(2))
+  })
+  need(check===stamp(rows),'校验不符，文件可能损坏')
+  return make(parsed)
+}
+
+
+function session(initial=empty()){
+  need(books.has(initial),'账本无效')
+  let head=initial
+  return {
+    read:()=>head,
+    commit(cmd){return head=append(head,cmd)},
+    extend(text,rev){
+      need(rev===head.rev,'版本冲突，不能回导')
+      const next=readBackup(text)
+      need(next.rev>head.rev && head.events.every((e,i)=>JSON.stringify(e)===JSON.stringify(next.events[i])),
+        '只允许同源续接，重复、回退或分叉请另开副本')
+      return head=next
+    }
+  }
+}
+
+function sample(){
+  const s=session()
+  const put=(type,args)=>s.commit({rev:s.read().rev,type,...args})
+  put('donor',{model:'laptop'})
+  put('donor',{model:'mini'})
+  for(const [donor,slot,sku,unit] of [[1,1,'SSD',3450],[1,2,'RAM',1950],[2,1,'SSD',3950],
+    [2,2,'FAN',1275],[1,3,'BAT',2400],[2,3,'RAM',1750],[1,4,'FAN',950]]){
+    put('harvest',{donor,slot,sku,unit})
+  }
+  put('install',{part:3,job:1})
+  put('back',{part:3,job:1,reason:'swap'})
+  put('install',{part:3,job:2})
+  put('install',{part:5,job:1})
+  put('rework',{job:1})
+  put('install',{part:6,job:1})
+  put('install',{part:7,job:2})
+  put('back',{part:7,job:2,reason:'fault'})
+  put('scrap',{part:9,reason:'damaged'})
+  put('install',{part:4,job:2})
+  put('undo',{target:19})
+  return s.read()
+}
+
+return {devices,reasons,names,states,label,empty,append,trace,backup,readBackup,session,sample}
+})();
+const module3=(()=>{
+const {calculate, example}=module0;
+
+
+const stages = ['received','diagnosis','approval','repairing','completed','collected']
+const ids = ['IRV-101','IRV-102']
+
+function newOrder(id) {
+  if (!ids.includes(id)) throw new RangeError('Unknown demo order')
+  return {id, stage:'received', decision:null, quote:calculate(example(id === ids[0]))}
+}
+
+function advance(order, action) {
+  if (action === 'reset') return newOrder(order.id)
+  switch (order.stage) {
+    case 'received':
+      if (action === 'diagnose') return {...order, stage:'diagnosis'}
+      break
+    case 'diagnosis':
+      if (action === 'review') return {...order, stage:'approval'}
+      break
+    case 'approval':
+      if (order.quote.total === null) {
+        if (action === 'resolve') return {...order, quote:calculate(example(true))}
+      } else if (action === 'approve' || action === 'decline') {
+        return {...order, stage:'repairing', decision:action}
+      }
+      break
+    case 'repairing':
+      if (action === 'complete') return {...order, stage:'completed'}
+      break
+    case 'completed':
+      if (action === 'collect') return {...order, stage:'collected'}
+      break
+  }
+
+  return order
+}
+
+function demos() {
+  return ids.map(id => advance(advance(newOrder(id),'diagnose'),'review'))
+}
+
+function pricing(order) {
+  const {quote, decision} = order
+  const extra = Math.round(quote.hourly / 2)
+  const approved = quote.total?.map(value => value + extra) ?? null
+  const selected = decision === 'approve'
+  return {
+    extra, approved, declined:quote.total,
+    added: selected ? extra : 0,
+    total: selected ? approved : quote.total
+  }
+}
+return {stages,ids,newOrder,advance,demos,pricing}
+})();
+const module4=(()=>{
+const {calculate, example, issues}=module0;
+const {advance, pricing}=module3;
+
+
+
+const titles = {create:'收机建单',diagnose:'开始诊断',review:'提交待批',revise:'修改报价',
+  restore:'恢复报价',approve:'同意资料迁移',decline:'拒绝追加',withdraw:'撤回同意',complete:'完工',collect:'取机'}
+const statusNames = {received:'已收机',diagnosis:'诊断中',approval:'待批准',repairing:'维修中',completed:'待取机',collected:'已取机'}
+const empty = () => ({events:[],orders:[]})
+const limit = 2000000
+const json = JSON.stringify
+function ensure(ok, why='记录格式不正确') {
+  if (!ok) throw Error(why)
+}
+function fields(data, keys) {
+  ensure(data && typeof data === 'object' && !Array.isArray(data))
+  ensure(Object.keys(data).length === keys.length && keys.every(key=>Object.hasOwn(data,key)))
+}
+
+function sampleInput(known=true) {
+  const s = example(known)
+  return {issue:s.issue,visit:s.visit,miles:+s.miles,parts:s.parts,partLow:known ? +s.partLow : null,
+    partHigh:known ? +s.partHigh : null,hoursLow:+s.hoursLow,hoursHigh:+s.hoursHigh,hourly:+s.hourly}
+}
+
+function quoteFrom(data) {
+  const keys = Object.keys(sampleInput())
+  fields(data,keys)
+  const input = Object.fromEntries(keys.map(k=>[k,data[k]]))
+  ensure(typeof input.issue === 'string' && Object.hasOwn(issues,input.issue))
+  for (const k of ['miles','hoursLow','hoursHigh','hourly']) ensure(Number.isFinite(input[k]),'请输入有效数字')
+  ensure(input.visit === 'onsite' || input.miles === 0)
+  for (const k of ['partLow','partHigh']) {
+    ensure(input.parts === 'known' ? Number.isFinite(input[k]) : input[k] === null,'请填写配件价格范围')
+  }
+  const quote = calculate({...example(),...input})
+  return {input, quote}
+}
+
+function actions(order) {
+  switch (order.stage) {
+    case 'received': return ['diagnose']
+    case 'diagnosis': return ['review']
+    case 'approval': return order.quote.total === null ? [] : ['approve','decline']
+    case 'repairing': return order.decision === 'approve' ? ['withdraw','complete'] : ['complete']
+    case 'completed': return ['collect']
+    default: return []
+  }
+}
+const editable = order => !['completed','collected'].includes(order.stage)
+const findOrders = (book,stage='',query='') => book.orders.filter(o=>
+  (!stage || stage === o.stage) && ('IRV-'+o.id+' '+issues[o.input.issue].slice(0,2).join(' ')).toLowerCase().includes(query.trim().toLowerCase()))
+
+
+function applyEvent(book, raw) {
+  fields(raw,['seq','id','action','data','at'])
+  const {seq,id,action,at} = raw
+  let {data} = raw
+  ensure(seq === book.events.length+1 && seq <= 5000,'序号重复、缺失或记录超过上限')
+  ensure(Number.isSafeInteger(id) && id >= 101 && id <= 1100,'工单编号无效')
+  ensure(Number.isSafeInteger(at) && at >= 0 && at <= 8640000000000000)
+  ensure(typeof action === 'string' && Object.hasOwn(titles,action))
+  const prev = book.orders[id-101]
+  let order
+  if (action === 'create') {
+    ensure(!prev && id === book.orders.length+101,'工单重复或编号不连续')
+    order = {id,stage:'received',decision:null,versions:[],history:[],...quoteFrom(data)}
+    data = order.input
+  } else {
+    ensure(prev,'工单不存在')
+    order = {...prev}
+    if (action === 'restore' || action === 'revise') {
+      ensure(editable(prev),'完工后不可改价')
+      if (action === 'restore') ensure(Number.isInteger(data) && data>=1 && data<=prev.versions.length,'报价版本不存在')
+      const revised = quoteFrom(action === 'restore' ? prev.versions[data-1].input : data)
+      ensure(json(revised.input) !== json(prev.input),'基础报价没有变化')
+      if (action === 'revise') data = revised.input
+      Object.assign(order,revised,{decision:null})
+      if (prev.stage === 'repairing') order.stage = 'approval'
+    } else {
+      ensure(data === null && actions(prev).includes(action),'重复操作或当前状态不允许此操作')
+      if (action === 'withdraw') Object.assign(order,{decision:null,stage:'approval'})
+      else order = advance(order,action)
+    }
+  }
+  const event = {seq,id,action,data,at}
+  const price = pricing(order)
+  const changed = !prev || prev.quote !== order.quote || prev.decision !== order.decision
+  if (changed) order.versions.push({seq,input:order.input,quote:order.quote,decision:order.decision,price})
+  order.history.push({event,stage:order.stage,version:order.versions.length,price})
+  book.orders[id-101] = order
+  book.events.push(event)
+  return book
+}
+
+function change(book,id,action,data=null,at=Date.now()) {
+  const orders = book.orders.slice()
+  const old = orders[id-101]
+  if (old) orders[id-101] = {...old,versions:old.versions.slice(),history:old.history.slice()}
+  return applyEvent({orders,events:book.events.slice()},{seq:book.events.length+1,id,action,data,at})
+}
+
+function seed() {
+  let book = empty()
+  function add(id,action,data=null) {
+    book = change(book,id,action,data,Date.UTC(2026,11,15,17,book.events.length*5))
+  }
+  for (const [id,issue,steps] of [
+    [101,'slow',['diagnose','review']],[102,'boot',['diagnose','review']],
+    [103,'heat',['diagnose']],[104,'network',[]],
+    [105,'slow',['diagnose','review','approve','complete']]
+  ]) {
+    const input = sampleInput(id!==102)
+    input.issue = issue
+    input.hoursLow = issues[issue][3]
+    input.hoursHigh = issues[issue][4]
+    add(id,'create',input)
+    for (const step of steps) add(id,step)
+  }
+  return book
+}
+
+
+function checksum(events) {
+  let hash = 2166136261
+  for (const ch of json(events)) hash = Math.imul(hash ^ ch.charCodeAt(0),16777619)
+  return (hash>>>0).toString(16).padStart(8,'0')
+}
+function backup(book) {
+  return json({format:'benchside-ledger/1',events:book.events,check:checksum(book.events)})
+}
+function readBackup(text) {
+  ensure(typeof text === 'string' && text.length <= limit,'备份过大或无法读取')
+  let data
+  try {data = JSON.parse(text)} catch {throw Error('JSON 已损坏')}
+  fields(data,['format','events','check'])
+  ensure(data.format === 'benchside-ledger/1' && Array.isArray(data.events) && data.events.length <= 5000,'不支持的备份版本或记录数')
+  const book = data.events.reduce(applyEvent,empty())
+  ensure(checksum(book.events) === data.check,'备份校验失败')
+  return book
+}
+
+function importBackup(current,text,pristine=false) {
+  const candidate = readBackup(text)
+  ensure(candidate.events.length>0,'备份为空')
+  const same = current.events.every((event,i)=>json(event) === json(candidate.events[i]))
+  ensure(!(same && current.events.length === candidate.events.length),'重复备份，未导入')
+  ensure(pristine || same,'备份较旧或历史分叉。为保护当前台账已拒绝覆盖')
+  return candidate
+}
+
+function snapshot(book,id) {
+  const order = book.orders.find(o=>o.id===id)
+  ensure(order,'工单不存在')
+  const p = pricing(order)
+  return {id,stage:order.stage,decision:order.decision,version:order.versions.length,
+    subtotalCents:[...order.quote.subtotal],totalCents:p.total ? [...p.total] : null,
+    addedCents:p.added,actions:actions(order)}
+}
+return {titles,statusNames,empty,limit,sampleInput,actions,editable,findOrders,change,seed,backup,readBackup,importBackup,snapshot}
+})();
+const module5=(()=>{
+const { issues, money, amount }=module0;
+const { catalog, phases, report }=module1;
+
+
+
+const cash = n=>n===null?'待定':money(n)
+const range = pair=>pair===null?'待定':amount(pair)
+const names = ['保守','基准','乐观']
+const cap = n=>n!==null && n<0 ? '不可收购 · 差 '+money(-n) : cash(n)
+const reason = r=>r.missing?'请添加初修用件':r.short?'本单缺 '+r.short+' 件，成本待定':r.pending?'含待领 '+r.pending+' 件的预计成本':'所需用件已领齐'
+const table = (heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
+
+function scenarios(o,r) {
+  return `<div class="row"><h2>翻新收购测算</h2><small>模拟买价 ${cash(o.costs.buy)}　运费 ${cash(o.costs.shipping)}　目标毛利 ${cash(o.costs.goal)}</small></div>
+  ${table(['情景','转售价','最高收购价','按买价毛利','亏损额','距目标还差'],r.scenarios.map((a,i)=>[
+    names[i],cash(a.sale),'<strong>'+cap(a.limit)+'</strong>',
+    '<b class="'+(a.profit<0?'bad':'good')+'">'+cash(a.profit)+'</b>',cash(a.loss),cash(a.gap)]))}
+  <small>上限 = 转售价 − 维修成本 − 运费 − 目标毛利。若上限为负，显示零元购入时的目标缺口。</small>`
+}
+
+function detail(l) {
+  return l.detail.map(d=>d.id+' × '+cash(d.unit)+'（'+[d.issued?'领 '+d.issued:'',d.reserved?'留 '+d.reserved:'',d.planned?'预计 '+d.planned:''].filter(Boolean).join(' / ')+'）').join(' · ') || '暂无可分配批次'
+}
+
+function printView(o,r) {
+  const {q}=r, c=o.costs
+  return `<h1>备件台　维修毛利明细 · ${o.id}</h1>
+  <p>离线模拟 / USD · ${issues[q.issue][0]} · ${phases[o.phase]} · ${reason(r)} · 非交易凭证</p>
+  ${table(['收入项目','计价依据','金额'],[
+    ['检测',issues[q.issue][0],cash(q.base)],
+    ['交通',q.onsite?cash(q.dispatch)+' + '+q.miles/100+' mi × '+cash(q.perMile):'送修',cash(q.travel)],
+    ['维修工时',q.hours.map(h=>h/100).join('–')+' h × '+cash(q.hourly),range(q.labor)],
+    ['配件报价',q.noParts?'无需配件':q.parts?'模拟售价':'未计入小计',range(q.parts)],
+    ['已知小计','不含配件',range(q.subtotal)],['维修总价','含配件',range(q.total)]
+  ])}
+  <h2>用件与成本</h2>
+  ${table(['项目','明细','金额'],[
+    ...r.lines.map(l=>[phases[l.phase]+' · '+catalog[l.sku]+' × '+l.qty,detail(l)+(l.short?' 缺 '+l.short:''),cash(l.cost)]),
+    ['用件合计','已领 '+cash(r.issuedCost)+' / 已留 '+cash(r.reservedCost)+' / 其余按可用批次估算',cash(r.parts)],
+    ['内部人工',c.hours/100+' h × '+cash(c.wage),cash(r.labor)],
+    ['交通成本','内部支出',cash(c.trip)],
+    o.phase?['返修人工',c.actualHours/100+' h × '+cash(c.wage)+'，返修件已计入用件，准备金归零',cash(r.extra)]:
+      ['返修准备金',c.risk/100+'% × ('+c.redoHours/100+' h × '+cash(c.wage)+' + '+cash(c.replacement)+')',cash(r.reserve)],
+    ['维修成本','用件 + 人工 + 交通 + 返修',cash(r.cost)],['维修毛利','维修总价 − 维修成本',range(r.margin)]
+  ])}
+  ${scenarios(o,r)}<p>转售与接单为独立情景。未预留的库存仅供单笔试算，不构成承诺。</p>`
+}
+
+
+function csv(s) {
+  const head = ['sample','rework','short_qty','pending_qty','base','travel','labor_low','labor_high',
+    'parts_low','parts_high','subtotal_low','subtotal_high','total_low','total_high','issued_cost','reserved_cost',
+    'parts_cost','labor_cost','trip_cost','reserve','rework_labor','cost','margin_low','margin_high',
+    'shipping','buy','goal',...['low','mid','high'].flatMap(k=>['sale','limit','profit','loss','gap'].map(v=>k+'_'+v))]
+  const rows = s.orders.map((o,i)=>{
+    const r = report(s,o), q=r.q, c=o.costs
+    const pair = p=>p??[null,null]
+    const row = [i+1,o.phase,r.short,r.pending,q.base,q.travel,...q.labor,...pair(q.parts),...q.subtotal,
+      ...pair(q.total),r.issuedCost,r.reservedCost,r.parts,r.labor,c.trip,r.reserve,r.extra,r.cost,
+      ...pair(r.margin),c.shipping,c.buy,c.goal,...r.scenarios.flatMap(a=>[a.sale,a.limit,a.profit,a.loss,a.gap])]
+    if (!row.every(v=>v===null || Number.isSafeInteger(v))) throw Error('导出字段无效')
+    return row
+  })
+  return [head,...rows].map(row=>row.join(',')).join('\r\n')+'\r\n'
+}
+
+return {cash,range,names,cap,reason,table,scenarios,detail,printView,csv}
+})();
+const module6=(()=>{
+const ledger=module4;
+const stock=module1;
+const {csv}=module5;
+
+
+
+
+const maxBytes = 2000000
+const requireValue = (ok,why)=>{if(!ok) throw Error(why)}
+const int = (n,max=9999900)=>Number.isSafeInteger(n)&&n>=0&&n<=max
+const columns = csv(stock.empty()).trim().split(',')
+const fields = (obj,keys,where)=>{
+  requireValue(obj && typeof obj==='object' && !Array.isArray(obj) &&
+    Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k)),where+' 字段缺失或有多余字段')
+}
+function checked(text){
+  requireValue(typeof text==='string' && text.trim() && new TextEncoder().encode(text).length<=maxBytes,'请提供三份非空文本，每份最多 2 MB')
+  return text.replace(/^\uFEFF/,'')
+}
+
+
+function parseOnce(text){
+  let data
+  try {data=JSON.parse(text)} catch {throw Error('JSON 语法错误')}
+  const stack=[]
+  for(const [token] of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}]/g)){
+    if(token==='{') stack.push(new Set())
+    else if(token==='}') stack.pop()
+    else if(token.endsWith(':')){
+      const key=JSON.parse(token.slice(0,-1))
+      requireValue(!stack.at(-1).has(key),'JSON 存在重复字段，映射不明确')
+      stack.at(-1).add(key)
+    }
+  }
+  return data
+}
+
+function readRows(text){
+  const [head,...lines]=text.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n')
+  requireValue(head===columns.join(',') && lines.length>0 && lines.length<=500,'需要 备件台 原始 CSV 表头及 1–500 条记录')
+  const result=new Map()
+  for (const [i,line] of lines.entries()){
+    const cells=line.split(',')
+    requireValue(cells.length===columns.length,'CSV 第 '+(i+2)+' 行列数错误')
+    const row={}
+    for(const [j,key] of columns.entries()){
+      const v=cells[j]
+      requireValue(v==='' || (/^-?(?:0|[1-9]\d*)$/.test(v)&&int(Math.abs(Number(v)),1000000000000)),
+        'CSV 第 '+(i+2)+' 行 '+key+' 不是有效整数')
+      row[key]=v===''?null:Number(v)
+    }
+    requireValue(row.sample>0 && !result.has(row.sample),'CSV 行号缺失或重复')
+    result.set(row.sample,row)
+  }
+  return result
+}
+
+function commandKeys(c,label){
+  requireValue(c && typeof c.type==='string' && Object.hasOwn(stock.verbs,c.type),label+' 无效')
+  const payload={create: Object.hasOwn(c,'known')?['known']:[],receive:['sku','n','unit'],
+    price:['order','quote','costs'],rework:['order']}[c.type] ?? ['order','sku','n']
+  return ['type','rev',...payload]
+}
+function advanceStock(s,c){
+  const label='库存命令 #'+(s.log.length+1)
+  requireValue(s.log.length<500,'库存命令超过 500 条')
+  const keys=commandKeys(c,label)
+  fields(c,keys,label)
+  if(c.type==='create') requireValue(c.known===undefined || typeof c.known==='boolean',label+' 报价状态无效')
+  if(keys.includes('sku')) requireValue(typeof c.sku==='string' && Object.hasOwn(stock.catalog,c.sku),label+' SKU 无效')
+  if(c.type==='price'){
+    fields(c.costs,Object.keys(stock.defaults),label+' 成本')
+    requireValue(typeof c.quote?.issue==='string',label+' 故障无效')
+  }
+  try {return stock.apply(s,c)} catch(err){throw Error(label+' 无法重放 · '+err.message)}
+}
+function replay(commands){
+  requireValue(Array.isArray(commands) && commands.length>0 && commands.length<=500,'需提供 1–500 条库存命令')
+  return commands.reduce(advanceStock,stock.empty())
+}
+
+
+
+function recorder(){
+  const commands=[]
+  let state=stock.empty()
+  return {
+    apply(input){
+      const raw=Object.fromEntries(commandKeys(input,'库存命令').map(k=>[k,input[k]]))
+      const command=JSON.parse(JSON.stringify(raw))
+      const next=advanceStock(state,command)
+      commands.push(command)
+      state=next
+      return structuredClone(state)
+    },
+    bundle(links){
+      const proof=JSON.stringify({format:'x-returns/1',commands,links})
+      return {stock:csv(state),proof}
+    }
+  }
+}
+
+function checkLinks(book,s,rows,links){
+  requireValue(Array.isArray(links) && links.length===book.orders.length && links.length===rows.size &&
+    links.length===s.orders.length,'映射缺失或条数不一致，必须覆盖全部工单及库存行')
+  const ids=new Set(), samples=new Set()
+  const batches=new Map(s.batches.map(b=>[b.id,b]))
+  for(const [i,link] of links.entries()){
+    const label='映射 #'+(i+1)
+    fields(link,['ledgerId','seq','stockId','sample','hours','redoHours','moves'],label)
+    const {ledgerId,seq,stockId,sample,hours,redoHours,moves}=link
+    const order=book.orders.find(o=>o.id===ledgerId)
+    requireValue(order && rows.has(sample) && s.orders[sample-1]?.id===stockId,label+' 找不到精确的工单、库存单或 CSV 行')
+    requireValue(!ids.has(ledgerId)&&!samples.has(sample),label+' 重复或多对一映射')
+    ids.add(ledgerId); samples.add(sample)
+    requireValue(order.history.at(-1).event.seq===seq,label+' 工单事件版本已变化')
+    requireValue(int(hours,10000) && (redoHours===null || int(redoHours,10000)),label+' 工时无效')
+    requireValue(Array.isArray(moves) && moves.length<=1000,label+' 缺少领退凭据')
+    const seen=new Set()
+    for(const m of moves){
+      fields(m,['phase','sku','batch','unit','issued','returned'],label+' 领退')
+      const {phase,sku,batch,unit,issued,returned}=m
+      const key=phase+'|'+batch
+      requireValue(int(phase,1) && batches.has(batch) && batches.get(batch).sku===sku &&
+        (phase===0||redoHours!==null),label+' 阶段、批次或零件不匹配')
+      requireValue(!seen.has(key),label+' 同一阶段批次重复，请合计领退数')
+      seen.add(key)
+      requireValue(int(issued,499500)&&issued>0&&int(returned,issued)&&issued-returned<=batches.get(batch).qty&&int(unit),
+        label+' 领退件数或单价无效')
+    }
+  }
+}
+
+function movements(s,id){
+  const byBatch=new Map()
+  for(const event of s.log){
+    if(event.order!==id || !['issue','back'].includes(event.type)) continue
+    for(const p of event.parts){
+      const key=event.phase+'|'+p.id
+      const row=byBatch.get(key)??{phase:event.phase,sku:event.sku,batch:p.id,unit:p.unit,issued:0,returned:0,refs:[]}
+      row[event.type==='issue'?'issued':'returned']+=p.n
+      row.refs.push(event.rev+1)
+      byBatch.set(key,row)
+    }
+  }
+  return byBatch
+}
+
+const delta=(a,b)=>a===null||b===null?null:b-a
+const laborCost=(hours,wage)=>Math.floor((hours*wage+50)/100)
+function audit(book,s,source,recomputed,link){
+  const {ledgerId,stockId,sample,hours,redoHours}=link
+  const ticket=book.orders.find(o=>o.id===ledgerId)
+  const snap=ledger.snapshot(book,ledgerId)
+  const o=s.orders[sample-1], c=o.costs, r=stock.report(s,o)
+  const left=ticket.quote, right=r.q
+  const checks=[], pending=[]
+  function compare(key,a,b,unit='cent',group=0){
+    const changed=a!==b
+    const diff=unit==='flag'?null:delta(a,b)
+    checks.push({key,group,unit,left:a,right:b,diff,changed})
+  }
+  function pair(key,a,b,unit){
+    for(const i of [0,1]) compare(key+(i?'_high':'_low'),a?.[i]??null,b?.[i]??null,unit)
+  }
+  const csvChecks=[]
+  for(const key of columns){
+    if(recomputed[key]!==source[key]){
+      csvChecks.push(key)
+      compare('csv.'+key,recomputed[key],source[key],
+        key.endsWith('_qty')?'qty':key==='rework'?'flag':'cent')
+    }
+  }
+  compare('issue',left.issue,right.issue,'flag')
+  compare('onsite',+left.onsite,+right.onsite,'flag')
+  compare('partsMode',ticket.input.parts,o.quote.parts,'flag')
+  compare('miles',left.miles,right.miles,'mile')
+  for(const k of ['base','travel','hourly','dispatch','perMile']) compare(k,left[k],right[k])
+  pair('quotedHours',left.hours,right.hours,'hour')
+  pair('parts',left.parts,right.parts)
+  pair('labor',left.labor,right.labor)
+  pair('baseTotal',left.total,right.total)
+  pair('total',snap.totalCents,[source.total_low,source.total_high])
+  compare('rework',+(redoHours!==null),o.phase,'flag')
+  compare('hours',hours,c.hours,'hour')
+  compare('redoHours',redoHours,o.phase?c.actualHours:null,'hour')
+  const actual=movements(s,stockId)
+  const slips=new Map(link.moves.map(m=>[m.phase+'|'+m.batch,m]))
+  const batches=[]
+  let net=0
+  for(const k of new Set([...slips.keys(),...actual.keys()])){
+    const a=slips.get(k), b=actual.get(k), m=a??b
+    const group=batches.length+1
+    batches.push({phase:m.phase,batch:m.batch,sku:m.sku,refs:b?.refs??[]})
+    for(const key of ['issued','returned']) compare(key,a?.[key]??0,b?.[key]??0,'qty',group)
+    compare('unit',a?.unit??null,b?.unit??null,'cent',group)
+    const value=x=>x?(x.issued-x.returned)*x.unit:0
+    net+=value(a)
+    compare('net',value(a),value(b),'cent',group)
+  }
+  compare('issuedCost',net,source.issued_cost)
+  const baseLabor=laborCost(hours,c.wage), extra=laborCost(redoHours??0,c.wage)
+  const reserve=redoHours===null?Math.floor((r.exposure*c.risk+5000)/10000):0
+  compare('laborCost',baseLabor,source.labor_cost)
+  compare('extra',extra,source.rework_labor)
+  compare('reserve',reserve,source.reserve)
+  if(!['completed','collected'].includes(snap.stage)) pending.push('open')
+  if(!snap.totalCents || !r.q.total) pending.push('unknown')
+  if(r.missing) pending.push('missing')
+  if(r.short) pending.push('short')
+  if(r.pending) pending.push('unissued')
+  const full = !r.pending && !r.missing && !r.short
+  const cost=net+baseLabor+extra+c.trip+reserve
+  const expected=full && snap.totalCents ? snap.totalCents.map(v=>v-cost) : null
+  const observed=full && r.margin && source.margin_low!==null && source.margin_high!==null ?
+    [source.margin_low,source.margin_high] : null
+  if(full) compare('cost',cost,source.cost)
+  if(expected && observed) pair('margin',expected,observed)
+  const differences=checks.filter(x=>x.changed).length
+  return {ledgerId,stockId,sample,seq:link.seq,version:snap.version,stage:snap.stage,decision:snap.decision,
+    added:snap.addedCents,hoursAdded:snap.decision==='approve'?50:0,
+    batches,checks,pending,differences,expected,observed,short:r.short,unissued:r.pending,
+    wage:c.wage,trip:c.trip,csvDifferences:csvChecks.length,
+    status:differences?'diff':pending.length?'pending':'ok'}
+}
+
+function reconcile(ledgerText,stockText,evidenceText){
+  const raw=checked(ledgerText)
+  parseOnce(raw)
+  const book=ledger.readBackup(raw)
+  const rows=readRows(checked(stockText))
+  const proof=parseOnce(checked(evidenceText))
+  fields(proof,['format','commands','links'],'补充单')
+  requireValue(proof.format==='x-returns/1','补充单版本不支持')
+  const s=replay(proof.commands)
+  checkLinks(book,s,rows,proof.links)
+  const computed=readRows(csv(s))
+  const records=proof.links.map(link=>audit(book,s,rows.get(link.sample),computed.get(link.sample),link))
+  const counts=Object.fromEntries(['ok','diff','pending'].map(key=>[key,records.filter(r=>r.status===key).length]))
+  return {counts,records}
+}
+
+function redact(result){
+  return JSON.stringify({format:'x-returns-report/1',counts:result.counts,records:result.records.map((r,i)=>({
+    row:i+1,status:r.status,pending:r.pending,stage:r.stage,added:r.added,hoursAdded:r.hoursAdded,
+    expected:r.expected,observed:r.observed,wage:r.wage,trip:r.trip,short:r.short,unissued:r.unissued,
+    batches:r.batches.map(b=>({phase:b.phase,sku:b.sku})),
+    differences:r.checks.filter(x=>x.changed)
+  }))},null,2)
+}
+
+return {maxBytes,replay,recorder,reconcile,redact}
+})();
+const module7=(()=>{
+const stock=module1;
+const returns=module6;
+const ledger=module4;
+const {example}=module0;
+
+
+
+
+
+
+function project(book){
+  const recorder=returns.recorder()
+  let inventory=stock.empty(), tickets=ledger.empty()
+  const batches=new Map(), excluded=[]
+  function push(type,fields={}){
+    inventory=recorder.apply({type,rev:inventory.log.length,...fields})
+    return inventory.log.at(-1)
+  }
+  const links=book.jobs.map((job,i)=>{
+    push('create')
+    return {ledgerId:101+i,stockId:inventory.orders[i].id,sample:i+1,seq:0,
+      hours:stock.defaults.hours,redoHours:job.phase?stock.defaults.actualHours:null,moves:[]}
+  })
+  const linkFor=id=>links[book.jobs.findIndex(j=>j.id===id)]
+  for(const part of book.parts){
+    if(part.state==='scrap'||part.state==='hold'){
+      excluded.push({part:part.id,state:part.state,unit:part.unit})
+      continue
+    }
+    const entry=push('receive',{sku:part.sku,n:1,unit:part.unit})
+    batches.set(part.id,entry.parts[0].id)
+  }
+  const cycles=book.cycles.filter(c=>batches.has(c.part))
+  const partOf=id=>book.parts.find(p=>p.id===id)
+
+  for(const c of cycles){
+    const moves=linkFor(c.job).moves
+    const batch=batches.get(c.part), p=partOf(c.part)
+    let m=moves.find(x=>x.phase===c.phase&&x.batch===batch)
+    if(!m){
+      m={phase:c.phase,sku:p.sku,batch,unit:p.unit,issued:0,returned:0}
+      moves.push(m)
+    }
+    m.issued++
+    if(c.back) m.returned++
+  }
+  function post(c){
+    const order=linkFor(c.job).stockId
+    const batch=batches.get(c.part),sku=partOf(c.part).sku
+    const target=inventory.batches.findIndex(b=>b.id===batch)
+    const skip=inventory.batches.slice(0,target).filter(b=>b.sku===sku && stock.balance(inventory,b).free).length
+
+
+    const hold={order:links.find(l=>l.stockId!==order).stockId,sku,n:skip}
+    if(skip){push('add',hold);push('reserve',hold)}
+    const item={order,sku,n:1}
+    push('add',item)
+    push('reserve',item)
+    const issued=push('issue',item)
+    if(issued.parts[0]?.id!==batch) throw Error('定件领用与库存批次不符')
+    if(skip){push('release',hold);push('cut',hold)}
+    if(c.back){
+      if(push('back',item).parts[0]?.id!==batch) throw Error('退件批次不符')
+      push('cut',item)
+    }
+  }
+  function phase(n){
+    const group=cycles.filter(c=>c.phase===n)
+
+    for(const c of group.filter(c=>c.back)) post(c)
+    for(const c of group.filter(c=>!c.back)) post(c)
+  }
+  phase(0)
+  for(const job of book.jobs){
+    const l=linkFor(job.id), order=l.stockId
+    const active=cycles.some(c=>c.job===job.id && !c.back && !c.phase)
+    const input=ledger.sampleInput()
+    if(job.phase && !active){
+
+      Object.assign(input,{parts:'none',partLow:null,partHigh:null})
+      push('price',{order,quote:{...example(true),parts:'none'},costs:{...stock.defaults}})
+    }
+    if(job.phase) push('rework',{order})
+    const change=(action,data=null)=>{
+      tickets=ledger.change(tickets,l.ledgerId,action,data,1800000000000+tickets.events.length)
+    }
+    change('create',input)
+    if(book.parts.some(p=>p.job===job.id)){
+      for(const action of ['diagnose','review','decline','complete']) change(action)
+    }
+    l.seq=tickets.events.length
+  }
+  phase(1)
+  const files={ledger:ledger.backup(tickets),...recorder.bundle(links)}
+  const audit=returns.reconcile(files.ledger,files.stock,files.proof)
+  if(audit.counts.diff) throw Error('对账出现非预期差额，未生成快照')
+  const orders=inventory.orders.map((o,i)=>({job:book.jobs[i].id,order:o.id,
+    cost:stock.report(inventory,o),audit:audit.records[i]}))
+  for(const b of inventory.batches){
+    const a=stock.balance(inventory,b)
+    if(a.reserved || a.free+a.issued!==1) throw Error('存在未释放的临时预留')
+  }
+  return {orders,batches,excluded,inventory,files,summary:returns.redact(audit)}
+}
+
+return {project}
+})();
+const module8=(()=>{
+const {catalog,phases,units}=module1;
+const {devices,reasons,names,states,label,trace,sample,empty,backup,readBackup,session}=module2;
+const {project}=module7;
+
+
+
+
+const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
+const cash=n=>usd.format(n/100)
+const D=id=>label('D',id), P=id=>label('P',id), T=id=>label('T',id)
+const tag=p=>`<span class="tag ${p.state}">${states[p.state]}</span>`
+const action=(act,title,cls='')=>`<button data-act="${act}" class="${cls}">${title}</button>`
+const options=(data,current)=>Object.entries(data).map(([id,title])=>`<option value="${id}" ${String(current)===id?'selected':''}>${title}</option>`).join('')
+const select=(key,title,data,current)=>`<label>${title}<select name="${key}" required>${options(data,current)}</select></label>`
+const form=(type,html,title)=>`<form data-type="${type}">${html}<button class="primary">${title}</button></form>`
+const jobOptions=b=>Object.fromEntries(b.jobs.map(j=>[j.id,T(j.id)+' · '+devices[j.model]+' / '+phases[j.phase]]))
+function logRows(b,rows){
+  const undone=new Set(b.events.filter(e=>e.type==='undo').map(e=>e.target))
+  return rows.slice().reverse().map(e=>{
+    const info=[e.type==='donor'?D(e.seq):'',e.type==='job'?T(e.seq+2):'',e.model?devices[e.model]:'',
+      e.donor?D(e.donor)+' / 槽 '+e.slot:'',e.sku?P(e.seq)+' '+e.sku+' '+cash(e.unit):'',
+      e.part?P(e.part):'',e.job?T(e.job):'',e.reason?reasons[e.reason]:'',e.target?'原操作 #'+e.target:''].filter(Boolean)
+    return `<li><span>#${e.seq}</span><b>${names[e.type]}</b><div>${info.join(' · ')} ${undone.has(e.seq)?'<em>已撤销</em>':''}</div></li>`
+  }).join('')
+}
+function detail(b,p){
+  const t=trace(b,p.id)
+  let control=''
+  if(p.state==='free'){
+    control=form('install',select('job','安装去向',jobOptions(b)),'安装此件')+action('race','模拟同版争用')
+  }
+  if(p.state==='mounted'){
+    const j=b.jobs.find(j=>j.id===p.job)
+    control=form('back',select('reason','从 '+T(j.id)+' 退回',{swap:reasons.swap,unused:reasons.unused,fault:reasons.fault}),'退回此件')
+    if(!j.phase) control+=action('rework','为 '+T(j.id)+' 登记返修')
+  }
+  if(p.state==='hold') control=action('pass','模拟复检通过','primary')
+  if(['free','hold'].includes(p.state)) control+='<details><summary>报废此件</summary>'+
+    form('scrap',select('reason','报废原因',{damaged:reasons.damaged,failed:reasons.failed}),'确认报废')+'</details>'
+  const route=t.cycles.map(c=>`<div class="path"><b>${T(c.job)} · ${phases[c.phase]}</b>
+    <span>#${c.out} 安装　${c.back?'→ #'+c.back+' 退回 / '+reasons[c.reason]:'→ 在机'}</span></div>`).join('')
+  return `<div class="row"><h2>${P(p.id)} · ${catalog[p.sku]}</h2>${tag(p)}</div>
+    <div class="flow"><div>供体<b>${D(p.donor)}</b><small>${devices[t.donor.model]} · 槽 ${p.slot}</small></div>
+    <i>→</i><div>拆机件<b>${p.sku}</b><small>${cash(p.unit)}</small></div>
+    <i>→</i><div>当前位置<b>${p.job?T(p.job):({free:'备件库',hold:'隔离区',scrap:'报废区'})[p.state]}</b>
+    <small>${p.job?devices[b.jobs.find(j=>j.id===p.job).model]:states[p.state]}</small></div></div>
+    <div class="control">${control}</div>
+    <h3>安装与退回</h3>${route||'<p>尚无有效安装记录。</p>'}
+    <h3>原始流水</h3><ol>${logRows(b,t.history)}</ol>`
+}
+
+function inventoryView(b,v){
+  const donors=Object.fromEntries(b.donors.map(d=>[d.id,D(d.id)+' · '+devices[d.model]]))
+  const list=b.parts.filter(p=>(!v.donor||p.donor===v.donor)&&(!v.job||b.cycles.some(c=>c.part===p.id&&c.job===v.job))
+    &&(!v.state||v.state===p.state))
+  const p=list.find(x=>x.id===v.part)??list[0]
+  v.part=p?.id
+  const buttons=list.map(x=>`<button class="piece" data-piece="${x.id}" aria-pressed="${p===x}">
+    <span class="row"><b>${P(x.id)}　${catalog[x.sku]}</b>${tag(x)}</span>
+    <small>${D(x.donor)} · 槽 ${x.slot}　→　${x.job?T(x.job):states[x.state]}　/　${cash(x.unit)}</small></button>`).join('')
+  return `<div class="grid"><aside>
+    <div class="filters">${select('donor','供体',{0:'全部供体',...donors},v.donor)}
+    ${select('state','状态',{'':'全部状态',...states},v.state)}</div>
+    ${select('job','曾安装到（含已退回）',{0:'全部去向',...jobOptions(b)},v.job)}
+    <div class="list">${buttons||'<p>没有符合条件的拆机件。</p>'}</div></aside>
+    <article>${p?detail(b,p):'登记供体与拆机件，或更换左侧筛选。'}</article></div>`
+}
+function intake(b){
+  const choices=Object.fromEntries(b.donors.map(d=>[d.id,D(d.id)+' · '+devices[d.model]]))
+  return `<article><h2>登记模拟设备</h2><p>编号自动产生。只使用虚构类别和槽位，不填序列号或姓名。</p>
+    ${form('donor',select('model','供体类型',devices),'登记供体')}
+    ${form('job',select('model','接收设备类型',devices),'新增安装去向')}
+    <h2>拆出可用件</h2>${b.donors.length?form('harvest',select('donor','供体',choices,b.donors.at(-1).id)+
+      '<label>槽位 1–32<input type="number" name="slot" min="1" max="32" required></label>'+
+      select('sku','品类',catalog)+'<label>模拟成本 USD<input name="unit" value="25.00" inputmode="decimal" required></label>','登记入库'):'<p>请先登记供体。</p>'}
+    <h3>供体清单</h3>${b.donors.map(d=>`<p>${D(d.id)} · ${devices[d.model]}　${b.parts.filter(p=>p.donor===d.id).map(p=>'槽 '+p.slot+' / '+P(p.id)).join('，')||'尚未拆件'}</p>`).join('')}</article>`
+}
+
+function auditView(b,data){
+  const links=[...data.batches].map(([id,batch])=>P(id)+' → '+batch)
+  return `<article><h2>库存与返修对账</h2>
+  <p>以当前有效件重建 备件台 快照，并调用 联合对账 对账。模拟工单使用默认计价。批号只在本次快照内有效。</p>
+  ${data.orders.map(({job,order,cost,audit})=>`<div class="audit"><div class="row"><b>${T(job)}　/　${order} · ${phases[b.jobs.find(j=>j.id===job).phase]}</b>
+    <span class="tag ${audit.status==='ok'?'free':'hold'}">${audit.status==='ok'?'核对一致':'待核 · 无在机件'}</span></div>
+    <p>在机件 ${b.parts.filter(p=>p.job===job).map(p=>P(p.id)).join('、')||'无'}　净件费 ${cash(cost.issuedCost)}　返修人工 ${cash(cost.extra)}　准备金 ${cash(cost.reserve)}</p>
+    <small>库存领退组 ${audit.batches.length}　差额 ${audit.differences} 项　维修成本 ${cost.cost===null?'待核':cash(cost.cost)}</small></div>`).join('')}
+  <h3>件号与批次</h3><p>${links.join('　')||'无在库或在机件'}</p>
+  <p>排除隔离和报废件，相关历史保留在拆机账。排除清单　${data.excluded.map(x=>P(x.part)+' '+states[x.state]).join('，')||'无'}</p>
+  <h3>供 联合对账 回放</h3><div class="row tools">${action('ledger','模拟工单 JSON')}${action('stock','库存 CSV')}${action('proof','映射与凭据')}${action('summary','脱敏对账摘要')}</div></article>`
+}
+const fresh=()=>({part:3,job:0,donor:0,state:'',tab:'parts'})
+function mount(doc,win){
+  const el=k=>doc.getElementById(k), root=el('root')
+  const books=[session(sample())]
+  let index=0,v=fresh(),snapshot,loading=false
+  const now=()=>books[index].read()
+  const note=(text,bad=false)=>{el('note').textContent=text;el('note').className=bad?'error':''}
+  function draw(){
+    const b=now()
+    root.dataset.rev=b.rev
+    snapshot=null
+    let content
+    if(v.tab==='audit'){
+      try{snapshot=project(b);content=auditView(b,snapshot)}
+      catch(e){content='<article>无法生成库存快照，请查看提示。拆机流水仍可导出。</article>';note(e.message,true)}
+    }else if(v.tab==='log') content='<article><h2>追加流水 · 包含撤销记录</h2><ol>'+logRows(b,b.events)+'</ol></article>'
+    else if(v.tab==='intake') content=intake(b)
+    else content=inventoryView(b,v)
+    root.innerHTML=`<div class="row switch">${select('book','内存账本',Object.fromEntries(books.map((s,i)=>[i,(i?'副本 '+i:'模拟例账')+' · V'+s.read().rev])),index)}
+    <div class="row tools">${action('empty','新建空账')}${action('copy','回导为副本')}${action('extend','续接本账')}${action('export','导出脱敏账本','primary')}</div></div>
+    <div class="metrics">${Object.entries(states).map(([k,title])=>{
+      const set=b.parts.filter(p=>p.state===k)
+      return '<div>'+title+'<b>'+set.length+' 件</b><small>'+cash(set.reduce((sum,p)=>sum+p.unit,0))+'</small></div>'
+    }).join('')}</div>
+    <div class="row tabs"><nav>${Object.entries({parts:'单件追溯',intake:'登记入库',audit:'库存对账',log:'历史'}).map(([k,t])=>
+      `<button data-tab="${k}" aria-pressed="${v.tab===k}">${t}</button>`).join('')}</nav>
+      ${b.last?action('undo','撤销 #'+b.last+' '+names[b.events[b.last-1].type]):''}</div>${content}`
+  }
+  function commit(type,fields={}){
+    try{
+      const b=books[index].commit({rev:Number(root.dataset.rev),type,...fields})
+      const old=v.part
+      v=fresh()
+      if(type==='job'||type==='donor')v.tab='intake'
+      v.part=type==='harvest'?b.rev:old
+      note('已追加 #'+b.rev+' · '+names[type])
+      draw()
+    }catch(e){note(e.message,true)}
+  }
+  function save(name,text){
+    const a=doc.createElement('a')
+    a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith('csv')?'text/csv':'application/json'}))
+    a.download=name
+    a.click()
+    win.setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+  }
+  let request
+  el('file').onchange=async()=>{
+    const f=el('file').files[0]
+    if(!f||loading||!request) return
+    loading=true
+    const {mode,rev,workspace}=request
+    try{
+      if(f.size>100000) throw Error('文件过大')
+      const text=await f.text()
+      if(index!==workspace||now().rev!==rev) throw Error('读取期间版本已变化，请重新选择')
+      if(mode==='extend') books[index].extend(text,rev)
+      else index=books.push(session(readBackup(text)))-1
+      v=fresh()
+      note('已回放至 V'+now().rev+' · 原记录保留')
+      draw()
+    }catch(e){note(e.message,true)}
+    finally{el('file').value='';loading=false;request=null}
+  }
+  root.addEventListener('change',e=>{
+    const x=e.target
+    if(x.form)return
+    if(x.name==='book'){index=Number(x.value);v=fresh();note('当前账本 V'+now().rev)}
+    else v[x.name]=x.name==='state'?x.value:Number(x.value)
+    draw()
+  })
+  root.addEventListener('submit',e=>{
+    e.preventDefault()
+    if(!root.contains(e.target))return
+    const type=e.target.dataset.type
+    const fields=Object.fromEntries(new win.FormData(e.target))
+    try{
+      if(type==='harvest'){fields.donor=+fields.donor;fields.slot=+fields.slot;fields.unit=units(fields.unit)}
+      if(['install','back','scrap'].includes(type)) fields.part=v.part
+      if(type==='install')fields.job=+fields.job
+      if(type==='back')fields.job=trace(now(),v.part).part.job
+      commit(type,fields)
+    }catch(err){note(err.message,true)}
+  })
+  root.addEventListener('click',e=>{
+    const btn=e.target.closest('button')
+    if(!btn||!root.contains(btn))return
+    if(e.detail>1){e.preventDefault();return}
+    const {act,tab,piece}=btn.dataset
+    if(tab){v.tab=tab;draw();return}
+    if(piece){v.part=+piece;draw();return}
+    if(!act)return
+    const b=now()
+    if(act==='empty'){index=books.push(session(empty()))-1;v=fresh();v.tab='intake';note('空账含两台模拟接收设备');draw()}
+    if(act==='undo')commit('undo',{target:b.last})
+    if(act==='pass')commit('pass',{part:v.part})
+    if(act==='rework')commit('rework',{job:trace(b,v.part).part.job})
+    if(act==='export')save('pc08.json',backup(b))
+    if(act==='copy'||act==='extend'){
+      if(loading)return
+      request={mode:act,workspace:index,rev:b.rev}
+      el('file').click()
+    }
+    if(act==='race'){
+      const copy=session(b), c={rev:b.rev,type:'install',part:v.part,job:1}
+      copy.commit(c)
+      try{copy.commit({...c,job:2})}catch(err){
+        note('副本模拟 · 同读 V'+b.rev+'，A 安装成功，B 被拒绝（'+err.message+'）。当前账本未改动。')
+      }
+    }
+    if(act==='summary') save('summary.json',snapshot.summary)
+    if(['ledger','stock','proof'].includes(act))save(act+(act==='stock'?'.csv':'.json'),snapshot.files[act])
+  })
+  draw()
+}
+
+return {mount}
+})();
+module8.mount(document,window)
+</script></body></html>

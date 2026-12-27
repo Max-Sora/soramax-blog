@@ -1,0 +1,227 @@
+{
+  "schema": "agenda-config/1",
+  "events": [
+    {
+      "id": "e0",
+      "title": "合成 0",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e1",
+      "title": "合成 1",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e2",
+      "title": "合成 2",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e3",
+      "title": "合成 3",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e4",
+      "title": "合成 4",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e5",
+      "title": "合成 5",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e6",
+      "title": "合成 6",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e7",
+      "title": "合成 7",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e8",
+      "title": "合成 8",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e9",
+      "title": "合成 9",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e10",
+      "title": "合成 10",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e11",
+      "title": "合成 11",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e12",
+      "title": "合成 12",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e13",
+      "title": "合成 13",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e14",
+      "title": "合成 14",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e15",
+      "title": "合成 15",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e16",
+      "title": "合成 16",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e17",
+      "title": "合成 17",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e18",
+      "title": "合成 18",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e19",
+      "title": "合成 19",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e20",
+      "title": "合成 20",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    },
+    {
+      "id": "e21",
+      "title": "合成 21",
+      "start": "2027-01-01T10:00:00Z",
+      "end": "2027-01-01T11:00:00Z",
+      "location": "Hall\\C",
+      "weight": 1,
+      "required": false,
+      "group": "shared"
+    }
+  ],
+  "minutes": 0,
+  "routes": []
+}

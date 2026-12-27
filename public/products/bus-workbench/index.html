@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>BUS LAB · I²C 逻辑分析仪</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="bus.js"></script>
+<script defer src="samples.js"></script>
+<script defer src="wave.js"></script>
+<script defer src="app.js"></script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./product.css"><script defer src="./timing.js"></script><script defer src="./checks.js"></script><script defer src="./ee.js"></script><script defer src="./bridge.js"></script></head>
+<body data-pagefind-body data-lab="timing"><div class="topline"><nav><b>离线仿真 / 工程实验</b><a data-no-swup aria-current="page" href="./">波形检查</a><a data-no-swup href="./capture-import/">采集导入</a><a data-no-swup href="./virtual-i2c/">虚拟主从</a><a data-no-swup href="./can-lab/">CAN 仲裁</a><a data-no-swup href="./parts-selection/">元件组合</a><a data-no-swup href="./signal-spectrum/">频谱相位</a><a href="/projects/" data-no-swup class="global">Projects</a><a href="/tools/" data-no-swup class="global">Tools</a></nav></div>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#087969"/><path d="M5 25H12V12H20V28H28V15H35" stroke="white" stroke-width="3" fill="none"/></svg>
+  <strong>BUS LAB</strong><h1>I²C 逻辑分析仪</h1></div>
+  <span class="offline">本地离线</span>
+  <select id="sample" aria-label="切换仿真样例"></select>
+  <button id="open" class="primary">↑&ensp;导入 CSV</button>
+  <input type="file" id="file" accept=".csv,.tsv,.txt" hidden>
+</header>
+<div class="utility"><details><summary>操作与原理</summary><p>导入 time_ns,SCL,SDA 三列 CSV，或选择仿真案例。多通道 CSV 与 VCD 请先到采集导入页映射信号，导出未过滤 CSV 再回到这里。调整阈值后应用，点诊断或首个错误定位，检查记录可重新导入计算。</p><p>SCL 高时 SDA 边沿定义起止，上升沿采位，第九位为应答。低电平按下降到上升计算，高电平反之。建立时间从最近 SDA 变化到采样，保持从下降到该低相首次 SDA 变化。起始保持、停止及重复起始建立、总线空闲按相邻边沿计。参考值仅作数字筛查，请按器件资料调整。</p><p>时间按最接近的整数 ns 取整，恰好半纳秒时向远离零的方向舍入。例如 −0.5 ns 取 −1，+0.5 ns 取 1。取整后时间必须严格递增，冲突时提示原始行号。</p></details><details id="eeBox"><summary>EE 工程 · 导入与追加</summary><p>先导入已有工程，或为新工程填写代号。仅使用无身份信息的记录。每次导出追加本次计算的数值，跨页请显式导入导出的文件。1 MiB、5000 条以内。</p><div class="eeTools"><label>工程代号 <input id="projectKey" value="demo" maxlength="64"></label><button id="eeOpen">导入工程</button><input type="file" id="eeFile" hidden accept=".json"><button id="eeSave">追加并导出</button></div><p id="projectStatus" role="status"></p><pre id="projectRows"></pre></details></div><main>
+  <section class="source">
+    <div class="name"><span id="type"></span><b id="filename"></b><small id="meta"></small></div>
+    <form id="settings">
+      <label>毛刺 &lt; <input id="glitch" type="number" min="0" step="1" required value="200"> ns</label>
+      <label>延展 &gt; <input id="stretch" type="number" min="0.001" step="0.001" required value="12"> µs</label>
+      <label>超时 &gt; <input id="timeout" type="number" min="0.001" step="0.001" required value="35"> µs</label>
+      <button>重新解码</button>
+    </form>
+  </section>
+  <p id="alert" role="alert" hidden></p>
+  <section id="rules">
+<div class="ruleTools"><b>时序与器件检查</b><span id="checksSummary"></span><button id="faultDemo">器件越限示例</button><button id="bundle" class="primary">导出检查记录</button><button id="restore">回读记录</button><input hidden id="bundleFile" type="file" accept=".json"></div>
+<details id="limits"><summary class="ruleTitle">调整时序下限、器件约束与查看测量明细</summary>
+<div class="ruleTools"><label>数字时序参考 <select id="profile"><option value="standard">100 kHz</option><option value="fast">400 kHz</option><option value="custom">自定义</option></select></label><small>下限单位 ns。保持只测量有变化的位，未观测项显示 —。</small></div>
+<div class="gridRules" id="ruleInputs"></div>
+<div class="gridRules">
+<label>允许地址 HEX<input id="rule-addresses" placeholder="如 50,68（空为不限）"></label>
+<label>传输方向<select id="rule-direction"><option value="both">读写</option><option value="R">只读</option><option value="W">只写</option></select></label>
+<label>每段数据上限<input type="number" id="rule-maxData"></label>
+<label>低电平上限 ns<input type="number" id="rule-maxLow"></label>
+<label>寄存器下界<input type="number" id="rule-registerMin"></label>
+<label>寄存器上界<input type="number" id="rule-registerMax"></label>
+<button id="applyRules" class="primary">应用并定位</button><button id="clearRules">恢复默认</button>
+</div>
+<small>数据与低电平上限为 0 时不限。寄存器按写段首个数据字节解释，使用十进制 0 至 255。应用后更新所有判据。</small>
+<div class="scroll"><table><thead><tr><th>时序 ns</th><th>下限</th><th>最小</th><th>最大</th><th>次数</th><th>越限</th></tr></thead><tbody id="metricsTable"></tbody></table></div>
+</details>
+<div id="finding" role="status"></div>
+</section>
+<section class="instrument">
+    <div class="tools">
+      <h2>总线波形</h2><span id="scale"></span>
+      <label><input type="checkbox" id="raw">原始电平</label>
+      <button id="out" aria-label="缩小">−</button><button id="in" aria-label="放大">＋</button>
+      <button id="fit">全览</button><button id="first">↦ 首个错误</button>
+    </div>
+    <div id="wave" tabindex="0" aria-label="波形。左右键平移，加减键缩放，Home 全览"></div>
+    <div class="nav"><span id="left"></span><input type="range" id="pan" min="0" max="10000" value="0" aria-label="平移时间窗"><span id="right"></span></div>
+    <div class="legend"><span id="point" aria-live="polite">滚轮缩放 · 拖动平移 · 单击测时</span><span class="key">S 起始　Sr 重启　P 停止　<span class="amber">▧ 延展</span>　<span class="red">▼ 错误</span></span></div>
+  </section>
+  <div class="lower">
+    <section class="panel">
+      <div class="bar"><h2>解码分段</h2><small id="stats"></small>
+        <button id="all">全部 JSON</button></div>
+      <div class="scroll"><table>
+        <thead><tr><th>段 / 事务</th><th>起始 µs</th><th>边界</th><th>地址</th><th>方向</th><th>数据 HEX</th><th>状态</th></tr></thead>
+        <tbody id="body"></tbody>
+      </table></div>
+      <div class="bar detail"><h2 id="selected">当前段</h2><button id="json">分段 JSON</button><button id="csv">分段 CSV</button></div>
+      <div id="bytes"></div>
+    </section>
+    <section class="panel">
+      <div class="bar"><h2>诊断定位</h2><small id="count"></small></div>
+      <div id="events"></div>
+    </section>
+  </div>
+  <footer>
+    <span>支持拖放 CSV。原始文件保留全部字节，规范化文件按 ns 排列。回读检查记录后仅可导出规范化样点。</span>
+    <button id="source">导出原始 CSV</button><button id="normalized">规范化 CSV</button>
+  </footer>
+</main>
+</body>
+</html>

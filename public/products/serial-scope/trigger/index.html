@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'">
+<title>三轨预触发采集</title><link rel="stylesheet" href="../viewer.css">
+<script src="../engine.js"></script><script src="../audit.js"></script><script src="./power.js"></script><script src="./defaults.js"></script><script type="module" src="./trigger.mjs"></script><link rel="stylesheet" href="../studio.css"></head>
+<body data-pagefind-body><nav class="site" aria-label="工具导航"><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><a href="../" data-no-swup>采集诊断</a><a href="../clock/" data-no-swup>重启复核</a><a href="../trigger/" aria-current="page" data-no-swup>供电触发</a><a href="../debounce/" data-no-swup>按键消抖</a><a href="../environment/" data-no-swup>环境回放</a><a href="../update/" data-no-swup>双槽回滚</a></nav><main class="wrap"><div class="hero"><h1>三轨预触发采集</h1><p>低压启动仿真 · 从 DMA 成功读出的帧恢复电压。阈值上升置高，回落至阈值减滞回时置低。丢帧不更新状态。</p></div>
+<section class="config panel"><form id="setup">
+<label>触发轨<select id="rail"></select></label>
+<label>阈值 mV<input id="threshold" type="number"></label><label>滞回 mV<input id="hyst" type="number"></label>
+<label>预触发帧<input id="pre" type="number"></label><label>处理拍<input id="cost" type="number"></label>
+<label>注入缺帧<input id="drop"></label><button id="apply" class="primary">开始采样</button><button type="button" id="reset">恢复示例</button></form>
+<div class="line minor"><button id="load">导入配置或复核报告</button><input id="file" type="file" hidden accept=".json"><button id="config">导出配置</button><button id="capture">交给采集诊断</button><button id="save">导出供电情景</button><button id="report">导出诊断</button><button id="pipeline">管线 JSON</button><button id="waveSvg">波形 SVG</button><span id="status" role="status"></span></div>
+<p id="failure" hidden role="alert"></p><h2 id="result" aria-live="polite"></h2>
+<p>注入帧号用逗号分隔。导出配置后可编辑周期、环容量、回绕模数与跌落窗口，再导入重算。采集诊断页用「导入采集」打开交接文件。时序情景单位为 ms，仅记录有效边沿，缺口与不确定性请参照诊断。</p></section>
+<section class="config panel"><p id="gapInfo"></p>
+<div class="line"><select id="gapList" aria-label="选择缺口或边沿"></select><input id="probe" type="range" aria-label="检查保留帧"></div>
+<div id="frameInfo" aria-live="polite"></div>
+<p class="hint">可点波形或拖动游标。诊断 JSON 含配置和缺口，导入会复算。情景、管线 JSON 仅与当前采集核对，不能从边沿反推原采样。导出情景请配套保存诊断。</p></section>
+<div id="wave"></div></main></body></html>

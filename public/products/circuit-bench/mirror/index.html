@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data:; connect-src 'none'; object-src 'none'">
+<title>电流镜工作区 · SKY130A</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="curves.js"></script><script defer src="mirror.js"></script>
+<script defer src="plot.js"></script><script defer src="app.js"></script>
+<style>.return{display:flex;gap:18px;padding:8px 5%;align-items:center;background:#132737;font:600 15px/42px system-ui}.return a{color:#fff} @media(prefers-color-scheme:dark){html{background:#111;filter:invert(.91) hue-rotate(180deg)}.return{filter:invert(1) hue-rotate(180deg)}}</style></head>
+<body data-pagefind-body><div class="return"><a data-no-swup href="../">← 电路对照台</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></div><div style="padding:10px 5%"><label>回读曲线 CSV（限 128 KiB） <input style="max-width:100%" type="file" id="reload" accept=".csv"></label><br><label>核验本机仿真 points.csv（30 条扫描，限 1 MiB） <input type="file" id="pointsFile" accept=".csv" style="max-width:100%"></label><p>按工艺、温度、偏置与归档逐点复核，容差步长 0.1%。新仿真仅在本机执行。</p><span id="notice" role="status"></span></div>
+<main>
+<header>
+<div class="brand"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#007966"/><path d="M11 7v6h2v13h-2v7M29 7v6h-2v13h2v7M16 14v11M24 14v11M16 20h8M20 20V9h-9" fill="none" stroke="white" stroke-width="2"/></svg> SILICON LAB <i>/</i> SKY130A</div>
+<div class="tag">NGSPICE　·　离线仿真</div>
+</header>
+<div class="title"><div><h1>电流镜工作区</h1><p>扫描电压与镜像电流偏差　/　100 µA 固定参考　·　5 mV 步长</p></div>
+<div class="actions"><button id="csv" disabled>↓　CSV</button><button class="primary" id="svg" disabled>↓　SVG</button></div></div>
+<p id="status" role="alert">正在核对归档。若未显示，请检查本地脚本。</p>
+<div id="ui" hidden>
+<section class="controls panel">
+<div><h3>工艺角</h3><div id="proc" class="tabs" role="group" aria-label="工艺角"></div></div>
+<div><h3>温度 / °C</h3><div id="temp" class="tabs" role="group" aria-label="温度"></div></div>
+<div><h3>偏置方式</h3><div id="mode" class="tabs" role="group" aria-label="偏置方式"></div></div>
+<div><h3><label for="tol">允许误差</label> <output id="tolVal"></output></h3>
+<div class="tol"><button id="tight">1%</button><input type="range" min="0" max="10" step=".1" value="5" id="tol"><button id="default">5%</button></div></div>
+</section>
+<div class="stage">
+<section class="panel scope">
+<div class="head"><h2>直流扫描</h2><button id="scale"></button></div>
+<div id="chart"></div>
+<div class="slider"><label id="axis" for="cursor"></label><input type="range" id="cursor" step="5"><output id="pos" for="cursor"></output></div>
+<p class="note" id="hint"></p>
+</section>
+<section class="panel meter" aria-live="polite">
+<div class="head"><h2>游标读数</h2><b id="verdict"></b></div>
+<div class="reading"><strong id="current"></strong> µA</div>
+<div id="err"></div>
+<dl id="readings"></dl>
+<div class="rule"></div>
+<h3>当前合格区间 · 含端点</h3>
+<div class="interval" id="range"></div>
+<h3>15 组共同区间</h3>
+<div class="interval" id="shared"></div>
+<p id="missing"></p>
+</section>
+</div>
+<section class="panel edges"><div><h2>阈值交点</h2><p>相邻样本线性插值，点击定位到最近网格点。</p></div><div id="hits"></div></section>
+<section class="panel matrix">
+<div class="head"><h2>工艺与温度对照</h2><p>点击区间切换工况　·　单位 V</p></div>
+<div class="scroll"><table id="grid"></table></div>
+</section>
+<details class="panel"><summary>数据复核与追溯　<span id="id"></span></summary><div id="audit"></div></details>
+<footer>只回放归档直流工作点。无阈值外推、随机失配或硅片实测。参考源理想，未验证偏置电路余量。</footer>
+</div>
+</main>
+</body></html>

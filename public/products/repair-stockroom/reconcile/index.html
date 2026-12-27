@@ -1,0 +1,1193 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>联合对账 · 工单与库存对账</title><style>*{box-sizing:border-box}
+:root{font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#193443;background:#f1f5f6;--ink:#143343;--teal:#056958;--line:#d7e2e5;font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p{margin:0}
+header{background:var(--ink);color:#fff;padding:17px 0}
+header strong{font-size:19px;letter-spacing:.07em}
+header span{font-size:13px;color:#83efd7}
+.wrap{width:min(1160px,94%);margin:auto}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lead{margin:26px 0 16px}
+h1{font-size:26px}
+h2{font-size:21px;margin-top:3px}
+h3{margin:20px 0 3px;font-size:17px}
+button,summary{cursor:pointer;color:inherit;font:inherit;font-weight:600}
+button{border:0;background:transparent;border-radius:7px;padding:9px 14px}
+button.solid{background:var(--teal);color:#fff}
+button:enabled:hover,summary:hover{background:#e0efec;color:#075e52}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #218bd0;outline-offset:2px}
+details,aside,article{min-width:0;border:1px solid var(--line);background:white;border-radius:13px;box-shadow:0 4px 15px #102c3705}
+details{padding:13px 19px}
+summary{font-size:14px;color:var(--teal)}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+label{font-size:14px;font-weight:bold}
+input,textarea{width:100%;display:block;margin-top:8px}
+textarea{resize:vertical;white-space:pre;border-radius:6px;border:1px solid var(--line);padding:9px;color:var(--ink)}
+#note,p,small,footer{font-size:13px;color:#536b78;overflow-wrap:anywhere}
+#note{padding:12px 2px}
+#note.error{color:#ab3425;font-weight:bold}
+.grid{display:grid;grid-template-columns:minmax(315px,1fr) minmax(0,2.2fr);align-items:start;gap:18px}
+aside{padding:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.tabs button{font-size:13px;padding:7px;flex:auto}
+.tabs [aria-pressed=true]{background:var(--ink);color:white}
+.ticket{display:block;text-align:left;width:100%;margin-top:6px;padding:14px;border:1px solid transparent}
+.ticket[aria-pressed=true]{background:#edf8f6;border-color:#68b3a5;box-shadow:inset 3px 0 var(--teal)}
+.ticket small{display:block;font-weight:400;margin-top:5px}
+.tag{font-size:12px;padding:3px 8px;border-radius:5px;font-weight:600}
+.ok{background:#d8f2eb;color:#006151}
+.pending{background:#e8eef4;color:#395266}
+.diff{background:#ffe9d6;color:#96410a}
+article{padding:24px}
+.money{display:grid;grid-template-columns:1fr 1fr;background:var(--ink);color:#c4e2ea;border-radius:10px;margin:17px 0;padding:17px 19px;gap:12px;font-size:13px}
+.money b{display:block;font-size:clamp(16px,1.7vw,21px);color:white}
+.money div+div b{color:#9df0db}
+p{margin-top:7px}
+.notice,.trace{padding:8px 12px;border-radius:5px;background:#edf3f7}
+.trace{background:#eff7f5;color:#235c52}
+.scroll{overflow:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+th,td{padding:10px;text-align:right;border-bottom:1px solid #e5ecef}
+th{font-size:13px;color:#4a6775;background:#f1f5f7}
+tr>:first-child{text-align:left}
+.different{background:#fff6ec}
+.different td:last-child{font-weight:bold;color:#a53c0b}
+footer{text-align:center;padding:20px}
+@media(max-width:870px){.grid,.files{grid-template-columns:1fr}article{padding:16px}aside{max-height:330px;overflow:auto}}
+@media(max-width:530px){.money{grid-template-columns:1fr}h1{font-size:22px}h2{font-size:18px}th,td{padding:8px 6px}.solid{font-size:13px}.lead{margin-top:15px}}
+.sitebar,.guide{font:600 14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+.sitebar{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:4px max(3%,calc((100% - 1160px)/2));background:#0c202c;color:white}
+.sitebar a{display:inline-flex;align-items:center;min-height:42px;color:#d7e9ed;text-decoration:none;white-space:nowrap}
+.sitebar a:nth-child(3){margin-left:auto}
+.sitebar a[aria-current],.sitebar a:hover{color:#96edd3;text-decoration:underline;text-underline-offset:6px}
+.guide{background:#e7f2f0;color:#143e43;padding:0 max(3%,calc((100% - 1160px)/2));border:none;border-radius:0;margin:0}
+.guide summary,#exchange summary,.verifybox summary{cursor:pointer;padding:10px 0;min-height:42px;color:inherit}
+.guide p{margin:0;padding:0 0 14px;color:inherit;font-weight:400;max-width:84ch}
+.stage{border-left:4px solid #067969;background:white;margin-bottom:16px;padding:14px 18px;overflow-wrap:anywhere}
+.stage p,#preview{margin-top:8px;display:block;color:#425e69;font-size:14px}
+.stage #exchange{color:#006958;font-weight:600;margin-top:4px}
+.stage a{color:inherit}
+.stage #exchange p{font-weight:400}
+#note{overflow-wrap:anywhere;max-width:94vw}
+input[type=file],.moves>*{max-width:100%;min-width:0}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #329cdb;outline-offset:2px}
+@media (max-width:680px){
+.sitebar{gap:0 10px;justify-content:space-between}
+.sitebar a:nth-child(3){margin-left:0}
+.sitebar a{justify-content:center;flex:1 1 21%}
+.stage{padding:12px}
+.stage h2{font-size:16px}
+button{min-height:42px}
+input,select,textarea{font-size:16px}
+}
+@media print{.sitebar,.guide{display:none}}
+
+@media screen and (prefers-color-scheme:dark){*{box-sizing:border-box}
+:root{font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#c7dde9;background:#1b1e1f;--ink:#c5deeb;--teal:#b0fff2;--line:#252e31;font-variant-numeric:tabular-nums}
+body,h1,h2,h3,p{margin:0}
+header{background:var(--ink);color:#162d38;padding:17px 0}
+header strong{font-size:19px;letter-spacing:.07em}
+header span{font-size:13px;color:#257b68}
+.wrap{width:min(1160px,94%);margin:auto}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lead{margin:26px 0 16px}
+h1{font-size:26px}
+h2{font-size:21px;margin-top:3px}
+h3{margin:20px 0 3px;font-size:17px}
+button,summary{cursor:pointer;color:inherit;font:inherit;font-weight:600}
+button{border:0;background:transparent;border-radius:7px;padding:9px 14px}
+button.solid{background:var(--teal);color:#162d38}
+button:enabled:hover,summary:hover{background:#1c2825;color:#b5fbf1}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #4b9fd7;outline-offset:2px}
+details,aside,article{min-width:0;border:1px solid var(--line);background:#162d38;border-radius:13px;box-shadow:0 4px 15px #102c3705}
+details{padding:13px 19px}
+summary{font-size:14px;color:var(--teal)}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+label{font-size:14px;font-weight:bold}
+input,textarea{width:100%;display:block;margin-top:8px}
+textarea{resize:vertical;white-space:pre;border-radius:6px;border:1px solid var(--line);padding:9px;color:var(--ink)}
+#note,p,small,footer{font-size:13px;color:#95a8b2;overflow-wrap:anywhere}
+#note{padding:12px 2px}
+#note.error{color:#d7776b;font-weight:bold}
+.grid{display:grid;grid-template-columns:minmax(315px,1fr) minmax(0,2.2fr);align-items:start;gap:18px}
+aside{padding:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.tabs button{font-size:13px;padding:7px;flex:auto}
+.tabs [aria-pressed=true]{background:var(--ink);color:#162d38}
+.ticket{display:block;text-align:left;width:100%;margin-top:6px;padding:14px;border:1px solid transparent}
+.ticket[aria-pressed=true]{background:#192120;border-color:#5e9a8e;box-shadow:inset 3px 0 var(--teal)}
+.ticket small{display:block;font-weight:400;margin-top:5px}
+.tag{font-size:12px;padding:3px 8px;border-radius:5px;font-weight:600}
+.ok{background:#1a2e29;color:#b1fff2}
+.pending{background:#181d22;color:#a8bccc}
+.diff{background:#2f1d0e;color:#f1ad81}
+article{padding:24px}
+.money{display:grid;grid-template-columns:1fr 1fr;background:var(--ink);color:#233b41;border-radius:10px;margin:17px 0;padding:17px 19px;gap:12px;font-size:13px}
+.money b{display:block;font-size:clamp(16px,1.7vw,21px);color:#162d38}
+.money div+div b{color:#216453}
+p{margin-top:7px}
+.notice,.trace{padding:8px 12px;border-radius:5px;background:#191e21}
+.trace{background:#1a201f;color:#c1efe7}
+.scroll{overflow:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+th,td{padding:10px;text-align:right;border-bottom:1px solid #1b2123}
+th{font-size:13px;color:#98b0bb;background:#1b1e1f}
+tr>:first-child{text-align:left}
+.different{background:#251d15}
+.different td:last-child{font-weight:bold;color:#ef9b73}
+footer{text-align:center;padding:20px}
+@media(max-width:870px){.grid,.files{grid-template-columns:1fr}article{padding:16px}aside{max-height:330px;overflow:auto}}
+@media(max-width:530px){.money{grid-template-columns:1fr}h1{font-size:22px}h2{font-size:18px}th,td{padding:8px 6px}.solid{font-size:13px}.lead{margin-top:15px}}
+.sitebar,.guide{font:600 14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+.sitebar{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:4px max(3%,calc((100% - 1160px)/2));background:#cbdbe5;color:#162d38}
+.sitebar a{display:inline-flex;align-items:center;min-height:42px;color:#1e2d30;text-decoration:none;white-space:nowrap}
+.sitebar a:nth-child(3){margin-left:auto}
+.sitebar a[aria-current],.sitebar a:hover{color:#256a56;text-decoration:underline;text-underline-offset:6px}
+.guide{background:#192120;color:#c5e7eb;padding:0 max(3%,calc((100% - 1160px)/2));border:none;border-radius:0;margin:0}
+.guide summary,#exchange summary,.verifybox summary{cursor:pointer;padding:10px 0;min-height:42px;color:inherit}
+.guide p{margin:0;padding:0 0 14px;color:inherit;font-weight:400;max-width:84ch}
+.stage{border-left:4px solid #aafff9;background:#162d38;margin-bottom:16px;padding:14px 18px;overflow-wrap:anywhere}
+.stage p,#preview{margin-top:8px;display:block;color:#a4bac3;font-size:14px}
+.stage #exchange{color:#aefff4;font-weight:600;margin-top:4px}
+.stage a{color:inherit}
+.stage #exchange p{font-weight:400}
+#note{overflow-wrap:anywhere;max-width:94vw}
+input[type=file],.moves>*{max-width:100%;min-width:0}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #3f94c6;outline-offset:2px}
+@media (max-width:680px){
+.sitebar{gap:0 10px;justify-content:space-between}
+.sitebar a:nth-child(3){margin-left:0}
+.sitebar a{justify-content:center;flex:1 1 21%}
+.stage{padding:12px}
+.stage h2{font-size:16px}
+button{min-height:42px}
+input,select,textarea{font-size:16px}
+}
+@media print{.sitebar,.guide{display:none}}
+
+:root{color-scheme:dark}header,.sitebar,.metrics>div:nth-child(3),button.primary,button.solid,button[data-act=issue]:enabled{background:#0a4548;color:#ebfffa}.sitebar a,.sitebar a[aria-current],header span,.metrics>div:nth-child(3) small{color:#adf6df}.guide{background:#14383e;color:#d5edeb}}</style></head>
+<body data-pagefind-body><div class="sitebar" role="navigation" aria-label="维修工具"><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><a data-no-swup href="../index.html">备件台</a><a data-no-swup href="../trace/index.html">拆机件</a><a data-no-swup href="../reconcile/index.html" aria-current="page">联合对账</a><a data-no-swup href="../value/index.html">翻新估算</a><a data-no-swup href="../resale/index.html">寄售分账</a><a data-no-swup href="../close/index.html">月结</a></div><details class="guide"><summary>操作与原理　·　合成样例，离开前请导出</summary><p>从备件台或拆机件的库存对账下载同一时点的三份文件，展开输入后一起载入。也可修改例账。逐批核对领退和工时，差额按右侧减左侧。点击工单查看证据，导出后可比对报告。</p><p>仅在本页内存中演示。切换工具前请保存文件，通过文件选择器交接。只使用匿名模拟数据。金额按整数美分核算。</p></details><header><div class="wrap line"><strong>联合对账</strong><span>离线模拟　/　USD</span></div></header>
+<main class="wrap"><div class="line lead"><h1>工单与库存对账</h1><button class="solid" id="export" disabled>导出脱敏 JSON</button></div>
+<details id="sources"><summary>查看或换入三份对账输入</summary>
+<p>可粘贴或选择文件。工单用 workshop-ledger 备份，库存用 备件台 原始导出。补充单须明确行号、工单、阶段、工时及批次领退，并附库存命令。请仅用模拟数据。</p>
+<button id="recover">还原上次有效输入</button><div class="files"><div><label for="ledger">01　工单 JSON</label><input type="file" id="ledgerFile" aria-label="读取01　工单 JSON" accept=".json"><textarea spellcheck="false" id="ledger" rows="7"></textarea></div><div><label for="stock">02　库存 CSV</label><input type="file" id="stockFile" aria-label="读取02　库存 CSV" accept=".csv"><textarea spellcheck="false" id="stock" rows="7"></textarea></div><div><label for="proof">03　映射与凭据 JSON</label><input type="file" id="proofFile" aria-label="读取03　映射与凭据 JSON" accept=".json"><textarea spellcheck="false" id="proof" rows="7"></textarea></div></div><button id="run" class="solid">重新核对</button></details>
+<div role="status" id="note"></div><details class="verifybox"><summary>回读核对 · 脱敏报告 JSON</summary><label>选择刚导出的文件，与当前已重算结果逐字核对<input id="verify" type="file"></label></details><div id="out"></div>
+<footer>金额按整数美分核算 · 工时精确到 0.01 小时 · 仅报价毛利，无收款信息 · 刷新恢复示例</footer>
+<noscript>请开启 JavaScript。</noscript></main><script type="module">
+const estimate=(()=>{
+
+const issues = {
+  slow: ['运行缓慢', 'Slow performance', 25, 1, 1.5, 'speed'],
+  boot: ['无法开机', 'Startup failure', 40, 1, 2, 'power'],
+  heat: ['过热或异响', 'Heat or fan noise', 30, 0.5, 1.5, 'fan'],
+  network: ['网络故障', 'Network issues', 20, 0.5, 1, 'wifi']
+}
+
+function example(known = false) {
+  return { issue: 'slow', visit: 'onsite', miles: '5', parts: known ? 'known' : 'unknown',
+    partLow: known ? '55' : '', partHigh: known ? '85' : '', hoursLow: '1', hoursHigh: '1.5',
+    hourly: '80', dispatch: '15', perMile: '2',
+    fees: Object.fromEntries(Object.entries(issues).map(([id, value]) => [id, String(value[2])])) }
+}
+
+class InputError extends Error {
+  constructor(field, zh, en) {
+    super(en)
+    this.field = field
+    this.messages = [zh, en]
+  }
+}
+
+
+function decimal(value, key, max = 99999) {
+  if (!['string','number'].includes(typeof value) || !/^\d+(?:\.\d{1,2})?$/.test(String(value))
+      || Number(value) > max) {
+    throw new InputError(key, '请输入 0 到 ' + max + ' 之间的数字，最多两位小数。',
+      'Enter a number from 0 to ' + max + ' with up to two decimal places.')
+  }
+  return Math.round(Number(value) * 100)
+}
+
+function checkRange(low, high, field) {
+  if (high < low) throw new InputError(field, '上限不能低于下限。', 'Maximum must be at least the minimum.')
+}
+
+function calculate(s) {
+  if (!Object.hasOwn(issues, s.issue) || !['onsite','dropoff'].includes(s.visit)
+      || !['unknown','known','none'].includes(s.parts)) {
+    throw new InputError('issue', '请选择有效的维修选项。', 'Choose valid repair options.')
+  }
+  const onsite = s.visit === 'onsite'
+  const miles = onsite ? decimal(s.miles, 'miles', 100) : 0
+  let parts = null
+  if (s.parts === 'known') {
+    const low = decimal(s.partLow, 'partLow')
+    const high = decimal(s.partHigh, 'partHigh')
+    checkRange(low, high, 'partHigh')
+    parts = [low, high]
+  } else if (s.parts === 'none') parts = [0, 0]
+  const hours = [decimal(s.hoursLow, 'hoursLow', 100), decimal(s.hoursHigh, 'hoursHigh', 100)]
+  checkRange(...hours, 'hoursHigh')
+  const base = decimal(s.fees?.[s.issue], 'fee')
+  const hourly = decimal(s.hourly, 'hourly')
+  const dispatch = onsite ? decimal(s.dispatch, 'dispatch') : 0
+  const perMile = onsite ? decimal(s.perMile, 'perMile') : 0
+  const travel = dispatch + Math.round(miles * perMile / 100)
+  const labor = hours.map(h => Math.round(h * hourly / 100))
+  const subtotal = labor.map(cost => base + travel + cost)
+  const total = parts === null ? null : subtotal.map((cost,i) => cost + parts[i])
+  return {issue: s.issue, onsite, miles, base, hourly, dispatch, perMile, travel,
+    hours, labor, parts, noParts: s.parts === 'none', subtotal, total}
+}
+
+const currency = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', minimumFractionDigits:0, maximumFractionDigits:2})
+const money = cents => currency.format(cents / 100)
+const span = ([a,b], format) => a === b ? format(a) : format(a) + ' – ' + format(b)
+const amount = range => span(range, money)
+
+function items(q, lang) {
+  const t = (zh,en) => lang ? en : zh
+  return [
+    [t('故障检测','Diagnostics'), issues[q.issue][lang], money(q.base)],
+    [t('上门交通','Travel'), q.onsite
+      ? money(q.dispatch) + ' + ' + q.miles/100 + ' mi × ' + money(q.perMile) + '/mi'
+      : t('送修，无上门费','Drop-off'), money(q.travel)],
+    [t('维修工时','Labor'), span(q.hours, h => h/100) + ' h × ' + money(q.hourly) + '/h', amount(q.labor)],
+    [t('配件','Parts'), q.parts === null ? t('待确认，未计入小计','Pending, excluded from subtotal')
+      : q.noParts ? t('无需配件','No parts required') : t('手动输入的费用','Entered cost'), q.parts === null ? t('待定','TBD') : amount(q.parts)]
+  ]
+}
+
+const paperStyle = `
+  .paper{box-sizing:border-box;max-width:720px;margin:4vh auto;padding:32px;color:#142f32;font:16px/1.5 Arial,sans-serif}
+  .paper h1{font-size:31px;line-height:1.2;margin:32px 0 10px}
+  .paper table{width:100%;border-collapse:collapse;margin:28px 0;font-size:15px}
+  .paper th,.paper td{text-align:left;border-bottom:1px solid #bcc8c7;padding:13px 4px}
+  .paper tr>*:last-child{text-align:right}
+  .paper .sum{border-top:2px solid;padding-top:14px;font-size:20px}
+  .paper small{display:block;margin-top:32px}
+  @media(max-width:520px){.paper{padding:8px}.paper table{font-size:13px}}
+  @media print{.paper{margin:0 auto;padding:0;break-inside:avoid}}
+`
+
+function paper(q) {
+  return `<article class="paper" lang="en">
+    <b>BENCHSIDE &nbsp; / &nbsp; IRVINE, CA</b>
+    <h1>Computer repair estimate</h1>
+    Demo only · All prices are editable examples in USD.
+    <p>${issues[q.issue][1]} · ${q.onsite ? 'On-site service, one-way mileage' : 'Drop-off service'}</p>
+    <table><thead><tr><th>Service</th><th>Details</th><th>Amount</th></tr></thead>
+    <tbody>${items(q,1).map(row => '<tr>' + row.map(v => '<td>' + v + '</td>').join('') + '</tr>').join('')}</tbody></table>
+    <p class="sum"><strong>${q.total ? 'Estimated total' : 'Known subtotal'} &nbsp; ${amount(q.total ?? q.subtotal)}</strong></p>
+    ${q.total ? '' : '<p><b>Final total pending.</b> Parts cost is unknown and will be added after confirmation.</p>'}
+    <small>Fictional example for planning only. No appointment, payment or work authorization.</small>
+  </article>`
+}
+
+function englishFile(q) {
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Benchside | Repair estimate</title><style>${paperStyle}</style><body>${paper(q)}</body></html>`
+}
+
+return {issues,example,InputError,calculate,money,amount,items,paperStyle,paper,englishFile}
+})();
+
+const statusModule=(()=>{
+const {calculate,example}=estimate
+
+
+const stages = ['received','diagnosis','approval','repairing','completed','collected']
+const ids = ['IRV-101','IRV-102']
+
+function newOrder(id) {
+  if (!ids.includes(id)) throw new RangeError('Unknown demo order')
+  return {id, stage:'received', decision:null, quote:calculate(example(id === ids[0]))}
+}
+
+function advance(order, action) {
+  if (action === 'reset') return newOrder(order.id)
+  switch (order.stage) {
+    case 'received':
+      if (action === 'diagnose') return {...order, stage:'diagnosis'}
+      break
+    case 'diagnosis':
+      if (action === 'review') return {...order, stage:'approval'}
+      break
+    case 'approval':
+      if (order.quote.total === null) {
+        if (action === 'resolve') return {...order, quote:calculate(example(true))}
+      } else if (action === 'approve' || action === 'decline') {
+        return {...order, stage:'repairing', decision:action}
+      }
+      break
+    case 'repairing':
+      if (action === 'complete') return {...order, stage:'completed'}
+      break
+    case 'completed':
+      if (action === 'collect') return {...order, stage:'collected'}
+      break
+  }
+
+  return order
+}
+
+function demos() {
+  return ids.map(id => advance(advance(newOrder(id),'diagnose'),'review'))
+}
+
+function pricing(order) {
+  const {quote, decision} = order
+  const extra = Math.round(quote.hourly / 2)
+  const approved = quote.total?.map(value => value + extra) ?? null
+  const selected = decision === 'approve'
+  return {
+    extra, approved, declined:quote.total,
+    added: selected ? extra : 0,
+    total: selected ? approved : quote.total
+  }
+}
+return {stages,ids,newOrder,advance,demos,pricing}
+})();
+
+const ledger=(()=>{
+const {calculate,example,issues}=estimate, {advance,pricing}=statusModule
+
+
+
+const titles = {create:'收机建单',diagnose:'开始诊断',review:'提交待批',revise:'修改报价',
+  restore:'恢复报价',approve:'同意资料迁移',decline:'拒绝追加',withdraw:'撤回同意',complete:'完工',collect:'取机'}
+const statusNames = {received:'已收机',diagnosis:'诊断中',approval:'待批准',repairing:'维修中',completed:'待取机',collected:'已取机'}
+const empty = () => ({events:[],orders:[]})
+const limit = 2000000
+const json = JSON.stringify
+function ensure(ok, why='记录格式不正确') {
+  if (!ok) throw Error(why)
+}
+function fields(data, keys) {
+  ensure(data && typeof data === 'object' && !Array.isArray(data))
+  ensure(Object.keys(data).length === keys.length && keys.every(key=>Object.hasOwn(data,key)))
+}
+
+function sampleInput(known=true) {
+  const s = example(known)
+  return {issue:s.issue,visit:s.visit,miles:+s.miles,parts:s.parts,partLow:known ? +s.partLow : null,
+    partHigh:known ? +s.partHigh : null,hoursLow:+s.hoursLow,hoursHigh:+s.hoursHigh,hourly:+s.hourly}
+}
+
+function quoteFrom(data) {
+  const keys = Object.keys(sampleInput())
+  fields(data,keys)
+  const input = Object.fromEntries(keys.map(k=>[k,data[k]]))
+  ensure(typeof input.issue === 'string' && Object.hasOwn(issues,input.issue))
+  for (const k of ['miles','hoursLow','hoursHigh','hourly']) ensure(Number.isFinite(input[k]),'请输入有效数字')
+  ensure(input.visit === 'onsite' || input.miles === 0)
+  for (const k of ['partLow','partHigh']) {
+    ensure(input.parts === 'known' ? Number.isFinite(input[k]) : input[k] === null,'请填写配件价格范围')
+  }
+  const quote = calculate({...example(),...input})
+  return {input, quote}
+}
+
+function actions(order) {
+  switch (order.stage) {
+    case 'received': return ['diagnose']
+    case 'diagnosis': return ['review']
+    case 'approval': return order.quote.total === null ? [] : ['approve','decline']
+    case 'repairing': return order.decision === 'approve' ? ['withdraw','complete'] : ['complete']
+    case 'completed': return ['collect']
+    default: return []
+  }
+}
+const editable = order => !['completed','collected'].includes(order.stage)
+const findOrders = (book,stage='',query='') => book.orders.filter(o=>
+  (!stage || stage === o.stage) && ('IRV-'+o.id+' '+issues[o.input.issue].slice(0,2).join(' ')).toLowerCase().includes(query.trim().toLowerCase()))
+
+
+function applyEvent(book, raw) {
+  fields(raw,['seq','id','action','data','at'])
+  const {seq,id,action,at} = raw
+  let {data} = raw
+  ensure(seq === book.events.length+1 && seq <= 5000,'序号重复、缺失或记录超过上限')
+  ensure(Number.isSafeInteger(id) && id >= 101 && id <= 1100,'工单编号无效')
+  ensure(Number.isSafeInteger(at) && at >= 0 && at <= 8640000000000000)
+  ensure(typeof action === 'string' && Object.hasOwn(titles,action))
+  const prev = book.orders[id-101]
+  let order
+  if (action === 'create') {
+    ensure(!prev && id === book.orders.length+101,'工单重复或编号不连续')
+    order = {id,stage:'received',decision:null,versions:[],history:[],...quoteFrom(data)}
+    data = order.input
+  } else {
+    ensure(prev,'工单不存在')
+    order = {...prev}
+    if (action === 'restore' || action === 'revise') {
+      ensure(editable(prev),'完工后不可改价')
+      if (action === 'restore') ensure(Number.isInteger(data) && data>=1 && data<=prev.versions.length,'报价版本不存在')
+      const revised = quoteFrom(action === 'restore' ? prev.versions[data-1].input : data)
+      ensure(json(revised.input) !== json(prev.input),'基础报价没有变化')
+      if (action === 'revise') data = revised.input
+      Object.assign(order,revised,{decision:null})
+      if (prev.stage === 'repairing') order.stage = 'approval'
+    } else {
+      ensure(data === null && actions(prev).includes(action),'重复操作或当前状态不允许此操作')
+      if (action === 'withdraw') Object.assign(order,{decision:null,stage:'approval'})
+      else order = advance(order,action)
+    }
+  }
+  const event = {seq,id,action,data,at}
+  const price = pricing(order)
+  const changed = !prev || prev.quote !== order.quote || prev.decision !== order.decision
+  if (changed) order.versions.push({seq,input:order.input,quote:order.quote,decision:order.decision,price})
+  order.history.push({event,stage:order.stage,version:order.versions.length,price})
+  book.orders[id-101] = order
+  book.events.push(event)
+  return book
+}
+
+function change(book,id,action,data=null,at=Date.now()) {
+  const orders = book.orders.slice()
+  const old = orders[id-101]
+  if (old) orders[id-101] = {...old,versions:old.versions.slice(),history:old.history.slice()}
+  return applyEvent({orders,events:book.events.slice()},{seq:book.events.length+1,id,action,data,at})
+}
+
+function seed() {
+  let book = empty()
+  function add(id,action,data=null) {
+    book = change(book,id,action,data,Date.UTC(2026,11,15,17,book.events.length*5))
+  }
+  for (const [id,issue,steps] of [
+    [101,'slow',['diagnose','review']],[102,'boot',['diagnose','review']],
+    [103,'heat',['diagnose']],[104,'network',[]],
+    [105,'slow',['diagnose','review','approve','complete']]
+  ]) {
+    const input = sampleInput(id!==102)
+    input.issue = issue
+    input.hoursLow = issues[issue][3]
+    input.hoursHigh = issues[issue][4]
+    add(id,'create',input)
+    for (const step of steps) add(id,step)
+  }
+  return book
+}
+
+
+function checksum(events) {
+  let hash = 2166136261
+  for (const ch of json(events)) hash = Math.imul(hash ^ ch.charCodeAt(0),16777619)
+  return (hash>>>0).toString(16).padStart(8,'0')
+}
+function backup(book) {
+  return json({format:'benchside-ledger/1',events:book.events,check:checksum(book.events)})
+}
+function readBackup(text) {
+  ensure(typeof text === 'string' && text.length <= limit,'备份过大或无法读取')
+  let data
+  try {data = JSON.parse(text)} catch {throw Error('JSON 已损坏')}
+  fields(data,['format','events','check'])
+  ensure(data.format === 'benchside-ledger/1' && Array.isArray(data.events) && data.events.length <= 5000,'不支持的备份版本或记录数')
+  const book = data.events.reduce(applyEvent,empty())
+  ensure(checksum(book.events) === data.check,'备份校验失败')
+  return book
+}
+
+function importBackup(current,text,pristine=false) {
+  const candidate = readBackup(text)
+  ensure(candidate.events.length>0,'备份为空')
+  const same = current.events.every((event,i)=>json(event) === json(candidate.events[i]))
+  ensure(!(same && current.events.length === candidate.events.length),'重复备份，未导入')
+  ensure(pristine || same,'备份较旧或历史分叉。为保护当前台账已拒绝覆盖')
+  return candidate
+}
+
+function snapshot(book,id) {
+  const order = book.orders.find(o=>o.id===id)
+  ensure(order,'工单不存在')
+  const p = pricing(order)
+  return {id,stage:order.stage,decision:order.decision,version:order.versions.length,
+    subtotalCents:[...order.quote.subtotal],totalCents:p.total ? [...p.total] : null,
+    addedCents:p.added,actions:actions(order)}
+}
+return {titles,statusNames,empty,limit,sampleInput,actions,editable,findOrders,change,seed,backup,readBackup,importBackup,snapshot}
+})();
+
+const stock=(()=>{
+const {calculate,example}=estimate
+
+
+const catalog = { SSD:'固态硬盘', RAM:'内存条', FAN:'散热风扇', BAT:'电池' }
+const phases = ['初修','返修']
+const verbs = {create:'新建', receive:'入库', add:'增需', cut:'减需', reserve:'预留',
+  release:'释放', issue:'领用', back:'退件', price:'改价', rework:'登记返修'}
+
+function check(ok, message) {
+  if (!ok) throw Error(message)
+}
+function qty(n) {
+  check(Number.isInteger(n) && n > 0 && n <= 999, '件数须为 1 至 999 的整数')
+  return n
+}
+function units(value, max = 99999) {
+  const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value))
+  check(m && ['string','number'].includes(typeof value), '请输入非负数，最多两位小数')
+  const n = Number(m[1])*100 + Number((m[2] || '').padEnd(2,'0'))
+  check(n <= max*100, '数值上限为 ' + max)
+  return n
+}
+
+const defaults = {
+  hours:125, wage:3200, trip:800, risk:1000, redoHours:75, replacement:1200,
+  actualHours:50, shipping:1800, buy:12500, goal:5000, low:22000, mid:28000, high:34000
+}
+function validate(quote, costs) {
+  calculate(quote)
+  for (const key of Object.keys(defaults)) {
+    const max = ['hours','risk','redoHours','actualHours'].includes(key) ? 10000 : 9999900
+    check(Number.isInteger(costs[key]) && costs[key] >= 0 && costs[key] <= max, '成本或情景参数超出范围')
+  }
+  check(costs.low <= costs.mid && costs.mid <= costs.high, '成交价应满足保守 ≤ 基准 ≤ 乐观')
+}
+
+function balance(s, b) {
+  let reserved = 0, issued = 0
+  for (const o of s.orders) for (const line of o.lines) {
+    const a = line.alloc[b.id]
+    if (a) { reserved += a.reserved; issued += a.issued }
+  }
+  const onHand = b.qty - issued
+  return {reserved,issued,onHand,free:onHand-reserved}
+}
+function allocated(line, kind) {
+  return Object.values(line.alloc).reduce((n,a)=> n+a[kind],0)
+}
+function position(s, line) {
+  const reserved = allocated(line,'reserved'), issued = allocated(line,'issued')
+  const open = line.qty - reserved - issued
+  const free = s.batches.filter(b=>b.sku===line.sku).reduce((n,b)=>n+balance(s,b).free,0)
+  return {reserved,issued,open,free,short:Math.max(0,open-free)}
+}
+function overview(s, sku) {
+  const sum = {onHand:0,reserved:0,free:0,issued:0}
+  for (const b of s.batches.filter(b=>b.sku===sku)) {
+    const row = balance(s,b)
+    for (const k in sum) sum[k] += row[k]
+  }
+  const demand = s.orders.flatMap(o=>o.lines).filter(l=>l.sku===sku).reduce((n,l)=>n+l.qty,0)
+  return {...sum,short:Math.max(0,demand-sum.onHand-sum.issued)}
+}
+
+function empty() {
+  return {batches:[],orders:[],log:[]}
+}
+
+
+function apply(state, command) {
+  const {rev,type,order,sku,n} = command
+  check(rev === state.log.length,'操作已处理或页面已过期，请核对流水')
+  check(Object.hasOwn(verbs,type),'不支持的操作')
+  const s = structuredClone(state)
+  const e = {type,rev,parts:[]}
+  if (type === 'create') {
+    e.order = 'IRV-' + (101+s.orders.length)
+    s.orders.push({id:e.order,quote:example(command.known !== false), costs:{...defaults}, lines:[],phase:0})
+  } else if (type === 'receive') {
+    check(Object.hasOwn(catalog,sku),'请选择零件')
+    const unit = command.unit
+    check(Number.isInteger(unit) && unit >= 0 && unit <= 9999900, '批次单价无效')
+    const id = 'B'+String(s.batches.length+1).padStart(3,'0')
+    s.batches.push({id,sku,qty:qty(n),unit})
+    Object.assign(e,{sku,n,parts:[{id,n,unit}]})
+  } else {
+    const o = s.orders.find(x=>x.id===order)
+    check(o,'未找到工单')
+    e.order = order
+    if (type === 'price') {
+      const {quote,costs} = structuredClone(command)
+      validate(quote,costs)
+      check(quote.parts !== 'none' || !o.lines.some(l=>!l.phase), '仍有初修用件，请先退件、释放并减去需求')
+      check(!o.phase || o.lines.some(l=>!l.phase) || quote.parts==='none','纯人工初修已锁定，请保持无需配件')
+      Object.assign(o,{quote,costs})
+    } else if (type === 'rework') {
+      check(!o.phase,'已登记返修')
+      check(o.lines.every(l=>position(s,l).issued===l.qty) &&
+        (o.lines.length || o.quote.parts==='none'),'请先领齐初修零件，或将报价设为无需配件')
+      o.phase = 1
+    } else {
+      check(Object.hasOwn(catalog,sku),'请选择零件')
+      Object.assign(e,{sku,n:qty(n)})
+      let l = o.lines.find(x=>x.sku===sku && x.phase===o.phase)
+      if (type === 'add') {
+        check(o.phase || o.quote.parts!=='none','初修报价为无需配件，请先调整报价')
+        if (!l) {
+          l = {sku,phase:o.phase,qty:0,alloc:{}}
+          o.lines.push(l)
+        }
+        l.qty = qty(l.qty+n)
+      } else {
+        check(l,'当前阶段没有此用件需求')
+        const p = position(s,l)
+        if (type === 'cut') {
+          check(n<=p.open,'只能减去尚未预留的需求')
+          l.qty -= n
+          if (!l.qty) o.lines = o.lines.filter(x=>x!==l)
+        } else {
+          check(type!=='reserve' || n<=p.open,'超过未预留需求')
+          let left = n
+          const batches = s.batches.filter(b=>b.sku===sku)
+
+          if (type==='release' || type==='back') batches.reverse()
+          for (const b of batches) {
+            const a = l.alloc[b.id] ?? {reserved:0,issued:0}
+            const available = type==='reserve' ? balance(s,b).free : type==='back' ? a.issued : a.reserved
+            const take = Math.min(available,left)
+            if (!take) continue
+            if (type==='reserve') a.reserved += take
+            if (type==='release') a.reserved -= take
+            if (type==='issue') { a.reserved -= take; a.issued += take }
+            if (type==='back') a.issued -= take
+            l.alloc[b.id] = a
+            e.parts.push({id:b.id,n:take,unit:b.unit})
+            left -= take
+            if (!left) break
+          }
+          check(!left, type==='reserve'?'可用库存不足':type==='back'?'超过本单已领件数':'本单预留不足')
+        }
+      }
+    }
+    e.phase = o.phase
+  }
+  s.log.push(e)
+  return s
+}
+
+const round = (a,b,scale=100)=>Math.floor((a*b+scale/2)/scale)
+function report(s,o) {
+  const q = calculate(o.quote), c = o.costs
+  let issuedCost=0, reservedCost=0, short=0, pending=0
+  const lines = o.lines.map(l=>{
+    const p = position(s,l)
+    let cost=0, need=p.open
+    const detail=[]
+    for (const b of s.batches.filter(b=>b.sku===l.sku)) {
+      const {issued=0,reserved=0} = l.alloc[b.id] || {}
+      const planned = Math.min(need,balance(s,b).free)
+      need -= planned
+      if (!(issued+reserved+planned)) continue
+      detail.push({id:b.id,unit:b.unit,issued,reserved,planned})
+      issuedCost += issued*b.unit
+      reservedCost += reserved*b.unit
+      cost += (issued+reserved+planned)*b.unit
+    }
+    short += need
+    pending += l.qty-p.issued
+    return {...p,sku:l.sku,phase:l.phase,qty:l.qty,cost:need?null:cost,detail}
+  })
+  const missing = !q.noParts && !lines.some(l=>!l.phase)
+  const parts = short || missing ? null : lines.reduce((v,l)=>v+l.cost,0)
+  const labor = round(c.hours,c.wage)
+  const exposure = round(c.redoHours,c.wage)+c.replacement
+  const reserve = o.phase ? 0 : round(exposure,c.risk,10000)
+  const extra = o.phase ? round(c.actualHours,c.wage) : 0
+  const cost = parts===null ? null : parts+labor+c.trip+reserve+extra
+  const margin = cost===null || !q.total ? null : q.total.map(t=>t-cost)
+  const scenarios = ['low','mid','high'].map(key=>{
+    const sale = c[key]
+    if (cost===null) return {sale,limit:null,profit:null,gap:null,loss:null}
+    const net = sale-c.shipping-cost
+    const profit = net-c.buy
+    return {sale,limit:net-c.goal,profit,gap:Math.max(0,c.goal-profit),loss:Math.max(0,-profit)}
+  })
+  return {q,lines,issuedCost,reservedCost,short,missing,pending,parts,labor,exposure,reserve,extra,cost,margin,scenarios}
+}
+
+function demo() {
+  let s=empty()
+  const push = (type,fields={})=>{s=apply(s,{type,rev:s.log.length,...fields})}
+  for (const [sku,n,unit] of [['SSD',1,3450],['SSD',1,3900],['RAM',4,2150],['FAN',3,1275],['BAT',2,4100]]) {
+    push('receive',{sku,n,unit})
+  }
+  push('create')
+  push('create',{known:false})
+  const item = {order:'IRV-101',sku:'SSD',n:1}
+  for(const t of ['add','reserve','issue']) push(t,item)
+  push('add',{...item,order:'IRV-102',n:2})
+  push('reserve',{...item,order:'IRV-102'})
+  return s
+}
+
+return {catalog,phases,verbs,units,defaults,validate,balance,position,overview,empty,apply,report,demo}
+})();
+
+const outputs=(()=>{
+const {issues,money,amount}=estimate, {catalog,phases,report}=stock
+
+
+
+const cash = n=>n===null?'待定':money(n)
+const range = pair=>pair===null?'待定':amount(pair)
+const names = ['保守','基准','乐观']
+const cap = n=>n!==null && n<0 ? '不可收购 · 差 '+money(-n) : cash(n)
+const reason = r=>r.missing?'请添加初修用件':r.short?'本单缺 '+r.short+' 件，成本待定':r.pending?'含待领 '+r.pending+' 件的预计成本':'所需用件已领齐'
+const table = (heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
+
+function scenarios(o,r) {
+  return `<div class="row"><h2>翻新收购测算</h2><small>模拟买价 ${cash(o.costs.buy)}　运费 ${cash(o.costs.shipping)}　目标毛利 ${cash(o.costs.goal)}</small></div>
+  ${table(['情景','转售价','最高收购价','按买价毛利','亏损额','距目标还差'],r.scenarios.map((a,i)=>[
+    names[i],cash(a.sale),'<strong>'+cap(a.limit)+'</strong>',
+    '<b class="'+(a.profit<0?'bad':'good')+'">'+cash(a.profit)+'</b>',cash(a.loss),cash(a.gap)]))}
+  <small>上限 = 转售价 − 维修成本 − 运费 − 目标毛利。若上限为负，显示零元购入时的目标缺口。</small>`
+}
+
+function detail(l) {
+  return l.detail.map(d=>d.id+' × '+cash(d.unit)+'（'+[d.issued?'领 '+d.issued:'',d.reserved?'留 '+d.reserved:'',d.planned?'预计 '+d.planned:''].filter(Boolean).join(' / ')+'）').join(' · ') || '暂无可分配批次'
+}
+
+function printView(o,r) {
+  const {q}=r, c=o.costs
+  return `<h1>备件台　维修毛利明细 · ${o.id}</h1>
+  <p>离线模拟 / USD · ${issues[q.issue][0]} · ${phases[o.phase]} · ${reason(r)} · 非交易凭证</p>
+  ${table(['收入项目','计价依据','金额'],[
+    ['检测',issues[q.issue][0],cash(q.base)],
+    ['交通',q.onsite?cash(q.dispatch)+' + '+q.miles/100+' mi × '+cash(q.perMile):'送修',cash(q.travel)],
+    ['维修工时',q.hours.map(h=>h/100).join('–')+' h × '+cash(q.hourly),range(q.labor)],
+    ['配件报价',q.noParts?'无需配件':q.parts?'模拟售价':'未计入小计',range(q.parts)],
+    ['已知小计','不含配件',range(q.subtotal)],['维修总价','含配件',range(q.total)]
+  ])}
+  <h2>用件与成本</h2>
+  ${table(['项目','明细','金额'],[
+    ...r.lines.map(l=>[phases[l.phase]+' · '+catalog[l.sku]+' × '+l.qty,detail(l)+(l.short?' 缺 '+l.short:''),cash(l.cost)]),
+    ['用件合计','已领 '+cash(r.issuedCost)+' / 已留 '+cash(r.reservedCost)+' / 其余按可用批次估算',cash(r.parts)],
+    ['内部人工',c.hours/100+' h × '+cash(c.wage),cash(r.labor)],
+    ['交通成本','内部支出',cash(c.trip)],
+    o.phase?['返修人工',c.actualHours/100+' h × '+cash(c.wage)+'，返修件已计入用件，准备金归零',cash(r.extra)]:
+      ['返修准备金',c.risk/100+'% × ('+c.redoHours/100+' h × '+cash(c.wage)+' + '+cash(c.replacement)+')',cash(r.reserve)],
+    ['维修成本','用件 + 人工 + 交通 + 返修',cash(r.cost)],['维修毛利','维修总价 − 维修成本',range(r.margin)]
+  ])}
+  ${scenarios(o,r)}<p>转售与接单为独立情景。未预留的库存仅供单笔试算，不构成承诺。</p>`
+}
+
+
+function csv(s) {
+  const head = ['sample','rework','short_qty','pending_qty','base','travel','labor_low','labor_high',
+    'parts_low','parts_high','subtotal_low','subtotal_high','total_low','total_high','issued_cost','reserved_cost',
+    'parts_cost','labor_cost','trip_cost','reserve','rework_labor','cost','margin_low','margin_high',
+    'shipping','buy','goal',...['low','mid','high'].flatMap(k=>['sale','limit','profit','loss','gap'].map(v=>k+'_'+v))]
+  const rows = s.orders.map((o,i)=>{
+    const r = report(s,o), q=r.q, c=o.costs
+    const pair = p=>p??[null,null]
+    const row = [i+1,o.phase,r.short,r.pending,q.base,q.travel,...q.labor,...pair(q.parts),...q.subtotal,
+      ...pair(q.total),r.issuedCost,r.reservedCost,r.parts,r.labor,c.trip,r.reserve,r.extra,r.cost,
+      ...pair(r.margin),c.shipping,c.buy,c.goal,...r.scenarios.flatMap(a=>[a.sale,a.limit,a.profit,a.loss,a.gap])]
+    if (!row.every(v=>v===null || Number.isSafeInteger(v))) throw Error('导出字段无效')
+    return row
+  })
+  return [head,...rows].map(row=>row.join(',')).join('\r\n')+'\r\n'
+}
+
+return {cash,range,names,cap,reason,table,scenarios,detail,printView,csv}
+})();
+
+const core=(()=>{
+const {csv}=outputs
+
+
+
+
+const maxBytes = 2000000
+const requireValue = (ok,why)=>{if(!ok) throw Error(why)}
+const int = (n,max=9999900)=>Number.isSafeInteger(n)&&n>=0&&n<=max
+const columns = csv(stock.empty()).trim().split(',')
+const fields = (obj,keys,where)=>{
+  requireValue(obj && typeof obj==='object' && !Array.isArray(obj) &&
+    Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k)),where+' 字段缺失或有多余字段')
+}
+function checked(text){
+  requireValue(typeof text==='string' && text.trim() && new TextEncoder().encode(text).length<=maxBytes,'请提供三份非空文本，每份最多 2 MB')
+  return text.replace(/^\uFEFF/,'')
+}
+
+
+function parseOnce(text){
+  let data
+  try {data=JSON.parse(text)} catch {throw Error('JSON 语法错误')}
+  const stack=[]
+  for(const [token] of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}]/g)){
+    if(token==='{') stack.push(new Set())
+    else if(token==='}') stack.pop()
+    else if(token.endsWith(':')){
+      const key=JSON.parse(token.slice(0,-1))
+      requireValue(!stack.at(-1).has(key),'JSON 存在重复字段，映射不明确')
+      stack.at(-1).add(key)
+    }
+  }
+  return data
+}
+
+function readRows(text){
+  const [head,...lines]=text.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n')
+  requireValue(head===columns.join(',') && lines.length>0 && lines.length<=500,'需要 备件台 原始 CSV 表头及 1–500 条记录')
+  const result=new Map()
+  for (const [i,line] of lines.entries()){
+    const cells=line.split(',')
+    requireValue(cells.length===columns.length,'CSV 第 '+(i+2)+' 行列数错误')
+    const row={}
+    for(const [j,key] of columns.entries()){
+      const v=cells[j]
+      requireValue(v==='' || (/^-?(?:0|[1-9]\d*)$/.test(v)&&int(Math.abs(Number(v)),1000000000000)),
+        'CSV 第 '+(i+2)+' 行 '+key+' 不是有效整数')
+      row[key]=v===''?null:Number(v)
+    }
+    requireValue(row.sample>0 && !result.has(row.sample),'CSV 行号缺失或重复')
+    result.set(row.sample,row)
+  }
+  return result
+}
+
+function commandKeys(c,label){
+  requireValue(c && typeof c.type==='string' && Object.hasOwn(stock.verbs,c.type),label+' 无效')
+  const payload={create: Object.hasOwn(c,'known')?['known']:[],receive:['sku','n','unit'],
+    price:['order','quote','costs'],rework:['order']}[c.type] ?? ['order','sku','n']
+  return ['type','rev',...payload]
+}
+function advanceStock(s,c){
+  const label='库存命令 #'+(s.log.length+1)
+  requireValue(s.log.length<500,'库存命令超过 500 条')
+  const keys=commandKeys(c,label)
+  fields(c,keys,label)
+  if(c.type==='create') requireValue(c.known===undefined || typeof c.known==='boolean',label+' 报价状态无效')
+  if(keys.includes('sku')) requireValue(typeof c.sku==='string' && Object.hasOwn(stock.catalog,c.sku),label+' SKU 无效')
+  if(c.type==='price'){
+    fields(c.costs,Object.keys(stock.defaults),label+' 成本')
+    requireValue(typeof c.quote?.issue==='string',label+' 故障无效')
+  }
+  try {return stock.apply(s,c)} catch(err){throw Error(label+' 无法重放 · '+err.message)}
+}
+function replay(commands){
+  requireValue(Array.isArray(commands) && commands.length>0 && commands.length<=500,'需提供 1–500 条库存命令')
+  return commands.reduce(advanceStock,stock.empty())
+}
+
+
+
+function recorder(){
+  const commands=[]
+  let state=stock.empty()
+  return {
+    apply(input){
+      const raw=Object.fromEntries(commandKeys(input,'库存命令').map(k=>[k,input[k]]))
+      const command=JSON.parse(JSON.stringify(raw))
+      const next=advanceStock(state,command)
+      commands.push(command)
+      state=next
+      return structuredClone(state)
+    },
+    bundle(links){
+      const proof=JSON.stringify({format:'x-returns/1',commands,links})
+      return {stock:csv(state),proof}
+    }
+  }
+}
+
+function checkLinks(book,s,rows,links){
+  requireValue(Array.isArray(links) && links.length===book.orders.length && links.length===rows.size &&
+    links.length===s.orders.length,'映射缺失或条数不一致，必须覆盖全部工单及库存行')
+  const ids=new Set(), samples=new Set()
+  const batches=new Map(s.batches.map(b=>[b.id,b]))
+  for(const [i,link] of links.entries()){
+    const label='映射 #'+(i+1)
+    fields(link,['ledgerId','seq','stockId','sample','hours','redoHours','moves'],label)
+    const {ledgerId,seq,stockId,sample,hours,redoHours,moves}=link
+    const order=book.orders.find(o=>o.id===ledgerId)
+    requireValue(order && rows.has(sample) && s.orders[sample-1]?.id===stockId,label+' 找不到精确的工单、库存单或 CSV 行')
+    requireValue(!ids.has(ledgerId)&&!samples.has(sample),label+' 重复或多对一映射')
+    ids.add(ledgerId); samples.add(sample)
+    requireValue(order.history.at(-1).event.seq===seq,label+' 工单事件版本已变化')
+    requireValue(int(hours,10000) && (redoHours===null || int(redoHours,10000)),label+' 工时无效')
+    requireValue(Array.isArray(moves) && moves.length<=1000,label+' 缺少领退凭据')
+    const seen=new Set()
+    for(const m of moves){
+      fields(m,['phase','sku','batch','unit','issued','returned'],label+' 领退')
+      const {phase,sku,batch,unit,issued,returned}=m
+      const key=phase+'|'+batch
+      requireValue(int(phase,1) && batches.has(batch) && batches.get(batch).sku===sku &&
+        (phase===0||redoHours!==null),label+' 阶段、批次或零件不匹配')
+      requireValue(!seen.has(key),label+' 同一阶段批次重复，请合计领退数')
+      seen.add(key)
+      requireValue(int(issued,499500)&&issued>0&&int(returned,issued)&&issued-returned<=batches.get(batch).qty&&int(unit),
+        label+' 领退件数或单价无效')
+    }
+  }
+}
+
+function movements(s,id){
+  const byBatch=new Map()
+  for(const event of s.log){
+    if(event.order!==id || !['issue','back'].includes(event.type)) continue
+    for(const p of event.parts){
+      const key=event.phase+'|'+p.id
+      const row=byBatch.get(key)??{phase:event.phase,sku:event.sku,batch:p.id,unit:p.unit,issued:0,returned:0,refs:[]}
+      row[event.type==='issue'?'issued':'returned']+=p.n
+      row.refs.push(event.rev+1)
+      byBatch.set(key,row)
+    }
+  }
+  return byBatch
+}
+
+const delta=(a,b)=>a===null||b===null?null:b-a
+const laborCost=(hours,wage)=>Math.floor((hours*wage+50)/100)
+function audit(book,s,source,recomputed,link){
+  const {ledgerId,stockId,sample,hours,redoHours}=link
+  const ticket=book.orders.find(o=>o.id===ledgerId)
+  const snap=ledger.snapshot(book,ledgerId)
+  const o=s.orders[sample-1], c=o.costs, r=stock.report(s,o)
+  const left=ticket.quote, right=r.q
+  const checks=[], pending=[]
+  function compare(key,a,b,unit='cent',group=0){
+    const changed=a!==b
+    const diff=unit==='flag'?null:delta(a,b)
+    checks.push({key,group,unit,left:a,right:b,diff,changed})
+  }
+  function pair(key,a,b,unit){
+    for(const i of [0,1]) compare(key+(i?'_high':'_low'),a?.[i]??null,b?.[i]??null,unit)
+  }
+  const csvChecks=[]
+  for(const key of columns){
+    if(recomputed[key]!==source[key]){
+      csvChecks.push(key)
+      compare('csv.'+key,recomputed[key],source[key],
+        key.endsWith('_qty')?'qty':key==='rework'?'flag':'cent')
+    }
+  }
+  compare('issue',left.issue,right.issue,'flag')
+  compare('onsite',+left.onsite,+right.onsite,'flag')
+  compare('partsMode',ticket.input.parts,o.quote.parts,'flag')
+  compare('miles',left.miles,right.miles,'mile')
+  for(const k of ['base','travel','hourly','dispatch','perMile']) compare(k,left[k],right[k])
+  pair('quotedHours',left.hours,right.hours,'hour')
+  pair('parts',left.parts,right.parts)
+  pair('labor',left.labor,right.labor)
+  pair('baseTotal',left.total,right.total)
+  pair('total',snap.totalCents,[source.total_low,source.total_high])
+  compare('rework',+(redoHours!==null),o.phase,'flag')
+  compare('hours',hours,c.hours,'hour')
+  compare('redoHours',redoHours,o.phase?c.actualHours:null,'hour')
+  const actual=movements(s,stockId)
+  const slips=new Map(link.moves.map(m=>[m.phase+'|'+m.batch,m]))
+  const batches=[]
+  let net=0
+  for(const k of new Set([...slips.keys(),...actual.keys()])){
+    const a=slips.get(k), b=actual.get(k), m=a??b
+    const group=batches.length+1
+    batches.push({phase:m.phase,batch:m.batch,sku:m.sku,refs:b?.refs??[]})
+    for(const key of ['issued','returned']) compare(key,a?.[key]??0,b?.[key]??0,'qty',group)
+    compare('unit',a?.unit??null,b?.unit??null,'cent',group)
+    const value=x=>x?(x.issued-x.returned)*x.unit:0
+    net+=value(a)
+    compare('net',value(a),value(b),'cent',group)
+  }
+  compare('issuedCost',net,source.issued_cost)
+  const baseLabor=laborCost(hours,c.wage), extra=laborCost(redoHours??0,c.wage)
+  const reserve=redoHours===null?Math.floor((r.exposure*c.risk+5000)/10000):0
+  compare('laborCost',baseLabor,source.labor_cost)
+  compare('extra',extra,source.rework_labor)
+  compare('reserve',reserve,source.reserve)
+  if(!['completed','collected'].includes(snap.stage)) pending.push('open')
+  if(!snap.totalCents || !r.q.total) pending.push('unknown')
+  if(r.missing) pending.push('missing')
+  if(r.short) pending.push('short')
+  if(r.pending) pending.push('unissued')
+  const full = !r.pending && !r.missing && !r.short
+  const cost=net+baseLabor+extra+c.trip+reserve
+  const expected=full && snap.totalCents ? snap.totalCents.map(v=>v-cost) : null
+  const observed=full && r.margin && source.margin_low!==null && source.margin_high!==null ?
+    [source.margin_low,source.margin_high] : null
+  if(full) compare('cost',cost,source.cost)
+  if(expected && observed) pair('margin',expected,observed)
+  const differences=checks.filter(x=>x.changed).length
+  return {ledgerId,stockId,sample,seq:link.seq,version:snap.version,stage:snap.stage,decision:snap.decision,
+    added:snap.addedCents,hoursAdded:snap.decision==='approve'?50:0,
+    batches,checks,pending,differences,expected,observed,short:r.short,unissued:r.pending,
+    wage:c.wage,trip:c.trip,csvDifferences:csvChecks.length,
+    status:differences?'diff':pending.length?'pending':'ok'}
+}
+
+function reconcile(ledgerText,stockText,evidenceText){
+  const raw=checked(ledgerText)
+  parseOnce(raw)
+  const book=ledger.readBackup(raw)
+  const rows=readRows(checked(stockText))
+  const proof=parseOnce(checked(evidenceText))
+  fields(proof,['format','commands','links'],'补充单')
+  requireValue(proof.format==='x-returns/1','补充单版本不支持')
+  const s=replay(proof.commands)
+  checkLinks(book,s,rows,proof.links)
+  const computed=readRows(csv(s))
+  const records=proof.links.map(link=>audit(book,s,rows.get(link.sample),computed.get(link.sample),link))
+  const counts=Object.fromEntries(['ok','diff','pending'].map(key=>[key,records.filter(r=>r.status===key).length]))
+  return {counts,records}
+}
+
+function redact(result){
+  return JSON.stringify({format:'x-returns-report/1',counts:result.counts,records:result.records.map((r,i)=>({
+    row:i+1,status:r.status,pending:r.pending,stage:r.stage,added:r.added,hoursAdded:r.hoursAdded,
+    expected:r.expected,observed:r.observed,wage:r.wage,trip:r.trip,short:r.short,unissued:r.unissued,
+    batches:r.batches.map(b=>({phase:b.phase,sku:b.sku})),
+    differences:r.checks.filter(x=>x.changed)
+  }))},null,2)
+}
+
+return {maxBytes,replay,recorder,reconcile,redact}
+})();
+
+const ui=(()=>{
+const {reconcile,redact,maxBytes}=core, {issues}=estimate, {statusNames}=ledger, {phases}=stock
+
+
+
+
+
+const states={all:'全部',diff:'有差额',pending:'待核',ok:'一致'}
+const reasons={open:'尚未完工',unknown:'报价待定',missing:'缺用件需求',short:'库存不足',unissued:'尚未领齐'}
+const labels={issue:'故障',onsite:'上门',partsMode:'配件报价模式',miles:'单程里程',base:'检测费',travel:'交通费',hourly:'报价时薪',
+  dispatch:'起步费',perMile:'里程单价',quotedHours:'基础报价工时',parts:'配件报价',labor:'工时报价',baseTotal:'基础总价',
+  total:'含审批总价',rework:'已返修',hours:'初修实做工时',redoHours:'返修实做工时',issued:'领用',returned:'退回',
+  unit:'批次单价',net:'净领用成本',issuedCost:'累计净件费',laborCost:'初修人工',extra:'返修人工',reserve:'返修准备金',
+  cost:'总成本',margin:'毛利'}
+const fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'})
+const usd=n=>fmt.format(n/100)
+const rangeText=p=>p?p.map(usd).join(' – '):'待核'
+function show(x,unit){
+  if(x===null) return '—'
+  if(unit==='flag') return issues[x]?.[0]??({0:'否',1:'是',known:'已知',unknown:'待定',none:'无需配件'})[x]
+  if(unit==='hour') return (x/100).toFixed(2)+' h'
+  if(unit==='mile') return x/100+' mi'
+  return unit==='qty'?x+' 件':usd(x)
+}
+function checkTitle(key){
+  if(key.startsWith('csv.')) return 'CSV · '+key.slice(4)
+  const suffix=key.endsWith('_low')?'下限':key.endsWith('_high')?'上限':''
+  return labels[key.replace(/_(low|high)$/,'')]+suffix
+}
+const tag=r=>`<span class="tag ${r.status}">${states[r.status]}${r.differences?' '+r.differences+' 项':''}</span>`
+function evidence(r){
+  const items=r.checks.slice().sort((a,b)=>Number(b.changed)-Number(a.changed))
+  return `<div class="line"><div><small>工单事件 #${r.seq}　/　报价 V${r.version}　/　${statusNames[r.stage]}</small>
+    <h2>工单 ${r.ledgerId}　↔　${r.stockId}</h2></div>${tag(r)}</div>
+    <div class="money"><div>工单与凭据毛利<b>${rangeText(r.expected)}</b></div>
+    <div>库存 CSV 毛利<b>${rangeText(r.observed)}</b></div></div>
+    <p>CSV 行号 ${r.sample} · 重算偏差 ${r.csvDifferences} 列 · 内部时薪 ${usd(r.wage)} · 交通支出 ${usd(r.trip)}</p>
+    <p>审批追加 ${usd(r.added)}（${r.hoursAdded/100} h） · 待领 ${r.unissued} 件 · 缺货 ${r.short} 件</p>
+    ${r.pending.length?'<p class="notice">'+r.pending.map(k=>reasons[k]).join(' · ')+'。未完成单仅作试算。</p>':''}
+    ${r.batches.map((b,i)=>`<p class="trace">组 ${i+1}　${phases[b.phase]} / ${b.sku} / ${b.batch}　库存领退流水 ${b.refs.length?'#'+b.refs.join('、#'):'未找到'}</p>`).join('')}
+    <h3>逐项证据</h3><small>差额 = 右列 − 左列。CSV 标记行单独核对重放值与导入值。横线表示无值或不可相减。</small>
+    <div class="scroll"><table><thead><tr><th>核对项</th><th>工单 / 凭据</th><th>库存 / CSV</th><th>差额</th></tr></thead>
+    <tbody>${items.map(x=>`<tr class="${x.changed?'different':''}"><td>${x.group?'组 '+x.group+' · ':''}${checkTitle(x.key)}</td>
+    <td>${show(x.left,x.unit)}</td><td>${show(x.right,x.unit)}</td><td>${x.changed && x.diff===null?'不符':(x.diff>0?'+':'')+show(x.diff,x.unit)}</td></tr>`).join('')}</tbody></table></div>`
+}
+
+function view(data,filter,selected){
+  const list=data.records.filter(r=>filter==='all'||r.status===filter)
+  const current=list.find(r=>r.ledgerId===selected)??list[0]
+  return `<div class="grid"><aside><div class="tabs">${Object.entries(states).map(([k,v])=>`<button data-filter="${k}" aria-pressed="${filter===k}">${v} <b>${k==='all'?data.records.length:data.counts[k]}</b></button>`).join('')}</div>
+    ${list.map(r=>`<button class="ticket" data-id="${r.ledgerId}" aria-pressed="${r===current}"><span class="line"><b>工单 ${r.ledgerId}</b>${tag(r)}</span>
+    <small>${r.stockId}　/　${statusNames[r.stage]}　/　${r.batches.length} 组领退</small></button>`).join('')||'<p>该筛选下没有工单。</p>'}
+    </aside><article>${current?evidence(current):'请选择其他筛选项。'}</article></div>`
+}
+
+function mount(doc,win,initial){
+  const el=id=>doc.getElementById(id)
+  const inputs=['ledger','stock','proof']
+  let result,filter,selected,revision=0
+  const loading=new Set()
+  function note(msg,error=false){el('note').textContent=msg;el('note').className=error?'error':''}
+  let last=initial
+  el('recover').onclick=()=>{if(!loading.size){for(const k of inputs){el(k+'File').value='';el(k).value=last[k]}run()}}
+  function invalidate(){
+    revision++
+    result=null
+    el('export').disabled=true
+    el('out').innerHTML=''
+    note('输入已改动，请重新核对。')
+  }
+  function draw(){el('out').innerHTML=view(result,filter,selected)}
+  function run(){
+    invalidate()
+    if(loading.size) return note('文件仍在读取，请稍后核对。',true)
+    try{
+      result=reconcile(...inputs.map(k=>el(k).value))
+      last=Object.fromEntries(inputs.map(k=>[k,el(k).value]))
+      filter='all'
+      selected=result.records.find(r=>r.status==='diff')?.ledgerId
+      draw()
+      el('export').disabled=false
+      el('sources').open=false
+      note('已核对 '+result.records.length+' 单 · 差额优先显示 · 仅读取当前文本，不写回原账')
+    }catch(e){note('未生成报告 · '+e.message,true);el('sources').open=true}
+  }
+  for(const k of inputs){
+    const input=el(k), file=el(k+'File')
+    input.oninput=()=>{file.value='';invalidate()}
+    file.onchange=async()=>{
+      const f=file.files[0]
+      if(!f) return
+      invalidate()
+      const token=revision
+      input.value=''
+      loading.add(k)
+      file.disabled=true
+      input.disabled=true
+      try{
+        if(f.size>maxBytes) throw Error()
+        input.value=await f.text()
+        note('文件已读取，请核对三份输入后运行。')
+      }catch{note('文件读取失败或超过 2 MB。',true)}
+      finally{
+        loading.delete(k)
+        input.disabled=file.disabled=false
+        if(token===revision && !input.value) note('请提供非空文件，最大 2 MB。',true)
+      }
+    }
+  }
+  el('run').onclick=run
+  el('out').onclick=e=>{
+    const btn=e.target.closest('button')
+    if(!btn||!result) return
+    const {filter:f,id}=btn.dataset
+    if(f){filter=f;selected=null}
+    if(id) selected=Number(id)
+    draw()
+  }
+  ;(function pairCheck(el,source,note){
+  el('verify').onchange=async e=>{
+    const f=e.target.files[0],expected=source()
+    e.target.value=''
+    if(!f)return
+    try{
+      if(!expected||f.size>16000000)throw Error()
+      const text=(await f.text()).replace(/\r\n/g,'\n')
+      if(source()!==expected||text!==expected.replace(/\r\n/g,'\n'))throw Error()
+      note('回读一致 · 当前重算结果与文件相同')
+    }catch{note('回读未通过 · 请先重算并选择同一版本的导出文件',true)}
+  }
+})(el,()=>result&&redact(result),note);
+  el('export').onclick=()=>{
+    if(!result) return
+    const a=doc.createElement('a')
+    a.href=URL.createObjectURL(new Blob([redact(result)],{type:'application/json'}))
+    a.download='returns-report.json'
+    a.click()
+    win.setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+  }
+  inputs.forEach(k=>{el(k).value=initial[k]})
+  run()
+}
+
+return {view,mount}
+})();
+
+ui.mount(document,window,{"ledger":"{\"format\":\"benchside-ledger/1\",\"events\":[{\"seq\":1,\"id\":101,\"action\":\"create\",\"data\":{\"issue\":\"slow\",\"visit\":\"onsite\",\"miles\":5,\"parts\":\"known\",\"partLow\":55,\"partHigh\":85,\"hoursLow\":1,\"hoursHigh\":1.5,\"hourly\":80},\"at\":1797354000000},{\"seq\":2,\"id\":101,\"action\":\"diagnose\",\"data\":null,\"at\":1797354300000},{\"seq\":3,\"id\":101,\"action\":\"review\",\"data\":null,\"at\":1797354600000},{\"seq\":4,\"id\":102,\"action\":\"create\",\"data\":{\"issue\":\"boot\",\"visit\":\"onsite\",\"miles\":5,\"parts\":\"unknown\",\"partLow\":null,\"partHigh\":null,\"hoursLow\":1,\"hoursHigh\":2,\"hourly\":80},\"at\":1797354900000},{\"seq\":5,\"id\":102,\"action\":\"diagnose\",\"data\":null,\"at\":1797355200000},{\"seq\":6,\"id\":102,\"action\":\"review\",\"data\":null,\"at\":1797355500000},{\"seq\":7,\"id\":103,\"action\":\"create\",\"data\":{\"issue\":\"heat\",\"visit\":\"onsite\",\"miles\":5,\"parts\":\"known\",\"partLow\":55,\"partHigh\":85,\"hoursLow\":0.5,\"hoursHigh\":1.5,\"hourly\":80},\"at\":1797355800000},{\"seq\":8,\"id\":103,\"action\":\"diagnose\",\"data\":null,\"at\":1797356100000},{\"seq\":9,\"id\":104,\"action\":\"create\",\"data\":{\"issue\":\"network\",\"visit\":\"onsite\",\"miles\":5,\"parts\":\"known\",\"partLow\":55,\"partHigh\":85,\"hoursLow\":0.5,\"hoursHigh\":1,\"hourly\":80},\"at\":1797356400000},{\"seq\":10,\"id\":105,\"action\":\"create\",\"data\":{\"issue\":\"slow\",\"visit\":\"onsite\",\"miles\":5,\"parts\":\"known\",\"partLow\":55,\"partHigh\":85,\"hoursLow\":1,\"hoursHigh\":1.5,\"hourly\":80},\"at\":1797356700000},{\"seq\":11,\"id\":105,\"action\":\"diagnose\",\"data\":null,\"at\":1797357000000},{\"seq\":12,\"id\":105,\"action\":\"review\",\"data\":null,\"at\":1797357300000},{\"seq\":13,\"id\":105,\"action\":\"approve\",\"data\":null,\"at\":1797357600000},{\"seq\":14,\"id\":105,\"action\":\"complete\",\"data\":null,\"at\":1797357900000},{\"seq\":15,\"id\":101,\"action\":\"decline\",\"data\":null,\"at\":1800000000014},{\"seq\":16,\"id\":101,\"action\":\"complete\",\"data\":null,\"at\":1800000000015},{\"seq\":17,\"id\":101,\"action\":\"collect\",\"data\":null,\"at\":1800000000016},{\"seq\":18,\"id\":103,\"action\":\"review\",\"data\":null,\"at\":1800000000017},{\"seq\":19,\"id\":103,\"action\":\"decline\",\"data\":null,\"at\":1800000000018},{\"seq\":20,\"id\":103,\"action\":\"complete\",\"data\":null,\"at\":1800000000019}],\"check\":\"0f34da99\"}","stock":"sample,rework,short_qty,pending_qty,base,travel,labor_low,labor_high,parts_low,parts_high,subtotal_low,subtotal_high,total_low,total_high,issued_cost,reserved_cost,parts_cost,labor_cost,trip_cost,reserve,rework_labor,cost,margin_low,margin_high,shipping,buy,goal,low_sale,low_limit,low_profit,low_loss,low_gap,mid_sale,mid_limit,mid_profit,mid_loss,mid_gap,high_sale,high_limit,high_profit,high_loss,high_gap\r\n1,0,1,2,4000,2500,8000,16000,,,14500,22500,,,0,3450,,4800,800,360,0,,,,1800,12500,5000,22000,,,,,28000,,,,,34000,,,,\r\n2,0,0,0,2500,2500,8000,12000,5500,8500,13000,17000,18500,25500,3450,0,3450,4000,800,360,0,8610,9890,16890,1800,12500,5000,22000,6590,-910,910,5910,28000,12590,5090,0,0,34000,18590,11090,0,0\r\n3,0,0,0,3000,2500,4000,12000,5500,8500,9500,17500,15000,26000,1275,0,1275,3200,800,360,0,5635,9365,20365,1800,12500,5000,22000,9565,2065,0,2935,28000,15565,8065,0,0,34000,21565,14065,0,0\r\n4,0,0,1,2000,2500,4000,8000,5500,8500,8500,12500,14000,21000,0,0,2150,2400,800,360,0,5710,8290,15290,1800,12500,5000,22000,9490,1990,0,3010,28000,15490,7990,0,0,34000,21490,13990,0,0\r\n5,1,0,0,2500,2500,8000,12000,5500,8500,13000,17000,18500,25500,3425,0,3425,5600,800,0,1600,11425,7075,14075,1800,12500,5000,22000,3775,-3725,3725,8725,28000,9775,2275,0,2725,34000,15775,8275,0,0\r\n","proof":"{\n  \"format\": \"x-returns/1\",\n  \"commands\": [\n    {\n      \"rev\": 0,\n      \"type\": \"receive\",\n      \"sku\": \"SSD\",\n      \"n\": 2,\n      \"unit\": 3450\n    },\n    {\n      \"rev\": 1,\n      \"type\": \"receive\",\n      \"sku\": \"FAN\",\n      \"n\": 3,\n      \"unit\": 1275\n    },\n    {\n      \"rev\": 2,\n      \"type\": \"receive\",\n      \"sku\": \"RAM\",\n      \"n\": 2,\n      \"unit\": 2150\n    },\n    {\n      \"rev\": 3,\n      \"type\": \"create\"\n    },\n    {\n      \"rev\": 4,\n      \"type\": \"price\",\n      \"order\": \"IRV-101\",\n      \"quote\": {\n        \"issue\": \"boot\",\n        \"visit\": \"onsite\",\n        \"miles\": 5,\n        \"parts\": \"unknown\",\n        \"partLow\": null,\n        \"partHigh\": null,\n        \"hoursLow\": 1,\n        \"hoursHigh\": 2,\n        \"hourly\": 80,\n        \"dispatch\": \"15\",\n        \"perMile\": \"2\",\n        \"fees\": {\n          \"slow\": \"25\",\n          \"boot\": \"40\",\n          \"heat\": \"30\",\n          \"network\": \"20\"\n        }\n      },\n      \"costs\": {\n        \"hours\": 150,\n        \"wage\": 3200,\n        \"trip\": 800,\n        \"risk\": 1000,\n        \"redoHours\": 75,\n        \"replacement\": 1200,\n        \"actualHours\": 50,\n        \"shipping\": 1800,\n        \"buy\": 12500,\n        \"goal\": 5000,\n        \"low\": 22000,\n        \"mid\": 28000,\n        \"high\": 34000\n      }\n    },\n    {\n      \"rev\": 5,\n      \"type\": \"create\"\n    },\n    {\n      \"rev\": 6,\n      \"type\": \"price\",\n      \"order\": \"IRV-102\",\n      \"quote\": {\n        \"issue\": \"slow\",\n        \"visit\": \"onsite\",\n        \"miles\": 5,\n        \"parts\": \"known\",\n        \"partLow\": 55,\n        \"partHigh\": 85,\n        \"hoursLow\": 1,\n        \"hoursHigh\": 1.5,\n        \"hourly\": 80,\n        \"dispatch\": \"15\",\n        \"perMile\": \"2\",\n        \"fees\": {\n          \"slow\": \"25\",\n          \"boot\": \"40\",\n          \"heat\": \"30\",\n          \"network\": \"20\"\n        }\n      },\n      \"costs\": {\n        \"hours\": 125,\n        \"wage\": 3200,\n        \"trip\": 800,\n        \"risk\": 1000,\n        \"redoHours\": 75,\n        \"replacement\": 1200,\n        \"actualHours\": 50,\n        \"shipping\": 1800,\n        \"buy\": 12500,\n        \"goal\": 5000,\n        \"low\": 22000,\n        \"mid\": 28000,\n        \"high\": 34000\n      }\n    },\n    {\n      \"rev\": 7,\n      \"type\": \"create\"\n    },\n    {\n      \"rev\": 8,\n      \"type\": \"price\",\n      \"order\": \"IRV-103\",\n      \"quote\": {\n        \"issue\": \"heat\",\n        \"visit\": \"onsite\",\n        \"miles\": 5,\n        \"parts\": \"known\",\n        \"partLow\": 55,\n        \"partHigh\": 85,\n        \"hoursLow\": 0.5,\n        \"hoursHigh\": 1.5,\n        \"hourly\": 80,\n        \"dispatch\": \"15\",\n        \"perMile\": \"2\",\n        \"fees\": {\n          \"slow\": \"25\",\n          \"boot\": \"40\",\n          \"heat\": \"30\",\n          \"network\": \"20\"\n        }\n      },\n      \"costs\": {\n        \"hours\": 100,\n        \"wage\": 3200,\n        \"trip\": 800,\n        \"risk\": 1000,\n        \"redoHours\": 75,\n        \"replacement\": 1200,\n        \"actualHours\": 50,\n        \"shipping\": 1800,\n        \"buy\": 12500,\n        \"goal\": 5000,\n        \"low\": 22000,\n        \"mid\": 28000,\n        \"high\": 34000\n      }\n    },\n    {\n      \"rev\": 9,\n      \"type\": \"create\"\n    },\n    {\n      \"rev\": 10,\n      \"type\": \"price\",\n      \"order\": \"IRV-104\",\n      \"quote\": {\n        \"issue\": \"network\",\n        \"visit\": \"onsite\",\n        \"miles\": 5,\n        \"parts\": \"known\",\n        \"partLow\": 55,\n        \"partHigh\": 85,\n        \"hoursLow\": 0.5,\n        \"hoursHigh\": 1,\n        \"hourly\": 80,\n        \"dispatch\": \"15\",\n        \"perMile\": \"2\",\n        \"fees\": {\n          \"slow\": \"25\",\n          \"boot\": \"40\",\n          \"heat\": \"30\",\n          \"network\": \"20\"\n        }\n      },\n      \"costs\": {\n        \"hours\": 75,\n        \"wage\": 3200,\n        \"trip\": 800,\n        \"risk\": 1000,\n        \"redoHours\": 75,\n        \"replacement\": 1200,\n        \"actualHours\": 50,\n        \"shipping\": 1800,\n        \"buy\": 12500,\n        \"goal\": 5000,\n        \"low\": 22000,\n        \"mid\": 28000,\n        \"high\": 34000\n      }\n    },\n    {\n      \"rev\": 11,\n      \"type\": \"create\"\n    },\n    {\n      \"rev\": 12,\n      \"type\": \"price\",\n      \"order\": \"IRV-105\",\n      \"quote\": {\n        \"issue\": \"slow\",\n        \"visit\": \"onsite\",\n        \"miles\": 5,\n        \"parts\": \"known\",\n        \"partLow\": 55,\n        \"partHigh\": 85,\n        \"hoursLow\": 1,\n        \"hoursHigh\": 1.5,\n        \"hourly\": 80,\n        \"dispatch\": \"15\",\n        \"perMile\": \"2\",\n        \"fees\": {\n          \"slow\": \"25\",\n          \"boot\": \"40\",\n          \"heat\": \"30\",\n          \"network\": \"20\"\n        }\n      },\n      \"costs\": {\n        \"hours\": 175,\n        \"wage\": 3200,\n        \"trip\": 800,\n        \"risk\": 1000,\n        \"redoHours\": 75,\n        \"replacement\": 1200,\n        \"actualHours\": 50,\n        \"shipping\": 1800,\n        \"buy\": 12500,\n        \"goal\": 5000,\n        \"low\": 22000,\n        \"mid\": 28000,\n        \"high\": 34000\n      }\n    },\n    {\n      \"rev\": 13,\n      \"type\": \"add\",\n      \"order\": \"IRV-102\",\n      \"sku\": \"SSD\",\n      \"n\": 2\n    },\n    {\n      \"rev\": 14,\n      \"type\": \"reserve\",\n      \"order\": \"IRV-102\",\n      \"sku\": \"SSD\",\n      \"n\": 2\n    },\n    {\n      \"rev\": 15,\n      \"type\": \"issue\",\n      \"order\": \"IRV-102\",\n      \"sku\": \"SSD\",\n      \"n\": 2\n    },\n    {\n      \"rev\": 16,\n      \"type\": \"back\",\n      \"order\": \"IRV-102\",\n      \"sku\": \"SSD\",\n      \"n\": 1\n    },\n    {\n      \"rev\": 17,\n      \"type\": \"cut\",\n      \"order\": \"IRV-102\",\n      \"sku\": \"SSD\",\n      \"n\": 1\n    },\n    {\n      \"rev\": 18,\n      \"type\": \"add\",\n      \"order\": \"IRV-103\",\n      \"sku\": \"FAN\",\n      \"n\": 2\n    },\n    {\n      \"rev\": 19,\n      \"type\": \"reserve\",\n      \"order\": \"IRV-103\",\n      \"sku\": \"FAN\",\n      \"n\": 2\n    },\n    {\n      \"rev\": 20,\n      \"type\": \"issue\",\n      \"order\": \"IRV-103\",\n      \"sku\": \"FAN\",\n      \"n\": 2\n    },\n    {\n      \"rev\": 21,\n      \"type\": \"back\",\n      \"order\": \"IRV-103\",\n      \"sku\": \"FAN\",\n      \"n\": 1\n    },\n    {\n      \"rev\": 22,\n      \"type\": \"cut\",\n      \"order\": \"IRV-103\",\n      \"sku\": \"FAN\",\n      \"n\": 1\n    },\n    {\n      \"rev\": 23,\n      \"type\": \"add\",\n      \"order\": \"IRV-101\",\n      \"sku\": \"SSD\",\n      \"n\": 2\n    },\n    {\n      \"rev\": 24,\n      \"type\": \"reserve\",\n      \"order\": \"IRV-101\",\n      \"sku\": \"SSD\",\n      \"n\": 1\n    },\n    {\n      \"rev\": 25,\n      \"type\": \"add\",\n      \"order\": \"IRV-104\",\n      \"sku\": \"RAM\",\n      \"n\": 1\n    },\n    {\n      \"rev\": 26,\n      \"type\": \"add\",\n      \"order\": \"IRV-105\",\n      \"sku\": \"RAM\",\n      \"n\": 1\n    },\n    {\n      \"rev\": 27,\n      \"type\": \"reserve\",\n      \"order\": \"IRV-105\",\n      \"sku\": \"RAM\",\n      \"n\": 1\n    },\n    {\n      \"rev\": 28,\n      \"type\": \"issue\",\n      \"order\": \"IRV-105\",\n      \"sku\": \"RAM\",\n      \"n\": 1\n    },\n    {\n      \"rev\": 29,\n      \"type\": \"rework\",\n      \"order\": \"IRV-105\"\n    },\n    {\n      \"rev\": 30,\n      \"type\": \"add\",\n      \"order\": \"IRV-105\",\n      \"sku\": \"FAN\",\n      \"n\": 1\n    },\n    {\n      \"rev\": 31,\n      \"type\": \"reserve\",\n      \"order\": \"IRV-105\",\n      \"sku\": \"FAN\",\n      \"n\": 1\n    },\n    {\n      \"rev\": 32,\n      \"type\": \"issue\",\n      \"order\": \"IRV-105\",\n      \"sku\": \"FAN\",\n      \"n\": 1\n    }\n  ],\n  \"links\": [\n    {\n      \"ledgerId\": 101,\n      \"seq\": 17,\n      \"stockId\": \"IRV-102\",\n      \"sample\": 2,\n      \"hours\": 125,\n      \"redoHours\": null,\n      \"moves\": [\n        {\n          \"sku\": \"SSD\",\n          \"batch\": \"B001\",\n          \"unit\": 3450,\n          \"issued\": 2,\n          \"returned\": 1,\n          \"phase\": 0\n        }\n      ]\n    },\n    {\n      \"ledgerId\": 102,\n      \"seq\": 6,\n      \"stockId\": \"IRV-101\",\n      \"sample\": 1,\n      \"hours\": 150,\n      \"redoHours\": null,\n      \"moves\": []\n    },\n    {\n      \"ledgerId\": 103,\n      \"seq\": 20,\n      \"stockId\": \"IRV-103\",\n      \"sample\": 3,\n      \"hours\": 100,\n      \"redoHours\": null,\n      \"moves\": [\n        {\n          \"sku\": \"FAN\",\n          \"batch\": \"B002\",\n          \"unit\": 1275,\n          \"issued\": 1,\n          \"returned\": 0,\n          \"phase\": 0\n        }\n      ]\n    },\n    {\n      \"ledgerId\": 104,\n      \"seq\": 9,\n      \"stockId\": \"IRV-104\",\n      \"sample\": 4,\n      \"hours\": 75,\n      \"redoHours\": null,\n      \"moves\": []\n    },\n    {\n      \"ledgerId\": 105,\n      \"seq\": 14,\n      \"stockId\": \"IRV-105\",\n      \"sample\": 5,\n      \"hours\": 175,\n      \"redoHours\": 75,\n      \"moves\": [\n        {\n          \"sku\": \"RAM\",\n          \"batch\": \"B003\",\n          \"unit\": 2150,\n          \"issued\": 1,\n          \"returned\": 0,\n          \"phase\": 0\n        },\n        {\n          \"sku\": \"FAN\",\n          \"batch\": \"B002\",\n          \"unit\": 1275,\n          \"issued\": 1,\n          \"returned\": 0,\n          \"phase\": 1\n        }\n      ]\n    }\n  ]\n}"})
+</script></body></html>

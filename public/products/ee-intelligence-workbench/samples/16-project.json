@@ -1,0 +1,48 @@
+{
+  "schema": "ee-project/1",
+  "projectId": "synthetic-demo",
+  "records": [
+    {
+      "id": "v1",
+      "kind": "voltage",
+      "unit": "V",
+      "value": 1,
+      "source": "meter"
+    },
+    {
+      "id": "v2",
+      "kind": "voltage",
+      "unit": "mV",
+      "value": 1012,
+      "source": "meter"
+    },
+    {
+      "id": "keep",
+      "kind": "ratio",
+      "unit": "1",
+      "value": 0.8,
+      "source": "other-tool"
+    },
+    {
+      "id": "intake-1-before",
+      "kind": "voltage",
+      "unit": "V",
+      "value": 1,
+      "source": "meter"
+    },
+    {
+      "id": "intake-1-after",
+      "kind": "voltage",
+      "unit": "V",
+      "value": 1.1,
+      "source": "meter"
+    },
+    {
+      "id": "intake-2-review",
+      "kind": "review_required",
+      "unit": "1",
+      "value": 1,
+      "source": "intake"
+    }
+  ]
+}

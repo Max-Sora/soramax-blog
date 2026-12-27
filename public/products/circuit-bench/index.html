@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'">
+<title>电路对照台 · Circuit Bench</title><link rel="stylesheet" href="./style.css">
+<script defer src="./reference.js"></script><script defer src="./touchstone.js"></script><script defer src="./match/data.js"></script><script defer src="./anchors.js"></script><script defer src="./screen-grid.js"></script><script defer src="./study.js"></script><script defer src="./screen.js"></script><script defer src="./planner.js"></script><script defer src="./core.js"></script><script defer src="./app.js"></script>
+</head><body data-pagefind-body>
+<header><nav><b><svg width="33" height="22" viewBox="0 0 33 22" aria-hidden="true"><path d="M0 12H7L12 2L19 20L24 12H33" stroke="currentColor" stroke-width="3" fill="none"/></svg> Circuit Bench</b>
+<a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav></header>
+<main>
+<div class="lead"><div><small>01 &nbsp; / &nbsp; MODEL COMPARISON</small><h1>电路对照台</h1></div>
+<div class="switch"><button id="rf">射频回损</button><button id="buck">降压纹波</button></div></div>
+<p id="intro"></p>
+<section id="network">
+<div class="line"><h2>器件与匹配网络</h2><span id="basis"></span></div>
+<div class="buttons"><button id="pickS" class="primary">导入 .s2p</button><input id="sfile" type="file" hidden accept=".s2p">
+<button id="exampleS">试用匿名样例</button><button id="exportS">下载样例 .s2p</button><button id="archive">恢复归档模型</button><button id="sweep">导出频扫 CSV</button></div>
+<p id="coverage"></p><div id="modelStatus" role="status"></div>
+<details><summary>文件格式、参考面与计算边界</summary>
+<p>仅接受 UTF-8、最多 64 KiB 的 .s2p 子集。选项行必须为 <code># MHz S MA R 50</code>。每行一个频点，依次填 MHz、S11、S21、S12、S22，每个参数用线性幅度与角度（°）表示。允许 ! 注释。拒绝多行记录、噪声表、重复频点与其他单位或格式。导出只保留数值与标准表头。</p>
+<p>文件输入为匹配前的器件两端口。原 focus 网络在输入端串联 2.9 pF、并联 2.7 nH，输出端串联 5.1 nH，两侧各 4 Ω 阻尼。设计扫描可在原选型范围内更改标称值。按原模型在 1900 MHz 归一化，依次级联输入网络、器件、输出网络。选择标称或四项 ±5% 的组合。</p>
+<p>测量 CSV 应为匹配后的回损。上传文件时只保留网格兼容的自填读数，若不兼容则拒绝更换。仅有模型时可先导出频扫，缺测不参与误差。匿名样例会替换当前射频模型和读数。下方 Smith 工具独立使用原归档。</p>
+<p id="grid"></p></details></section>
+<details id="design">
+<summary id="designTitle">设计扫描</summary>
+<div id="designBox">
+<p id="guidance"></p>
+<div id="inputs"></div>
+<div class="buttons"><button id="runPlan" class="primary">计算并应用参数</button><button id="defaultPlan">原参数</button><button id="cancelPlan">撤销编辑</button><button id="blankPlan">仅计算模型并清空本页读数</button></div>
+<p id="planStatus" role="status"></p>
+<div id="solved" hidden>
+<div id="headline"></div>
+<div class="buttons"><button id="planCSV">扫描明细 CSV</button><button id="planSave">导出参数与工程</button><button id="planOpen">回读工程</button><button id="findParts">搜索 E24 前沿与 μ</button></div>
+<div id="searchResult"></div>
+<div id="diagnosis"></div>
+<div class="scroll" tabindex="0" aria-label="完整扫描结果"><table id="scan"></table></div>
+</div>
+<details><summary>计算方法与归档边界</summary><div id="assumptions"></div></details>
+</div></details>
+<div class="workspace">
+<section class="editor">
+<h2>输入读数 <span id="source"></span></h2>
+<label id="caseLabel">元件偏差 % · Cᵢₙ / Lᵢₙ / Lₒᵤₜ / R<select id="corner"></select></label>
+<label for="raw" id="csvLabel">测量 CSV</label>
+<textarea id="raw" wrap="off" spellcheck="false" aria-labelledby="csvLabel"></textarea>
+<div class="line"><button id="demo">载入合成样例</button><button id="openCsv">导入 CSV</button><input type="file" id="csv" accept=".csv" hidden></div>
+<label for="limit" id="threshold">绝对偏差阈值</label>
+<div class="line"><input type="text" inputmode="decimal" id="limit"><button class="primary" id="apply">重新对照 →</button></div>
+<div role="status" id="status"></div>
+<details><summary>填表格式与适用范围</summary><p id="format"></p><p>UTF-8，英文逗号，最多 64 KiB。保留表头与单位，缺测移除整行。仅输入匿名数值，无仪器连接。降压按输入数值的规范十进制计算，等于限值不标记。不可精确表示的上界及偏差绝对值向外取到最近可用数值。显示位数不参与判定，CSV 保留完整数值。射频沿用双精度。</p></details>
+</section>
+<section class="results">
+<div id="trace" hidden><div class="line"><h2>匹配后回损</h2></div><div class="scroll"><table><thead><tr><th>MHz</th><th>IN · dB</th><th>OUT · dB</th></tr></thead><tbody id="modelRows"></tbody></table></div></div>
+<div class="line"><h2>读数与模型</h2><span id="count"></span></div>
+<div class="metrics"><div>最大绝对偏差<strong id="peak"></strong></div><div>均方根误差<strong id="rms"></strong></div><div>超阈值<strong id="bad"></strong></div></div>
+<div class="graph"><div class="legend"><span>― 模型</span><span>● 读数</span><span>◆ 超阈值</span></div><div id="plot"></div></div>
+<div id="point" aria-live="polite"></div>
+<div class="line"><h2>偏差定位</h2><span>按绝对值降序 · 选择行查看</span></div>
+<div class="scroll"><table><thead><tr><th>工况</th><th>模型</th><th>读数</th><th>偏差</th></tr></thead><tbody id="table"></tbody></table></div>
+</section></div>
+<section class="transfer">
+<h2>保存与复算</h2><p id="project"></p>
+<div class="buttons"><button id="save" class="primary">导出 EE 工程</button><button id="open">回读 EE 工程</button><input hidden type="file" id="file" accept=".json"><button id="new">新建工程</button><button id="saveCsv">读数 CSV</button><button id="report">偏差明细 CSV</button></div>
+<p id="feedback" role="status"></p>
+<details><summary>如何与其他工具交换数据</summary>
+<p>先回读已有 ee-project/1 文件，再补充本台数据。每种模型保留最近一次有效结果，同名记录冲突或切换工程时请先导出并新建。新建会清除两组结果与载入记录。工程保留其他标准五字段记录，限 UTF-8 JSON、1 MiB、5,000 条。仅用匿名代号，勿含姓名、设备标识或路径。</p>
+<p>导出 EE 工程将包含已导入的 S 参数数值，分享前请确认有权提供。工程会重算两种模型。读数 CSV 仅含当前输入，回读前选择相同参数、频率、组合及阈值。工程包含已应用的参数，切换器件文件或载入样例会重置本页设计扫描。偏差明细用于表格分析。全部数据仅保留在当前页面，切换子工具前请导出。</p></details>
+</section>
+<section><small>02 &nbsp; / &nbsp; REFERENCE</small><h2 id="mapTitle"></h2><p id="explain"></p>
+<div id="heat">
+<div class="buttons"><button id="inPort" aria-pressed="true">输入 IN</button><button id="outPort" aria-pressed="false">输出 OUT</button><span>回损 dB · 频率 MHz</span></div>
+<p>橙色 &lt;10，浅蓝 10 至 &lt;15，薄荷绿 15 至 &lt;25，深绿 ≥25。空缺用 — 标记。组合顺序为 Cᵢₙ、Lᵢₙ、Lₒᵤₜ、R。</p>
+<div class="scroll" tabindex="0" aria-label="容差地图，可滚动"><table id="matrix"></table></div>
+<h2>逐组合最低回损</h2></div><div class="scroll"><table id="map"></table></div><p id="method"></p></section>
+<footer><small>03 &nbsp; / &nbsp; FURTHER ANALYSIS</small><h2>继续排查</h2>
+<a href="./match/" data-no-swup>用 Smith 图复查阻抗与插损 <span>射频匹配 ↗</span></a>
+<a href="./events/" data-no-swup>排除仪表掉线和偏移漏检 <span>事件回放 ↗</span></a>
+<a href="./mirror/" data-no-swup>检查温度与偏置对电流的影响 <span>电流镜 ↗</span></a>
+<a href="./outline/" data-no-swup>定位板框开口与圆弧错误 <span>轮廓审核 ↗</span></a>
+<p>子工具使用独立的合成或归档样例。仅供教学，不能据此放行制造或确认硬件性能。</p></footer>
+</main></body></html>

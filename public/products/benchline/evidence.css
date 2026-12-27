@@ -1,0 +1,9 @@
+#actions{padding:14px 28px 0}#actions:empty{display:none}#actions button{font-size:13px;padding:6px 10px;min-height:36px}#panel,#content{overflow-wrap:anywhere}
+#graph{width:100%;max-width:640px;display:block;margin:14px auto;background:var(--bg);border-radius:10px}
+#graph .pass{color:var(--good)}#graph .fail{color:var(--warm)}#graph .unknown{color:var(--sub)}
+#graph path{stroke:currentColor;stroke-width:2.5;fill:none}#graph path.unknown{stroke-dasharray:6 6}
+#graph g{cursor:pointer}#graph rect{fill:var(--paper);stroke:currentColor;stroke-width:2}
+#graph g.selected rect,#graph g:focus rect{fill:var(--tint);stroke:var(--blue);stroke-width:4}
+#graph text{fill:currentColor;font-size:19px;font-weight:650}#graph .note{font-size:15px;font-weight:500}
+summary{cursor:pointer;color:var(--blue);font-weight:550}details{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+@media(max-width:600px){#actions{padding:10px;gap:6px}#actions button{font-size:12px;padding:5px 7px;min-height:40px}#rules th,#rules td{font-size:12px}#graph{margin:10px 0}#logRows td{font-size:12px}}

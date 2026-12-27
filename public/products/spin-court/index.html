@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:">
+<title>一拍入魂 · 落点训练</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="bank.js"></script><script defer src="engine.js"></script>
+<script defer src="game.js"></script><script defer src="court.js"></script><script defer src="replay/core.js"></script><script defer src="review/review.js"></script><script defer src="fit.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="./flow.css"></head><body data-pagefind-body><nav class="flow" aria-label="练球路线">
+      <a aria-current="page" href="./index.html" data-no-swup>01　落点训练</a>
+      <a href="./review/index.html" data-no-swup>02　纠偏</a>
+      <a href="./replay/index.html" data-no-swup>03　轨迹</a>
+      <a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a>
+    </nav>
+<header>
+  <svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true">
+    <path d="M4 37 15 26M2 29l8-8M13 39l7-7" stroke="#ff8150" stroke-width="3"/>
+    <path d="M15 23C13 13 25 2 36 6s13 17 2 25c-5 4-11 3-14 2l-9 11-8-6 11-10Z" fill="#ff7542"/>
+    <path d="m14 24 14 12" stroke="#10172a" stroke-width="5"/><circle cx="40" cy="38" r="5" fill="#fff"/>
+  </svg>
+  <div><h1>一拍入魂</h1><small>LANDING CLUB</small></div>
+  <div class="divider"></div><span class="sub">落点训练</span>
+  <div class="tools"><button id="seedBtn">球种 #2448</button><button id="open">载入</button>
+  <button id="save" disabled>↓ 保存轨迹</button></div>
+  <input id="file" type="file" hidden accept=".json">
+</header>
+<main>
+ <section class="arena">
+  <div class="hud">
+    <div><small>ROUND</small><strong id="round">01 / 05</strong></div>
+    <div id="dots" aria-label="本组五球"></div>
+    <div class="total"><small>训练分</small><strong id="total">000</strong><small>/ 500</small></div>
+  </div>
+  <canvas id="court" aria-label="三维球台，橙色圆环是目标，轻触球场挥拍"></canvas>
+  <div class="cue">
+    <div><span>早</span><b id="cue">指针进入绿区时挥拍</b><span>晚</span></div>
+    <canvas id="meter" aria-label="挥拍时机"></canvas>
+  </div>
+ </section>
+ <aside>
+  <div class="meta"><span id="spin">上旋</span><span id="phase">准备</span></div>
+  <h2 id="message" aria-live="polite">瞄准橙色靶心</h2>
+  <p id="hint"></p><p id="rules">训练只看落台与靶距 · V2 净空、拍台未核验</p>
+  <div class="adjust">
+    <div class="row"><label for="yaw">左右方向</label><output id="yawVal"></output></div>
+    <div class="keys"><button data-change="yaw,-1" aria-label="向左">←</button><input id="yaw" type="range" min="-25" max="25"><button data-change="yaw,1" aria-label="向右">→</button></div>
+    <div class="row"><label for="pitch">拍面开合</label><output id="pitchVal"></output></div>
+    <div class="keys"><button data-change="pitch,-1" aria-label="压拍">↓</button><input id="pitch" type="range" min="-45" max="20"><button data-change="pitch,1" aria-label="开拍">↑</button></div>
+  </div>
+  <div class="analysis"><div><small>时机偏差</small><b id="offset">—</b></div><div><small>距靶心</small><b id="dist">—</b></div><div><small>出球旋转</small><b id="rpm">—</b></div></div>
+  <button id="action">开始来球</button>
+  <div class="secondary"><button id="retry">↺ 同球重试</button><button id="slow" disabled>▷ 慢放</button></div>
+  <button id="study" class="jump" disabled>本球拟合与纠偏 →</button>
+        <p id="coach" role="status"></p><div class="scrub"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="回放进度" disabled><output id="time">0 ms</output></div>
+ </aside>
+</main>
+<footer><span><kbd>空格</kbd> 开球 / 挥拍　<kbd>方向键</kbd> 调整拍型　<kbd>R</kbd> 重试　<kbd>S</kbd> 慢放</span><span>合成训练 · TTLAB 物理模型 · 未实测校准</span></footer>
+<div id="notice" role="status"></div>
+<dialog id="choose"><form id="chooseForm"><h2>指定来球种子</h2>
+<p>相同种子保留来球与靶心。更换会开始新一组。</p><input id="seed" type="number" min="0" max="999999" step="1" required>
+<div class="secondary"><button id="cancel" type="button">取消</button><button>开始新组</button></div></form></dialog>
+</body></html>

@@ -1,0 +1,50 @@
+{
+  "tool": "repair-quote",
+  "inputs": {
+    "issue": "slow",
+    "visit": "onsite",
+    "miles": "5",
+    "parts": "known",
+    "partLow": "55",
+    "partHigh": "85",
+    "hoursLow": "1",
+    "hoursHigh": "1.5",
+    "hourly": "80",
+    "fee": "25",
+    "dispatch": "15",
+    "perMile": "2"
+  },
+  "result": {
+    "quote": {
+      "issue": "slow",
+      "onsite": true,
+      "miles": 500,
+      "base": 2500,
+      "hourly": 8000,
+      "dispatch": 1500,
+      "perMile": 200,
+      "travel": 2500,
+      "hours": [
+        100,
+        150
+      ],
+      "labor": [
+        8000,
+        12000
+      ],
+      "parts": [
+        5500,
+        8500
+      ],
+      "noParts": false,
+      "subtotal": [
+        13000,
+        17000
+      ],
+      "total": [
+        18500,
+        25500
+      ]
+    }
+  }
+}

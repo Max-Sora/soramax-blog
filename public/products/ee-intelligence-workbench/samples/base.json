@@ -1,0 +1,13 @@
+{
+  "schema": "ee-project/1",
+  "projectId": "demo",
+  "records": [
+    {
+      "id": "retained.pcb",
+      "kind": "board-revision",
+      "value": 2,
+      "unit": "1",
+      "source": "synthetic-pcb"
+    }
+  ]
+}

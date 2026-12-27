@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>时钟与串口采集诊断</title>
+<link rel="stylesheet" href="./viewer.css">
+<script defer src="./engine.js"></script><script defer src="./exchange.js"></script><script defer src="./project.js"></script><script defer src="./core.js"></script><script defer src="./recovery.js"></script><script defer src="./samples.js"></script><script defer src="./evidence.js"></script><script defer src="./app.js"></script><script defer src="./audit.js"></script><script defer src="./clock-plot.js"></script><script defer src="./workflow.js"></script><link rel="stylesheet" href="./studio.css"></head>
+<body data-pagefind-body><nav class="site" aria-label="工具导航"><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><a href="./" aria-current="page" data-no-swup>采集诊断</a><a href="./clock/" data-no-swup>重启复核</a><a href="./trigger/" data-no-swup>供电触发</a><a href="./debounce/" data-no-swup>按键消抖</a><a href="./environment/" data-no-swup>环境回放</a><a href="./update/" data-no-swup>双槽回滚</a></nav>
+<header><div class="wrap line">
+<svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0b7774"/><path d="M5 20h7l3-12 5 20 3-12 2 4h6" fill="none" stroke="white" stroke-width="2.5" stroke-linejoin="round"/></svg>
+<b>信号实验室</b><span class="slash">/</span><span>串口与 DMA</span>
+<small class="right"><i></i> 本地离线</small>
+<button id="export" class="primary">↓ 导出脱敏报告</button>
+</div></header>
+<main class="wrap"><div class="line hero"><div><h1>时钟与串口采集诊断</h1><p>从采集块追到写入槽，区分传输截断、入口拒收与生产覆盖。</p></div>
+<div class="line right"><select id="fixture" aria-label="仿真输入"><option value="kit">双路丢帧</option><option value="uart">半包与乱码</option><option value="drift">回绕与漂移</option><option value="restart">双重启</option></select><button id="resetSource">载入示例</button><button id="importSource">导入采集</button><input type="file" id="sourceFile" accept=".json" hidden><button id="saveSource">导出便携输入</button><span>离线包暂不可用，仍可导出本地输入。</span></div></div>
+<section class="panel config">
+<form id="setup">
+<label>采样时钟 · Hz<input id="rate" value="30000/1001" required></label>
+<label>同步误差 · µs<input id="bound" type="number" min="0" required></label>
+<label>FIFO · 帧<input id="fifo" type="number" min="1" required></label>
+<label>每块样本<input id="size" type="number" min="1" required></label>
+<label>处理 · 拍<input id="cost" type="number" min="1" required></label>
+<label>调度<select id="mode"><option value="irq">中断 IRQ</option><option value="poll">轮询 Poll</option></select></label>
+<label>轮询 · 拍<input id="poll" type="number" min="1" required></label>
+<button class="primary" id="compute">重算采集 →</button>
+</form>
+<div class="line minor"><span id="fitInfo"></span><button id="editBtn">编辑分块与同步点</button><button id="eeOpen">导入 EE 工程</button><input id="eeFile" type="file" hidden accept=".json"><button id="eeSave">导出 EE</button><button id="eeClose" hidden>关闭工程</button><span id="eeId"></span></div>
+<div id="editor" hidden><p>仅限匿名合成流。chunks 中 t_us 为设备微秒，hex 是连续十六进制字节。clock.anchors 用全局块号与参考微秒配对。下方提交完整 JSON，包含调度和触发条件。</p><textarea id="payload" aria-label="原始采集 JSON" rows="10" spellcheck="false"></textarea><button id="parse">应用 JSON</button></div>
+<div class="line minor"><button id="detailsBtn">校时与缺号详情</button><button id="frames">导出关联帧表</button><button id="pipe">导出管线</button><button id="raw">导出 UART 回放</button><button id="checkSummary">核对摘要</button><input id="summaryFile" type="file" hidden accept=".json"><span id="feedback" role="status"></span></div>
+<div class="line minor exchange"><strong>CSV</strong>
+<button id="loadCsv">导入并重算</button><input hidden type="file" id="csvFile" accept=".csv,text/csv">
+<button id="sourceCsv">导出采集 CSV</button><button id="traceCsv">导出本次管线 CSV</button>
+<label>管线起点 µs<input id="originCsv" placeholder="留空取最早回放" inputmode="numeric"></label>
+<span role="status" id="csvMode"></span></div>
+<div class="line minor exchange"><b>分段校时</b>
+<button id="showClock">展开诊断图</button><button id="syncLoad">套用同步配置</button><input type="file" id="syncFile" hidden accept=".json">
+<button id="syncSave">导出同步配置</button><button id="clockLoad">回读校时报告</button><input type="file" id="clockFile" hidden accept=".json">
+<button id="clockSave">导出校时报告</button><button id="clockSvg">校时 SVG</button></div>
+<div id="clockPanel" hidden><p class="hint">先导入采集，再套用同步配置。报告按原分块和锚点重新拟合后核对，DMA 沿用当前表单。区间仅对本段恒定漂移与参考误差假设有效。</p>
+<div class="line minor"><select id="block" aria-label="采集块"></select><button id="outlier">下一剔除点</button><span id="blockInfo"></span></div><div id="clockFigure"></div></div>
+<pre id="fitDetails"  hidden></pre></section>
+<div id="failure" role="alert" hidden></div>
+<details class="guide"><summary>操作与原理 · 文件交接</summary>
+<p>CSV 用 UTF-8。三列 uart,t_us,hex（可加 note）沿用表单调度，按行采集，无同步点。六列采集 CSV 自带配置，可改分块再算。仅用匿名仿真，文件含原文。<a href="./input.csv" download>采集样例</a> · <a href="./pipeline.csv" download>管线样例</a></p>
+<p>20 列管线没有调度参数。先填原值，示例为 30000/1001 Hz、FIFO 2、每半区 3 槽、耗时 2、IRQ。分包可能早于首条事件，可填原报告 origin_us。导入按原回放时间重建到达流，逐行复算一致才切换，可再改参数。分包原文合并到末块，仅保留时钟标记，不推断同步区间。导出本次管线取最近重算的主运行，SVG 取当前视窗。</p>
+<p>CSV ≤ 4 MiB、16384 条、2048 块或事件、载荷 64 KiB、同步点 128。设备和参考时间为 0 至 10¹² 整数微秒。校时和调度用有理数，频率范围 0.001 至 1000000 Hz，精确小数请填字符串（最多 18 位小数）。EE 数值与绘图用双精度，先按精确时刻排序，同刻依次为读结束、时钟标记、到达、写、覆盖、读开始。显示微秒四舍六入，恰好半微秒取偶。</p>
+<p>① 在双路示例将处理耗时改为 1 拍、FIFO 改为 6 帧，点重算，再定位首处丢帧。有效帧数等于处理、覆盖、拒收之和。传输坏帧和缺号可能重合。每拍最多写一帧，同拍先读完，再入队、写入、调度。块满后发布，末尾不足一块也会排空。</p>
+<p>② 同步点拟合每段时钟，未校准时区间未知。回绕保留段，重启另起一段。误差区间重叠时，回放顺序不证明真实先后。ppm 为显示值，缩放和像素位置不作时序判据。对照将耗时置 1、FIFO 至少为 6。</p>
+<p>③ 便携输入可在导入采集处重算，或交给本机便携包。管线和 UART 报告用于回读主运行或对照。导出关联帧表后到重启复核页读取。摘要仅核对当前查看组合。采集、管线和回放含原文及注释，请仅用匿名示例。报告回读不会替换上方采集配置。</p>
+<p>④ 下载离线包后解压，打开 example/index.html 查看预置示例。用 Python 3 与 Node 在包根目录运行 python main.py capture.source.json -o run，再运行 python main.py --check run。请先把导出的便携输入放入该目录。</p><p>⑤ EE 使用 ee-project/1 文件。仅识别 uart-lab. 前缀配置，导出时按当前采集重算指标，保留无关记录。仅用匿名项目代号。频率转为数值 Hz，精确分数请用便携输入。JSON 输入最多 1 MiB，回读报告最多 16 MiB。</p>
+</details>
+<details class="guide"><summary>独立双缓冲对照 · 连续满块</summary><div class="line"><label>块数 <input id="blocks" type="number" value="4" min="1" max="256"></label><button id="bench">用上方参数跑 IRQ 与 Poll</button><button id="saveBench">导出对照 JSON</button></div><pre id="compareText"></pre></details>
+
+<div class="line hero"><b>查看运行</b><div class="line right"><select id="preset" aria-label="打开示例"><option value="primary">本次分析</option><option value="baseline">同流对照</option><option value="replay">原始回放</option><option value="local" disabled>本地文件</option></select>
+<button id="open">回读主报告</button><button id="other">回读对照</button><button id="toggle">＋ 同流对照</button>
+<input type="file" id="file" accept=".json,application/json" hidden><input type="file" id="file2" accept=".json,application/json" hidden></div></div>
+<div id="message" role="alert" hidden></div>
+<section id="metrics" aria-label="运行指标"></section>
+<div class="line causes"><b>主运行定位</b><button id="fifoHit"></button><button id="overwriteHit"></button><button id="unknownHit"></button><span id="gapCount"></span></div>
+<p class="hint">入口满时拒收新帧，写槽覆盖使旧帧失效。序号缺口按各路从 0 到最大号计，可能与坏帧重叠，不能累加。无证据缺号标在后继帧。</p>
+
+<div class="panel scope">
+<div class="tools line">
+<button id="play" aria-label="逐事件播放">▶ 播放</button><button id="prev" aria-label="上个事件">‹</button><button id="next" aria-label="下个事件">›</button>
+<button id="first" class="jump">定位首处丢帧证据</button>
+<select id="port" aria-label="筛选通道"><option value="all">双路</option><option value="A">UART A</option><option value="B">UART B</option></select>
+<select id="kind" aria-label="筛选事件"><option value="all">全部事件</option><option value="loss">丢帧证据</option><option value="overwrite">生产覆盖</option><option value="fifo_full">队列拒收</option><option value="truncated">传输截断</option><option value="uart_error">串口坏帧</option><option value="unknown">无证据缺号</option><option value="clock">时钟与缺号</option><option value="uncertain">不确定</option></select>
+<div class="line right"><button id="out" aria-label="缩小">−</button><button id="in" aria-label="放大">＋</button><button id="fit">全览</button><button id="svg">导出视窗 SVG</button></div></div>
+<div id="plots"></div>
+<div class="navigator line"><span id="time"></span><input id="pan" type="range" min="0" max="1000" value="0" aria-label="平移时间窗口"><span id="width"></span></div>
+<div class="legend line"><span class="cyan">● UART</span><span class="blue">■ DMA / 处理</span><span class="red">◆ 故障证据</span><span class="amber">○ 不确定</span><span>━ 校准区间</span><small class="right">滚轮缩放 · 拖动平移 · 选点查看</small></div>
+</div>
+<section class="panel kit">
+  <div class="line heading"><h2 id="contextTitle">触发前后证据</h2>
+    <button id="mark" class="right">以选中点触发</button><button id="restore">恢复规则</button><button id="focus">定位触发</button>
+  </div>
+  <div class="overflow"><table><thead><tr><th>轨迹</th><th>距触发 µs</th><th>路 / 帧</th><th>操作</th><th>设备 µs</th><th>校准 µs</th><th>接收区间 µs</th><th>说明</th></tr></thead><tbody id="contextRows"></tbody></table></div>
+  <p>点 T 序号联动时间轴。按操作顺序取窗口，同微秒保留原顺序。接收区间属于该帧末字节，不能当作 DMA 覆盖时刻的误差带。</p>
+
+</section><div class="lower">
+<section class="panel"><div class="line heading"><h2>事件索引</h2><span id="total" class="right"></span></div>
+<div id="list"></div></section>
+<section class="panel"><div class="line heading"><h2>证据详情</h2><button class="right" id="band">放大误差带</button></div><div id="inspect"></div></section>
+</div>
+<footer>坏帧与缺号可能重叠。区间标在接收时刻，DMA 为模型输出。独立 UART 回放无校准区间或 DMA 结论。报告覆盖整次运行。</footer>
+</main></body></html>

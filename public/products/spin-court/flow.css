@@ -1,0 +1,50 @@
+.flow,#bridge{max-width:1400px;margin:auto;padding:10px 0;display:flex;align-items:center;gap:18px;border-bottom:1px solid #52637a55;color:#acbdd4;font:600 13px/1.4 system-ui,sans-serif}
+.flow a{color:inherit;text-decoration:none;padding:8px 0}
+.flow a:nth-child(4){margin-left:auto}
+.flow a:hover,.flow [aria-current]{color:#65efd1}
+#bridge[hidden],#coach:empty{display:none}
+#coach{color:#8ae9d4;font-size:13px;line-height:1.6}
+button.jump{background:#64e5cc;color:#122333;border:none;width:100%;padding:10px;font-weight:700}
+button.jump:hover:enabled{background:#8affdf}
+#study:disabled{display:none}
+#fit{font-variant-numeric:tabular-nums;line-height:1.8}
+details .actions{flex-wrap:wrap;margin:8px 0}
+@media(max-width:720px){.flow{padding:4px;gap:10px;font-size:11px;justify-content:space-between;flex-wrap:wrap}.flow a:nth-child(4){margin-left:0}#bridge{font-size:12px;padding:6px}}
+@media(prefers-color-scheme:light){
+:root{color-scheme:light;--bg:#eff5f9;--muted:#405571;--line:#bfd1de;--text:#122742;--rule:#acc2d4;--panel:#fff;--card:#fff;--mint:#00654c;--green:#006852;--orange:#b34314}
+body,html{background:#f1f6fa;color:#122742}
+header,.flow,footer,#bridge,.sub,.faint,.title,#coach{color:#244369}
+.flow a:hover,.flow [aria-current]{color:#007962}
+aside,.data,.exports,.stage,.arena,dialog,button,select,input,.workspace section{color:#142941;background:#fff;border-color:#c1cede}
+button:hover:enabled,button[aria-pressed=true]{color:#163047;background:#c2e5ea}
+canvas,.canvas,.cue,.analysis,.hud,.cards>div,.transport{background:#101e31;color:#eff6ff;--mint:#69e8ce;--muted:#cad5e6;--orange:#ff9e75;--green:#62eacf}
+}
+@media(prefers-color-scheme:light){
+:root{--amber:#894600;--blue:#364b98}
+#action,#solve,.primary,.primary:hover,#pair{background:#ff995e;color:#19223a}
+#action.hit{background:#64e5cc}
+#gain,summary,#hint,aside p,dialog p,#advice,.data p,.exports p,#failure,#warning{color:#304665}
+.transport .faint,.legend,.tag,#spin,#world button,#world,#notice{color:#caf5fc}
+#metrics .active{background:#def2f3}
+#validation,#explain{color:#006254}
+#coach{color:#145c52}
+}
+#bridge{flex-wrap:wrap;gap:8px 16px}
+#back[hidden]{display:none}
+.layers{background:#15253a;color:#e0ecfc}
+#world #help{background:#101e31;color:#e0ecfc;padding:3px 6px;border-radius:5px}
+#proof{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;line-height:1.6}
+#proof p,#rules{font-size:13px;line-height:1.65;margin:7px 0}
+#proof strong{font-size:14px}
+#proof button{margin-top:6px}
+@media(prefers-color-scheme:light){
+.layers{color:#243c5b;background:#fff}
+.layers .point{outline:1px solid #405571}
+.layers .line{background:#00725d}
+}
+/* These controls are on dark surfaces in either theme. */
+.switch,#stamp{--amber:#ffcc89;--green:#76f3d6;--blue:#b4c5ff}
+#stamp{background:#101e31;color:#e0ecfc;border-radius:5px;padding:3px 6px}
+.switch button:hover:enabled{background:#233953;color:#fff}
+@media(prefers-color-scheme:light){body.control .layers .line{background:#364b98}}
+@media(prefers-color-scheme:light){aside .pair b{color:#173757}}

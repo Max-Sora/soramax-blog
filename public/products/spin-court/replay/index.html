@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>双视角轨迹回放 · FLIGHT LAB</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="core.js"></script><script defer src="example.js"></script>
+<script defer src="draw.js"></script><script defer src="../bank.js"></script><script defer src="../engine.js"></script><script defer src="../game.js"></script><script defer src="../review/review.js"></script><script defer src="../fit.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="../flow.css"></head>
+<body data-pagefind-body><nav class="flow" aria-label="练球路线">
+      <a href="../index.html" data-no-swup>01　落点训练</a>
+      <a href="../review/index.html" data-no-swup>02　纠偏</a>
+      <a aria-current="page" href="../replay/index.html" data-no-swup>03　轨迹</a>
+      <a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a>
+    </nav>
+<header>
+  <svg viewBox="0 0 40 40" width="42" height="42" fill="none" aria-hidden="true"><path d="M3 26 18 34 37 23 22 16Z" fill="#175076" stroke="#75c9ec"/><path d="M5 18Q14 6 21 24Q26 8 35 9" stroke="#5cf0cd" stroke-width="2.5"/><circle cx="21" cy="24" r="3.5" fill="white"/><circle cx="35" cy="9" r="3" fill="#5cf0cd"/></svg>
+  <div><div class="brand">FLIGHT LAB</div><h1>双视角轨迹回放</h1></div>
+  <span id="source" class="tag"></span><div class="spacer"></div>
+  <button id="demo">恢复示例</button>
+  <button id="load">载入结果</button>
+  <button class="primary" id="save">↓ 导出误差 CSV</button>
+</header>
+<div id="bridge" hidden><button hidden id="back">← 回到本球纠偏</button><span id="leg"></span></div><main>
+  <div class="workspace">
+    <section id="space">
+      <div class="toolbar">
+        <div class="switch" role="group" aria-label="切换结果">
+          <button id="a" aria-pressed="true"><b>A</b> <span>六分量拟合</span></button>
+          <button id="b" aria-pressed="false"><b>B</b> <span>已知 ωy</span></button>
+        </div>
+        <div class="spacer"></div>
+        <div class="views" role="group" aria-label="相机">
+          <button data-view="iso" aria-pressed="true">立体</button>
+          <button data-view="top">俯视</button>
+          <button data-view="side">侧视</button>
+          <button id="focus" title="以当前帧球心为中心放大">局部</button>
+        </div>
+      </div>
+      <div id="world">
+        <canvas id="scene" aria-label="可拖动旋转的球台和三维轨迹，滚轮缩放"></canvas>
+        <div id="stamp"><strong id="stampTime"></strong> <span id="stage"></span></div>
+        <div class="zoom"><button id="in" aria-label="放大">＋</button><button id="out" aria-label="缩小">−</button><button id="home" aria-label="重置视角">↺</button></div>
+        <div id="help">拖动旋转 · 滚轮缩放 · 点轨迹选帧</div>
+      </div>
+      <div class="layers">
+        <label><input id="observed" type="checkbox" checked><i class="point"></i><span id="obsName">重建点</span></label>
+        <label><input id="model" type="checkbox" checked><i class="line"></i>拟合轨迹</label>
+        <label><input id="rays" type="checkbox">双视线</label>
+        <label><input id="truth" type="checkbox">仿真真值</label>
+        <label class="magnify">残差箭头 <select id="factor"><option value="0">关闭</option><option value="1">×1</option><option value="25" selected>×25</option><option value="50">×50</option></select></label>
+      </div>
+    </section>
+    <aside>
+      <div class="row"><h2>当前帧 · 三维位置残差</h2><span id="frame" class="mono"></span></div>
+      <div class="read"><strong id="error"></strong> mm <small id="frameDiff"></small></div>
+      <table><thead><tr><th>轴</th><th>观测 m</th><th>拟合 m</th><th>Δ mm</th></tr></thead><tbody id="xyz"></tbody></table>
+      <div class="row split"><h2>双视角诊断</h2><span id="clock"></span></div>
+      <div class="pair"><div>射线夹角 <b id="angle"></b></div><div>重投影 RMS <b id="px"></b></div></div>
+      <div class="row split"><h2>拟合误差</h2><small>RMSE · mm</small></div>
+      <table id="metrics"><thead><tr><th>组</th><th>训练</th><th>留出</th><th>留出峰值</th></tr></thead><tbody></tbody></table>
+      <p id="note"></p>
+      <button id="explain">查看初始参数与角度定义 ↗</button>
+    </aside>
+  </div>
+  <section id="timeline">
+    <div class="row">
+      <h2>位置残差 <small>mm</small></h2><div class="chartkey"><b>A</b><b>B</b></div>
+      <span id="count"></span><div class="spacer"></div>
+      <button id="validation">跳到留出段 →</button>
+    </div>
+    <canvas id="plot" aria-label="按真实时间绘制的误差图，拖动选择采样时刻"></canvas>
+    <div id="transport">
+      <button id="prev" aria-label="上一帧">◀</button>
+      <button id="play" class="primary" aria-label="播放">▶</button>
+      <button id="next" aria-label="下一帧">▶▏</button>
+      <select aria-label="播放速度" id="rate"><option value=".05">0.05×</option><option value=".1" selected>0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1">1×</option></select>
+      <input type="range" id="seek" aria-label="时间毫秒" step="any">
+      <output id="time"></output>
+    </div>
+  </section>
+  <footer><span id="origin"></span><span>坐标单位 m · 时间 ms · Δ = 拟合 − 观测</span></footer>
+</main>
+<dialog id="loader">
+  <form id="upload">
+    <h2>载入本地结果</h2>
+    <p>支持 双机重建 的 result.json，或 旋转反演 的 predictions.csv。也可重新载入本球求解输入 JSON 或误差 CSV。只接受仿真数据。求解输入须为单段自由飞行，单位 s、m，最多 1000 帧。</p>
+    <label>替换组别<select id="slot"><option>A</option><option>B</option></select></label>
+    <label>结果文件<input type="file" required accept=".csv,.json" id="file"></label>
+    <label>CSV 来源（JSON 自动识别）<select id="kind"><option value="">请选择来源</option><option value="synthetic">仿真</option></select></label>
+    <p>仅当两组的来源、时间戳、观测坐标和留出划分一致时才叠加比较。</p>
+    <p id="failure" role="alert"></p>
+    <div class="row"><button type="button" data-close>取消</button><button class="primary">载入</button></div>
+  </form>
+</dialog>
+<dialog id="details"><h2>坐标与拟合核对</h2><div id="params"></div>
+  <p>球台中心为原点，Z 向上。方位角从 −Y 朝 +X 计，仰角相对于水平面。角速度按右手定则，单位 rps。视差角取两条视线的锐夹角，和出球方向角分开计算。</p>
+  <p>残差箭头从观测指向拟合，可放大查看。坐标、轨迹和 CSV 始终保持原比例。灰色斜线区未连接样本，黄色底为留出段。</p>
+  <button data-close>关闭</button>
+</dialog>
+</body></html>

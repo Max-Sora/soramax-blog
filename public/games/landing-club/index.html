@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en" data-game="landing-club" data-standalone><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="description" content="Adjust your racket and time a return. Replay the ball in slow motion to see where it landed."><title>Landing Club / 一拍入魂 | SoraMax Games</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/play/landing-club/style.css"><link rel="stylesheet" href="/play/player.css"><script defer src="/play/player.js"></script><script defer src="/play/landing-club/bank.js"></script><script defer src="/play/landing-club/engine.js"></script><script defer src="/play/landing-club/game.js"></script><script defer src="/play/landing-club/court.js"></script><script defer src="/play/landing-club/app.js"></script></head><body lang="zh-CN" data-pagefind-body data-no-swup><div id="sm-bar" role="navigation" aria-label="SoraMax 游戏导航"><a href="/games/" id="sm-back"><i aria-hidden="true"></i><span>SoraMax</span> 游戏厅</a><a href="/projects/" id="sm-projects">项目</a><a href="/search/" id="sm-search">搜索</a><strong lang="en">Landing Club</strong><button type="button" id="sm-info" aria-controls="sm-guide" aria-expanded="false">说明</button><button type="button" id="sm-screen" aria-pressed="false">全屏</button></div><section id="sm-guide" hidden aria-label="游戏说明"><h2 data-pagefind-meta="title">Landing Club / 一拍入魂</h2><p lang="en">Adjust your racket and time a return. Replay the ball in slow motion to see where it landed.</p><p>方向键或滑块调拍，空格或轻触球场开球，再按一次挥拍。R 同球重试，S 慢放。试试种子 2448，方向 +8°，拍面 -20°。</p><p>只保存最近一球，不保存整组分数。「保存轨迹」可导出单球 JSON。合成训练，未经实测校准。</p></section><header>
+  <svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true">
+    <path d="M4 37 15 26M2 29l8-8M13 39l7-7" stroke="#ff8150" stroke-width="3"/>
+    <path d="M15 23C13 13 25 2 36 6s13 17 2 25c-5 4-11 3-14 2l-9 11-8-6 11-10Z" fill="#ff7542"/>
+    <path d="m14 24 14 12" stroke="#10172a" stroke-width="5"/><circle cx="40" cy="38" r="5" fill="#fff"/>
+  </svg>
+  <div><h1>一拍入魂</h1><small>LANDING CLUB</small></div>
+  <div class="divider"></div><span class="sub">落点训练</span>
+  <div class="tools"><button id="seedBtn">球种 #2448</button><button id="open">载入</button>
+  <button id="save" disabled>↓ 保存轨迹</button></div>
+  <input id="file" type="file" hidden accept=".json">
+</header>
+<main>
+ <section class="arena">
+  <div class="hud">
+    <div><small>ROUND</small><strong id="round">01 / 05</strong></div>
+    <div id="dots" aria-label="本组五球"></div>
+    <div class="total"><small>总分</small><strong id="total">000</strong><small>/ 500</small></div>
+  </div>
+  <canvas id="court" aria-label="三维球台，橙色圆环是目标，轻触球场挥拍"></canvas>
+  <div class="cue">
+    <div><span>早</span><b id="cue">指针进入绿区时挥拍</b><span>晚</span></div>
+    <canvas id="meter" aria-label="挥拍时机"></canvas>
+  </div>
+ </section>
+ <aside>
+  <div class="meta"><span id="spin">上旋</span><span id="phase">准备</span></div>
+  <h2 id="message" aria-live="polite">瞄准橙色靶心</h2>
+  <p id="hint"></p>
+  <div class="adjust">
+    <div class="row"><label for="yaw">左右方向</label><output id="yawVal"></output></div>
+    <div class="keys"><button disabled data-change="yaw,-1" aria-label="向左">←</button><input disabled id="yaw" type="range" min="-25" max="25"><button disabled data-change="yaw,1" aria-label="向右">→</button></div>
+    <div class="row"><label for="pitch">拍面开合</label><output id="pitchVal"></output></div>
+    <div class="keys"><button disabled data-change="pitch,-1" aria-label="压拍">↓</button><input disabled id="pitch" type="range" min="-45" max="20"><button disabled data-change="pitch,1" aria-label="开拍">↑</button></div>
+  </div>
+  <div class="analysis"><div><small>时机偏差</small><b id="offset">—</b></div><div><small>距靶心</small><b id="dist">—</b></div><div><small>出球旋转</small><b id="rpm">—</b></div></div>
+  <button id="action" disabled>加载球台中</button>
+  <div class="secondary"><button id="retry">↺ 同球重试</button><button id="slow" disabled>▷ 慢放</button></div>
+  <div class="scrub"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="回放进度" disabled><output id="time">0 ms</output></div>
+ </aside>
+</main>
+<footer><span><kbd>空格</kbd> 开球 / 挥拍　<kbd>方向键</kbd> 调整拍型　<kbd>R</kbd> 重试　<kbd>S</kbd> 慢放</span><span>合成训练 · TTLAB 物理模型 · 未实测校准</span></footer>
+<div id="notice" role="status"></div>
+<dialog id="choose"><form id="chooseForm"><h2>指定来球种子</h2>
+<p>相同种子保留来球与靶心。更换会开始新一组。</p><input id="seed" type="number" min="0" max="999999" step="1" required>
+<div class="secondary"><button id="cancel" type="button">取消</button><button>开始新组</button></div></form></dialog>
+<noscript>本地游戏需要启用 JavaScript。<a href="/games/">返回游戏厅</a></noscript></body></html>

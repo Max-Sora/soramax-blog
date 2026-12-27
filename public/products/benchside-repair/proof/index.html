@@ -1,0 +1,1279 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Benchside · 单人排程对照</title><style>*{box-sizing:border-box}
+:root{--ink:#153936;--gray:#516b67;--line:#dbe7e1;--green:#00755f}
+body{margin:0;background:#f3f7f5;color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1090px,93%);margin:auto}.bar,header b{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--line)}header .bar{height:66px}
+header b{font:bold 22px Arial;letter-spacing:-1px}i{display:grid;place-items:center;background:var(--green);color:white;width:36px;height:36px;border-radius:11px}
+.lead{margin:25px 0 17px}.lead small{font:bold 12px Arial;color:var(--green);letter-spacing:1.7px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3.3vw,35px);letter-spacing:-.05em}h2{font-size:19px}h3{font-size:16px;margin:22px 0 6px}
+small,label,span,p,footer{font-size:14px;color:var(--gray)}
+button,select,input,.file{background:white;color:var(--ink);border:1px solid #c5dad3;border-radius:9px;font:inherit;font-size:14px;padding:9px 13px;min-width:0}
+button,select,.file{font-weight:600;cursor:pointer;color:var(--green)}
+button:hover,.file:hover{background:#e6f6ee}#download{color:white;background:var(--green)}#download:hover{background:#005b49}
+:focus-visible,.file:focus-within{outline:3px solid #f0ad42;outline-offset:2px}button:disabled{opacity:.55}
+.file{position:relative;overflow:hidden}.file input{position:absolute;opacity:0;cursor:pointer;inset:0;width:100%}
+.controls,article,.card{background:white;border:1px solid var(--line);border-radius:17px;padding:20px 23px;box-shadow:0 4px 18px #193c3205}
+.controls select,.controls input{margin-left:9px}#change{width:76px}
+#message{margin:10px 3px 16px;color:#81521a;font-size:13px}
+.cards,.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{font-size:14px}.card b,.card strong{display:block}.card strong{font-size:30px;letter-spacing:-.04em}
+.active{border:none;background:radial-gradient(ellipse at right top,#237968,transparent 72%),#113e39;color:white}
+.note{padding:12px 17px;border-radius:12px;background:#e1f3eb;color:#005949;margin:16px 0}
+.bad{color:#82490a;background:#fff1d9}
+.panels{grid-template-columns:1.2fr 1fr;align-items:start}article{min-width:0}
+article p{margin-top:10px}details{padding:11px 13px;background:#f3f7f5;border-radius:10px;margin-top:14px}
+summary{cursor:pointer;color:var(--green);font-weight:600}table{width:100%;text-align:center;font-size:14px;margin-top:12px}
+.job{display:grid;grid-template-columns:125px 1fr;border-bottom:1px solid var(--line);padding:13px 0}
+.job time{color:var(--green);font-weight:600}.job small{display:block;font-size:13px}
+footer{text-align:center;margin:26px 0}
+@media(max-width:820px){.panels{grid-template-columns:100%}.wrap{max-width:660px}.controls,article,.card{padding:16px}}
+@media(max-width:530px){.cards{gap:8px}.card{padding:12px}.card strong{font-size:25px}
+header b{font-size:19px}.controls label{width:100%}.file{text-align:center}
+.controls select{display:block;margin:6px 0;width:100%}.job{grid-template-columns:108px 1fr}.card,span{font-size:13px}}
+@media print{.controls,button,footer{display:none}.active{color:black;background:white}.job{break-inside:avoid}}.back{display:flex;gap:20px;align-items:center;justify-content:center;background:#163c36;padding:8px;flex-wrap:wrap}.back a{display:grid;align-items:center;color:white;height:44px;font:600 15px system-ui;text-decoration:underline}@media(prefers-color-scheme:dark){html{background:#fff;filter:invert(.9) hue-rotate(180deg)}}</style></head>
+  <body data-pagefind-body><nav class="back"><a href="../" data-no-swup>← 维修工作台</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav><header><div class="wrap bar"><b><i>✓</i>Benchside</b><span>离线模拟 · 只读来源</span></div></header>
+  <main class="wrap"><div class="bar lead"><div><small>IRVINE, CA　/　SCHEDULE LAB</small><h1>单人排程最优性对照</h1></div>
+  <div class="bar"><button id="json">导出 JSON</button><button id="download">下载对比报告</button></div></div>
+  <div class="bar controls"><label>合成场景<select id="sample"><option value="0">原样例 · 先到店再出发</option><option value="1">反例 · 两次上门中间返店</option><option value="2">不可行 · 确认预约重叠</option><option value="3">取舍 · 相同上门窗口</option><option value="import" disabled>已导入方案</option></select></label>
+  <label>店内换场（分钟）<input type="number" id="change" min="0" max="120" value="0"></label>
+  <label class="file">导入 service-day JSON<input type="file" accept=".json" id="file"></label></div>
+  <p role="status" id="message"></p><div id="report"></div>
+  <footer>最优性只针对所列约束。店内换场仅用于连续店内单的资源组合变化。不会写回原排程。</footer></main>
+  <noscript>请启用 JavaScript。</noscript>
+  <script type="module">
+export const issues = {
+  slow: ['运行缓慢', 'Slow performance', 25, 1, 1.5, 'speed'],
+  boot: ['无法开机', 'Startup failure', 40, 1, 2, 'power'],
+  heat: ['过热或异响', 'Heat or fan noise', 30, 0.5, 1.5, 'fan'],
+  network: ['网络故障', 'Network issues', 20, 0.5, 1, 'wifi']
+}
+
+export function example(known = false) {
+  return { issue: 'slow', visit: 'onsite', miles: '5', parts: known ? 'known' : 'unknown',
+    partLow: known ? '55' : '', partHigh: known ? '85' : '', hoursLow: '1', hoursHigh: '1.5',
+    hourly: '80', dispatch: '15', perMile: '2',
+    fees: Object.fromEntries(Object.entries(issues).map(([id, value]) => [id, String(value[2])])) }
+}
+
+export class InputError extends Error {
+  constructor(field, zh, en) {
+    super(en)
+    this.field = field
+    this.messages = [zh, en]
+  }
+}
+
+// Store decimals as hundredths. Round each charge to cents only once.
+function decimal(value, key, max = 99999) {
+  if (!['string','number'].includes(typeof value) || !/^\d+(?:\.\d{1,2})?$/.test(String(value))
+      || Number(value) > max) {
+    throw new InputError(key, '请输入 0 到 ' + max + ' 之间的数字，最多两位小数。',
+      'Enter a number from 0 to ' + max + ' with up to two decimal places.')
+  }
+  return Math.round(Number(value) * 100)
+}
+
+function checkRange(low, high, field) {
+  if (high < low) throw new InputError(field, '上限不能低于下限。', 'Maximum must be at least the minimum.')
+}
+
+export function calculate(s) {
+  if (!Object.hasOwn(issues, s.issue) || !['onsite','dropoff'].includes(s.visit)
+      || !['unknown','known','none'].includes(s.parts)) {
+    throw new InputError('issue', '请选择有效的维修选项。', 'Choose valid repair options.')
+  }
+  const onsite = s.visit === 'onsite'
+  const miles = onsite ? decimal(s.miles, 'miles', 100) : 0
+  let parts = null
+  if (s.parts === 'known') {
+    const low = decimal(s.partLow, 'partLow')
+    const high = decimal(s.partHigh, 'partHigh')
+    checkRange(low, high, 'partHigh')
+    parts = [low, high]
+  } else if (s.parts === 'none') parts = [0, 0]
+  const hours = [decimal(s.hoursLow, 'hoursLow', 100), decimal(s.hoursHigh, 'hoursHigh', 100)]
+  checkRange(...hours, 'hoursHigh')
+  const base = decimal(s.fees?.[s.issue], 'fee')
+  const hourly = decimal(s.hourly, 'hourly')
+  const dispatch = onsite ? decimal(s.dispatch, 'dispatch') : 0
+  const perMile = onsite ? decimal(s.perMile, 'perMile') : 0
+  const travel = dispatch + Math.round(miles * perMile / 100)
+  const labor = hours.map(h => Math.round(h * hourly / 100))
+  const subtotal = labor.map(cost => base + travel + cost)
+  const total = parts === null ? null : subtotal.map((cost,i) => cost + parts[i])
+  return {issue: s.issue, onsite, miles, base, hourly, dispatch, perMile, travel,
+    hours, labor, parts, noParts: s.parts === 'none', subtotal, total}
+}
+
+const currency = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', minimumFractionDigits:0, maximumFractionDigits:2})
+export const money = cents => currency.format(cents / 100)
+const span = ([a,b], format) => a === b ? format(a) : format(a) + ' – ' + format(b)
+export const amount = range => span(range, money)
+
+export function items(q, lang) {
+  const t = (zh,en) => lang ? en : zh
+  return [
+    [t('故障检测','Diagnostics'), issues[q.issue][lang], money(q.base)],
+    [t('上门交通','Travel'), q.onsite
+      ? money(q.dispatch) + ' + ' + q.miles/100 + ' mi × ' + money(q.perMile) + '/mi'
+      : t('送修，无上门费','Drop-off'), money(q.travel)],
+    [t('维修工时','Labor'), span(q.hours, h => h/100) + ' h × ' + money(q.hourly) + '/h', amount(q.labor)],
+    [t('配件','Parts'), q.parts === null ? t('待确认，未计入小计','Pending, excluded from subtotal')
+      : q.noParts ? t('无需配件','No parts required') : t('手动输入的费用','Entered cost'), q.parts === null ? t('待定','TBD') : amount(q.parts)]
+  ]
+}
+
+
+
+
+export const stages = ['received','diagnosis','approval','repairing','completed','collected']
+export const ids = ['IRV-101','IRV-102']
+
+export function newOrder(id) {
+  if (!ids.includes(id)) throw new RangeError('Unknown demo order')
+  return {id, stage:'received', decision:null, quote:calculate(example(id === ids[0]))}
+}
+
+export function advance(order, action) {
+  if (action === 'reset') return newOrder(order.id)
+  switch (order.stage) {
+    case 'received':
+      if (action === 'diagnose') return {...order, stage:'diagnosis'}
+      break
+    case 'diagnosis':
+      if (action === 'review') return {...order, stage:'approval'}
+      break
+    case 'approval':
+      if (order.quote.total === null) {
+        if (action === 'resolve') return {...order, quote:calculate(example(true))}
+      } else if (action === 'approve' || action === 'decline') {
+        return {...order, stage:'repairing', decision:action}
+      }
+      break
+    case 'repairing':
+      if (action === 'complete') return {...order, stage:'completed'}
+      break
+    case 'completed':
+      if (action === 'collect') return {...order, stage:'collected'}
+      break
+  }
+  // Replays, conflicting decisions and out-of-order events have no effect.
+  return order
+}
+
+export function demos() {
+  return ids.map(id => advance(advance(newOrder(id),'diagnose'),'review'))
+}
+
+export function pricing(order) {
+  const {quote, decision} = order
+  const extra = Math.round(quote.hourly / 2)
+  const approved = quote.total?.map(value => value + extra) ?? null
+  const selected = decision === 'approve'
+  return {
+    extra, approved, declined:quote.total,
+    added: selected ? extra : 0,
+    total: selected ? approved : quote.total
+  }
+}
+
+
+
+export const titles = {create:'收机建单',diagnose:'开始诊断',review:'提交待批',revise:'修改报价',
+  restore:'恢复报价',approve:'同意资料迁移',decline:'拒绝追加',withdraw:'撤回同意',complete:'完工',collect:'取机'}
+export const statusNames = {received:'已收机',diagnosis:'诊断中',approval:'待批准',repairing:'维修中',completed:'待取机',collected:'已取机'}
+export const empty = () => ({events:[],orders:[]})
+export const limit = 2000000
+const json = JSON.stringify
+function ensure(ok, why='记录格式不正确') {
+  if (!ok) throw Error(why)
+}
+function fields(data, keys) {
+  ensure(data && typeof data === 'object' && !Array.isArray(data))
+  ensure(Object.keys(data).length === keys.length && keys.every(key=>Object.hasOwn(data,key)))
+}
+
+export function sampleInput(known=true) {
+  const s = example(known)
+  return {issue:s.issue,visit:s.visit,miles:+s.miles,parts:s.parts,partLow:known ? +s.partLow : null,
+    partHigh:known ? +s.partHigh : null,hoursLow:+s.hoursLow,hoursHigh:+s.hoursHigh,hourly:+s.hourly}
+}
+
+function quoteFrom(data) {
+  const keys = Object.keys(sampleInput())
+  fields(data,keys)
+  const input = Object.fromEntries(keys.map(k=>[k,data[k]]))
+  ensure(typeof input.issue === 'string' && Object.hasOwn(issues,input.issue))
+  for (const k of ['miles','hoursLow','hoursHigh','hourly']) ensure(Number.isFinite(input[k]),'请输入有效数字')
+  ensure(input.visit === 'onsite' || input.miles === 0)
+  for (const k of ['partLow','partHigh']) {
+    ensure(input.parts === 'known' ? Number.isFinite(input[k]) : input[k] === null,'请填写配件价格范围')
+  }
+  const quote = calculate({...example(),...input})
+  return {input, quote}
+}
+
+export function actions(order) {
+  switch (order.stage) {
+    case 'received': return ['diagnose']
+    case 'diagnosis': return ['review']
+    case 'approval': return order.quote.total === null ? [] : ['approve','decline']
+    case 'repairing': return order.decision === 'approve' ? ['withdraw','complete'] : ['complete']
+    case 'completed': return ['collect']
+    default: return []
+  }
+}
+export const editable = order => !['completed','collected'].includes(order.stage)
+export const findOrders = (book,stage='',query='') => book.orders.filter(o=>
+  (!stage || stage === o.stage) && ('IRV-'+o.id+' '+issues[o.input.issue].slice(0,2).join(' ')).toLowerCase().includes(query.trim().toLowerCase()))
+
+// All transitions, including imported ones, use the same rules. Only inputs are persisted.
+function applyEvent(book, raw) {
+  fields(raw,['seq','id','action','data','at'])
+  const {seq,id,action,at} = raw
+  let {data} = raw
+  ensure(seq === book.events.length+1 && seq <= 5000,'序号重复、缺失或记录超过上限')
+  ensure(Number.isSafeInteger(id) && id >= 101 && id <= 1100,'工单编号无效')
+  ensure(Number.isSafeInteger(at) && at >= 0 && at <= 8640000000000000)
+  ensure(typeof action === 'string' && Object.hasOwn(titles,action))
+  const prev = book.orders[id-101]
+  let order
+  if (action === 'create') {
+    ensure(!prev && id === book.orders.length+101,'工单重复或编号不连续')
+    order = {id,stage:'received',decision:null,versions:[],history:[],...quoteFrom(data)}
+    data = order.input
+  } else {
+    ensure(prev,'工单不存在')
+    order = {...prev}
+    if (action === 'restore' || action === 'revise') {
+      ensure(editable(prev),'完工后不可改价')
+      if (action === 'restore') ensure(Number.isInteger(data) && data>=1 && data<=prev.versions.length,'报价版本不存在')
+      const revised = quoteFrom(action === 'restore' ? prev.versions[data-1].input : data)
+      ensure(json(revised.input) !== json(prev.input),'基础报价没有变化')
+      if (action === 'revise') data = revised.input
+      Object.assign(order,revised,{decision:null})
+      if (prev.stage === 'repairing') order.stage = 'approval'
+    } else {
+      ensure(data === null && actions(prev).includes(action),'重复操作或当前状态不允许此操作')
+      if (action === 'withdraw') Object.assign(order,{decision:null,stage:'approval'})
+      else order = advance(order,action)
+    }
+  }
+  const event = {seq,id,action,data,at}
+  const price = pricing(order)
+  const changed = !prev || prev.quote !== order.quote || prev.decision !== order.decision
+  if (changed) order.versions.push({seq,input:order.input,quote:order.quote,decision:order.decision,price})
+  order.history.push({event,stage:order.stage,version:order.versions.length,price})
+  book.orders[id-101] = order
+  book.events.push(event)
+  return book
+}
+
+export function change(book,id,action,data=null,at=Date.now()) {
+  const orders = book.orders.slice()
+  const old = orders[id-101]
+  if (old) orders[id-101] = {...old,versions:old.versions.slice(),history:old.history.slice()}
+  return applyEvent({orders,events:book.events.slice()},{seq:book.events.length+1,id,action,data,at})
+}
+
+export function seed() {
+  let book = empty()
+  function add(id,action,data=null) {
+    book = change(book,id,action,data,Date.UTC(2026,11,15,17,book.events.length*5))
+  }
+  for (const [id,issue,steps] of [
+    [101,'slow',['diagnose','review']],[102,'boot',['diagnose','review']],
+    [103,'heat',['diagnose']],[104,'network',[]],
+    [105,'slow',['diagnose','review','approve','complete']]
+  ]) {
+    const input = sampleInput(id!==102)
+    input.issue = issue
+    input.hoursLow = issues[issue][3]
+    input.hoursHigh = issues[issue][4]
+    add(id,'create',input)
+    for (const step of steps) add(id,step)
+  }
+  return book
+}
+
+// Accidental corruption check only. Replay also validates every field and transition.
+function checksum(events) {
+  let hash = 2166136261
+  for (const ch of json(events)) hash = Math.imul(hash ^ ch.charCodeAt(0),16777619)
+  return (hash>>>0).toString(16).padStart(8,'0')
+}
+export function backup(book) {
+  return json({format:'benchside-ledger/1',events:book.events,check:checksum(book.events)})
+}
+export function readBackup(text) {
+  ensure(typeof text === 'string' && text.length <= limit,'备份过大或无法读取')
+  let data
+  try {data = JSON.parse(text)} catch {throw Error('JSON 已损坏')}
+  fields(data,['format','events','check'])
+  ensure(data.format === 'benchside-ledger/1' && Array.isArray(data.events) && data.events.length <= 5000,'不支持的备份版本或记录数')
+  const book = data.events.reduce(applyEvent,empty())
+  ensure(checksum(book.events) === data.check,'备份校验失败')
+  return book
+}
+
+export function importBackup(current,text,pristine=false) {
+  const candidate = readBackup(text)
+  ensure(candidate.events.length>0,'备份为空')
+  const same = current.events.every((event,i)=>json(event) === json(candidate.events[i]))
+  ensure(!(same && current.events.length === candidate.events.length),'重复备份，未导入')
+  ensure(pristine || same,'备份较旧或历史分叉。为保护当前台账已拒绝覆盖')
+  return candidate
+}
+// Stable, JSON-friendly projection. All amounts are integer USD cents.
+export function snapshot(book,id) {
+  const order = book.orders.find(o=>o.id===id)
+  ensure(order,'工单不存在')
+  const p = pricing(order)
+  return {id,stage:order.stage,decision:order.decision,version:order.versions.length,
+    subtotalCents:[...order.quote.subtotal],totalCents:p.total ? [...p.total] : null,
+    addedCents:p.added,actions:actions(order)}
+}
+// One technician, directed route times. Service may finish after the arrival window.
+export const exactLimit = 8
+const width = 128
+function requireVisit(ok, why) { if (!ok) throw Error(why) }
+function shape(value, keys) {
+  requireVisit(value && typeof value==='object' && !Array.isArray(value) &&
+    Object.keys(value).length===keys.length && keys.every(k=>Object.hasOwn(value,k)), '字段不完整或包含非匿名字段')
+}
+function integer(value,low,high) {
+  return Number.isInteger(value) && value>=low && value<=high
+}
+function minutes(clock) {
+  requireVisit(typeof clock==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(clock),'时间须为当天 HH:MM')
+  return Number(clock.slice(0,2))*60+Number(clock.slice(3))
+}
+function clockText(n) {
+  return [Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')
+}
+export function validatePlan(plan) {
+  shape(plan,['format','start','end','now','buffer','jobs','matrix','fixed'])
+  const {jobs,matrix,fixed}=plan
+  requireVisit(plan.format==='benchside-visits/1' && Array.isArray(jobs) && jobs.length<=32,'格式不符或超过 32 单')
+  const start=minutes(plan.start),end=minutes(plan.end),now=minutes(plan.now)
+  requireVisit(start<end && now>=start && now<=end,'班次或重排时刻无效')
+  requireVisit(integer(plan.buffer,0,240),'每段缓冲须为 0–240 分钟')
+  const used=new Set()
+  for (const job of jobs) {
+    shape(job,['id','open','close','service','cancelled'])
+    requireVisit(integer(job.id,1,999999) && !used.has(job.id),'工单号须为 1–999999 的不重复整数')
+    used.add(job.id)
+    requireVisit(minutes(job.open)<=minutes(job.close),'到达窗口起止倒置')
+    requireVisit(integer(job.service,1,10080) && typeof job.cancelled==='boolean','服务分钟或取消状态无效')
+  }
+  const n=jobs.length+1
+  requireVisit(Array.isArray(matrix) && matrix.length===n && matrix.every((row,i)=>
+    Array.isArray(row) && row.length===n && row.every((v,j)=> i===j?v===0:v===null||integer(v,0,1440))),
+    '矩阵须含起点与全部工单，主对角为 0，其他为 0–1440 分钟或 null')
+  requireVisit(Array.isArray(fixed) && fixed.length<=jobs.length,'锁定列表无效')
+  for(const f of fixed) {
+    shape(f,['id','arrival'])
+    requireVisit(used.delete(f.id) && !jobs.find(j=>j.id===f.id).cancelled,'锁定工单重复、不存在或已取消')
+    minutes(f.arrival)
+  }
+  return plan
+}
+
+function compareRoute(a,b) {
+  const diff=b.path.length-a.path.length || a.finish-b.finish || a.travel-b.travel
+  if(diff) return diff
+  for(let i=0;i<a.path.length;i++){
+    const idDiff=a.path[i].job.id-b.path[i].job.id
+    if(idDiff)return idDiff
+  }
+  return 0
+}
+
+export function schedule(plan) {
+  validatePlan(plan)
+  const {matrix,buffer,fixed}=plan
+  const start=minutes(plan.start),end=minutes(plan.end),now=minutes(plan.now)
+  const jobs=plan.jobs.map((j,k)=>({...j,i:k+1,lo:minutes(j.open),hi:minutes(j.close)}))
+  const leg=(i,j)=>matrix[i][j]===null?Infinity:matrix[i][j]+buffer
+  function extend(state,job,lockedTime) {
+    const journey=leg(state.last,job.i)
+    const ready=state.time+journey
+    const arrival=lockedTime??Math.max(ready,job.lo)
+    if(arrival<ready || arrival<job.lo || arrival>job.hi || arrival+job.service>end) return null
+    return {last:job.i,time:arrival+job.service,travel:state.travel+journey-buffer,
+      path:[...state.path,{job,arrival,ready,drive:journey-buffer}]}
+  }
+  let root={last:0,time:start,travel:0,path:[]}
+  for(const f of fixed) {
+    root=extend(root,jobs.find(j=>j.id===f.id),minutes(f.arrival))
+    requireVisit(root,'锁定行程与当前窗口、交通或班次冲突')
+  }
+  root.time=Math.max(now,root.time)
+  const free=jobs.filter(j=>!j.cancelled && !fixed.some(f=>f.id===j.id))
+  const exact=free.length<=exactLimit
+  let best=null,examined=0
+  const seen=new Set()
+  function evaluate(s) {
+    examined++
+    const finish=s.time+(s.last?leg(s.last,0):0)
+    if(finish>end)return
+    const candidate={...s,finish,travel:s.travel+matrix[s.last][0]}
+    for(const p of s.path)seen.add(p.job.id)
+    if(!best||compareRoute(candidate,best)<0)best=candidate
+  }
+  // An infeasible direct return never prunes a prefix. A later stop may enable a return.
+  function visit(s,remaining) {
+    evaluate(s)
+    for(const j of remaining) {
+      const next=extend(s,j)
+      if(next)visit(next,remaining.filter(k=>k!==j))
+    }
+  }
+  if(exact)visit(root,free)
+  else {
+    evaluate(root)
+    let frontier=[{s:root,remaining:free}]
+    while(frontier.length) {
+      const next=[]
+      for(const {s,remaining} of frontier)for(const j of remaining) {
+        const t=extend(s,j)
+        if(!t)continue
+        evaluate(t)
+        next.push({s:t,remaining:remaining.filter(k=>k!==j),rank:t.time+j.hi/8+t.travel/4})
+      }
+      next.sort((a,b)=>a.rank-b.rank||a.s.last-b.s.last)
+      frontier=next.slice(0,width)
+    }
+  }
+  requireVisit(best,exact?'锁定行程无法在班次内返程':'启发式未找到可返程方案，请检查锁定路线')
+  let due=end,nextIndex=0
+  const stops=[]
+  for(let k=best.path.length-1;k>=0;k--) {
+    const {job,arrival,ready,drive}=best.path[k]
+    const locked=k<fixed.length
+    const latest=locked?arrival:Math.min(job.hi,due-leg(job.i,nextIndex)-job.service)
+    const serviceEnd=arrival+job.service
+    stops.unshift({id:job.id,earliest:clockText(arrival),latest:clockText(latest),slack:latest-arrival,
+      drive,buffer,wait:arrival-ready,service:job.service,leave:clockText(serviceEnd),locked})
+    due=latest
+    nextIndex=job.i
+  }
+  function reason(j) {
+    if(j.cancelled)return 'cancelled'
+
+    if(exact && seen.has(j.id))return 'competing_windows'
+    const peers=[...free.filter(k=>k!==j).map(k=>k.i)]
+    const into=Math.min(...[root.last,...peers].map(i=>leg(i,j.i)))
+    const out=Math.min(...[0,...peers].map(i=>leg(j.i,i)))
+    if(!Number.isFinite(into))return 'no_inbound'
+    if(!Number.isFinite(out))return 'no_outbound'
+    if(root.time+into>j.hi)return 'window_closed'
+    if(Math.max(root.time+into,j.lo)+j.service+out>end)return 'shift_too_short'
+    return exact?'no_feasible_chain':'heuristic_miss'
+  }
+  const skipped=jobs.filter(j=>!stops.some(s=>s.id===j.id)).map(j=>({id:j.id,reason:reason(j)}))
+  return {format:'benchside-itinerary/1',method:exact?'exhaustive':'beam-128',optimal:exact,
+    examined,start:plan.start,end:plan.end,now:plan.now,stops,skipped,travelMinutes:best.travel,
+    returnDrive:matrix[best.last][0],returnBuffer:best.last?buffer:0,returned:clockText(best.finish)}
+}
+
+export function replan(plan,id,lockedCount=plan.fixed.length,now=plan.now) {
+  const old=schedule(plan)
+  requireVisit(integer(lockedCount,plan.fixed.length,old.stops.length),'锁定段长度无效')
+  requireVisit(minutes(now)>=minutes(plan.now),'重排时间不能倒退')
+  const fixed=old.stops.slice(0,lockedCount).map(s=>({id:s.id,arrival:s.earliest}))
+  requireVisit(plan.jobs.some(j=>j.id===id && !j.cancelled) && !fixed.some(f=>f.id===id),'不能取消锁定、已取消或不存在的工单')
+  const updated={...plan,fixed,now,jobs:plan.jobs.map(j=>j.id===id?{...j,cancelled:true}:j)}
+  return {plan:updated,result:schedule(updated)}
+}
+// Resource ownership is derived only from confirmed reservations and active blocks.
+export const resources = Object.freeze({
+  B1:'维修台 1', B2:'维修台 2', B3:'维修台 3',
+  E1:'检测仪', E2:'硬盘底座', E3:'热风台'
+})
+export const initialState = () => ({version:0,entries:[],operations:[]})
+export const occupies = row => row.status==='confirmed'||row.status==='blocked'
+function verify(ok,reason) {
+  if(!ok) throw Error(reason)
+}
+export function asMinutes(t) {
+  verify(typeof t==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t),'请选择当天有效时刻 HH:MM')
+  return Number(t.slice(0,2))*60+Number(t.slice(3))
+}
+function checkDay(day) {
+  verify(typeof day==='string' && /^20\d\d-\d\d-\d\d$/.test(day) &&
+    Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0,10)===day,'日期无效')
+}
+function normalize(cmd) {
+  verify(cmd && typeof cmd==='object' && !Array.isArray(cmd),'需要一个操作对象')
+  const {type,key}=cmd
+  verify(typeof key==='string' && /^op-[a-f0-9]{1,40}$/.test(key),'请求号须为 op- 加 1 至 40 位小写十六进制字符')
+  const canonical={type,key}
+  if(type==='reserve'||type==='block') {
+    const {day,start,end,resources:units,ticket}=cmd
+    checkDay(day)
+    verify(asMinutes(start)<asMinutes(end),'结束时间必须晚于开始时间，不能跨日')
+    verify(Array.isArray(units)&&units.length>0&&units.every(u=>typeof u==='string'&&Object.hasOwn(resources,u)) &&
+      new Set(units).size===units.length,'请选择有效且不重复的资源')
+    Object.assign(canonical,{day,start,end,resources:[...units].sort()})
+    if(type==='reserve') {
+      verify(Number.isInteger(ticket)&&ticket>0&&ticket<=999999,'工单号须为 1 至 999999 的整数')
+      verify(units.some(u=>u.startsWith('B'))&&units.some(u=>u.startsWith('E')),'联合预约至少需要一个工位和一台设备')
+      canonical.ticket=ticket
+    }
+  } else {
+    verify(type==='cancel'||type==='unblock','未知操作')
+    verify(Number.isSafeInteger(cmd.target)&&cmd.target>0,'目标编号无效')
+    canonical.target=cmd.target
+  }
+  verify(Object.keys(cmd).length===Object.keys(canonical).length &&
+    Object.keys(cmd).every(k=>Object.hasOwn(canonical,k)),'不接受未声明字段或个人信息')
+  return canonical
+}
+
+function overlap(entries,slot) {
+  const hits=[]
+  for(const other of entries) {
+    if(!occupies(other)||other.day!==slot.day||other.end<=slot.start||slot.end<=other.start)continue
+    const shared=slot.resources.filter(u=>other.resources.includes(u))
+    if(shared.length) hits.push({id:other.id,status:other.status,resources:shared})
+  }
+  return hits
+}
+function sameSlot(row,cmd) {
+  return row.day===cmd.day&&row.start===cmd.start&&row.end===cmd.end&&
+    row.resources.join()===cmd.resources.join()
+}
+export function preview(state,request) {
+  const cmd=normalize(request)
+  verify(['reserve','block'].includes(cmd.type),'只能预检预约或封锁')
+  return overlap(state.entries,cmd)
+}
+
+// One transition is the unit of storage. No pending row ever owns a subset of its resources.
+export function applyCommand(state,request) {
+  const cmd=normalize(request)
+  const old=state.operations.find(op=>op.cmd.key===cmd.key)
+  if(old) {
+    verify(JSON.stringify(old.cmd)===JSON.stringify(cmd),'请求号已用于不同操作，拒绝重放')
+    return {state,receipt:old.receipt,replayed:true}
+  }
+  const version=state.version+1
+  const entries=state.entries.slice()
+  const promoted=[]
+  let row,hits=[]
+  if(cmd.type==='reserve'||cmd.type==='block') {
+    const booking=cmd.type==='reserve'
+    const prior=entries.find(r=>booking
+      ? r.ticket===cmd.ticket && r.day===cmd.day && r.status!=='cancelled'
+      : r.status==='blocked'&&sameSlot(r,cmd))
+    if(prior) {
+      verify(sameSlot(prior,cmd),'该工单当天已有不同预约或候补，请先取消原记录')
+      row=prior
+    } else {
+      hits=overlap(entries,cmd)
+      verify(booking||!hits.length,'封锁与已占用时段冲突，未更改班表')
+      row={id:version,day:cmd.day,start:cmd.start,end:cmd.end,resources:cmd.resources,
+        status:booking?(hits.length?'waiting':'confirmed'):'blocked'}
+      if(booking)row.ticket=cmd.ticket
+      entries.push(row)
+    }
+  } else {
+    const idx=entries.findIndex(r=>r.id===cmd.target)
+    verify(idx!==-1,'未找到指定记录')
+    row=entries[idx]
+    const cancel=cmd.type==='cancel'
+    verify(cancel===Object.hasOwn(row,'ticket'),'操作类型与记录不匹配')
+    const status=cancel?'cancelled':'released'
+    if(row.status!==status) {
+      row=entries[idx]={...row,status}
+      // FIFO among feasible requests. A blocked head cannot stall independent resources.
+      for(let i=0;i<entries.length;i++) {
+        const pending=entries[i]
+        if(pending.day!==row.day||pending.status!=='waiting'||overlap(entries,pending).length)continue
+        entries[i]={...pending,status:'confirmed'}
+        promoted.push(pending.id)
+      }
+    }
+  }
+  const receipt={version,id:row.id,status:row.status,promoted,conflicts:hits}
+  return {state:{version,entries,operations:[...state.operations,{cmd,receipt}]},receipt,replayed:false}
+}
+
+export function roster(state,day) {
+  checkDay(day)
+  const rows=state.entries.filter(r=>r.day===day)
+  return {format:'benchside-roster/1',day,version:state.version,
+    slots:rows.filter(occupies).sort((a,b)=>a.start.localeCompare(b.start)||a.id-b.id)
+      .map(({id,ticket,status,start,end,resources:units})=>({id,...(ticket?{ticket}:{}),status,start,end,resources:[...units]})),
+    waiting:rows.filter(r=>r.status==='waiting').map((r,i)=>({
+      id:r.id,ticket:r.ticket,position:i+1,start:r.start,end:r.end,resources:[...r.resources],
+      conflicts:overlap(rows,r)}))}
+}
+
+
+
+export function checkInput(ok,message='数据格式不符或含未声明字段') {
+  if(!ok) throw Error(message)
+}
+function schema(obj,keys) {
+  const list=keys.split(' ')
+  checkInput(obj && typeof obj==='object' && !Array.isArray(obj) &&
+    Object.keys(obj).length===list.length && list.every(k=>Object.hasOwn(obj,k)))
+}
+const countOK=v=>Number.isSafeInteger(v)&&v>=0
+const validTicket=v=>countOK(v)&&v>0&&v<=999999
+export function readRoster(data) {
+  schema(data,'format day version slots waiting')
+  const {day,version,slots,waiting}=data
+  checkInput(data.format==='benchside-roster/1' && countOK(version) && Array.isArray(slots) &&
+    Array.isArray(waiting)&&slots.length+waiting.length<=500,'请提供不超过 500 条的匿名班表')
+  const entries=[],seen=new Set(),tickets=new Set()
+  for(const r of slots) {
+    checkInput(['confirmed','blocked'].includes(r.status))
+    schema(r,r.status==='blocked'?'id status start end resources':'id ticket status start end resources')
+    entries.push({...r,day})
+  }
+  for(const [i,r] of waiting.entries()) {
+    schema(r,'id ticket start end resources position conflicts')
+    checkInput(r.position===i+1 && Array.isArray(r.conflicts) && (i===0||r.id>waiting[i-1].id),'候补顺序无效')
+    entries.push({id:r.id,ticket:r.ticket,start:r.start,end:r.end,resources:r.resources,status:'waiting',day})
+  }
+  for(const r of entries) {
+    checkInput(countOK(r.id)&&r.id>0&&r.id<=version&&!seen.has(r.id),'班表记录号重复或越界')
+    seen.add(r.id)
+    const cmd={key:'op-1',type:'block',day,start:r.start,end:r.end,resources:r.resources}
+    if(r.status!=='blocked') {
+      checkInput(validTicket(r.ticket)&&!tickets.has(r.ticket),'班表工单号重复或非法')
+      tickets.add(r.ticket)
+      Object.assign(cmd,{type:'reserve',ticket:r.ticket})
+    }
+    preview({entries:[]},cmd)
+  }
+  // The original module regenerates queue conflicts. Never trust imported display labels.
+  entries.sort((a,b)=>a.id-b.id)
+  const clean=roster({version,entries},day)
+  for(const [i,r] of clean.waiting.entries()){
+    const raw=waiting[i].conflicts
+    checkInput(r.conflicts.length>0 && raw.length===r.conflicts.length,'候补冲突与班表不一致')
+    for(const [k,hit] of r.conflicts.entries()){
+      schema(raw[k],'id status resources')
+      checkInput(hit.id===raw[k].id && hit.status===raw[k].status &&
+        JSON.stringify(hit.resources)===JSON.stringify(raw[k].resources),'候补冲突与班表不一致')
+    }
+  }
+  return clean
+}
+
+const skipReasons=['cancelled','competing_windows','no_inbound','no_outbound','window_closed','shift_too_short','no_feasible_chain','heuristic_miss']
+export function readVisits(input,cut) {
+  if(input?.format==='benchside-visits/1') {
+    const base=schedule(input)
+    checkInput(!input.fixed.some(f=>cut.has(f.id)),'不能取消锁定的上门站点')
+    if(!input.jobs.some(j=>cut.has(j.id)))return base
+    return schedule({...input,jobs:input.jobs.map(j=>({...j,cancelled:j.cancelled||cut.has(j.id)}))})
+  }
+  schema(input,'format method optimal examined start end now stops skipped travelMinutes returnDrive returnBuffer returned')
+  const v=input
+  checkInput(v.format==='benchside-itinerary/1'&&['exhaustive','beam-128'].includes(v.method)&&
+    v.optimal===(v.method==='exhaustive')&&[v.examined,v.travelMinutes,v.returnDrive,v.returnBuffer].every(countOK))
+  checkInput(Array.isArray(v.stops)&&Array.isArray(v.skipped)&&v.stops.length+v.skipped.length<=32)
+  const seen=new Set()
+  const start=asMinutes(v.start),end=asMinutes(v.end),now=asMinutes(v.now)
+  checkInput(start<end&&now>=start&&now<=end)
+  let cursor=start,travel=0,unlocked=false
+  for(const s of v.stops) {
+    schema(s,'id earliest latest slack drive buffer wait service leave locked')
+    checkInput(validTicket(s.id)&&!seen.has(s.id)&&typeof s.locked==='boolean'&&!(unlocked&&s.locked))
+    checkInput(!s.locked||!cut.has(s.id),'不能取消锁定的上门站点')
+    seen.add(s.id)
+    if(!s.locked){cursor=Math.max(cursor,now);unlocked=true}
+    const arrival=asMinutes(s.earliest)
+    checkInput([s.slack,s.drive,s.buffer,s.wait,s.service].every(countOK)&&s.service>0&&
+      arrival===cursor+s.drive+s.buffer+s.wait&&arrival+s.service===asMinutes(s.leave)&&
+      arrival+s.slack===asMinutes(s.latest)&&s.buffer===v.returnBuffer&&(!s.locked||s.slack===0),'行程时间或缓冲不一致')
+    travel+=s.drive
+    cursor=asMinutes(s.leave)
+  }
+  let bound=end-v.returnDrive-v.returnBuffer
+  for(const s of v.stops.slice().reverse()){
+    checkInput(asMinutes(s.latest)+s.service<=bound,'最晚到达与后续行程冲突')
+    bound=asMinutes(s.latest)-s.drive-s.buffer
+  }
+  for(const s of v.skipped) {
+    schema(s,'id reason')
+    checkInput(validTicket(s.id)&&!seen.has(s.id)&&skipReasons.includes(s.reason))
+    seen.add(s.id)
+  }
+  checkInput(travel+v.returnDrive===v.travelMinutes&&Math.max(now,cursor)+v.returnDrive+v.returnBuffer===asMinutes(v.returned)&&
+    asMinutes(v.returned)<=end&&(v.stops.length>0||(!v.returnDrive&&!v.returnBuffer)),'返程信息不一致')
+  return v
+}
+
+
+
+
+const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
+const overlaps=(a,b)=>a.start<b.end&&b.start<a.end
+const closed=o=>['completed','collected'].includes(o.stage)
+const reason=(code,ref=null,resource=null)=>({code,ref,resource})
+const distinct=items=>[...new Map(items.map(x=>[JSON.stringify(x),x])).values()]
+
+export function awaySegments(route,cancelled) {
+  const parts=[]
+  let t=asMinutes(route.start)
+  function append(kind,ticket,length) {
+    if(length>0)parts.push({kind,ticket,start:fmt(t),end:fmt(t+length)})
+    t+=length
+  }
+  function resumeClock() {
+    const gap=asMinutes(route.now)-t
+    if(gap>0) {
+      if(parts.length)append('away',null,gap)
+      else t+=gap
+    }
+  }
+  for(const s of route.stops) {
+    if(!s.locked)resumeClock()
+    append('drive',s.id,s.drive)
+    append('buffer',s.id,s.buffer)
+    append('wait',s.id,s.wait)
+    append(cancelled.has(s.id)?'cancel_hold':'onsite',s.id,s.service)
+  }
+  if(route.stops.length) {
+    resumeClock()
+    const last=route.stops.at(-1).id
+    append('return',last,route.returnDrive)
+    append('buffer',last,route.returnBuffer)
+  }
+  return parts
+}
+
+function orderIssues(orders,id,mode,duration) {
+  const o=orders.get(id)
+  if(!o)return [reason('missing_order',id)]
+  const issuesFound=[]
+  if(closed(o))issuesFound.push(reason('closed_order',id))
+  if(o.input.visit!==mode)issuesFound.push(reason('wrong_mode',id))
+  const minimum=Math.ceil(o.quote.hours[0]*60/100)+(o.decision==='approve'?30:0)
+  if(duration<minimum)issuesFound.push(reason('too_short',minimum))
+  return issuesFound
+}
+
+function barriers(slot,day,segments,assigned,blocks) {
+  const found=[]
+  for(const s of segments)if(overlaps(slot,s))found.push({until:s.end,why:reason(s.kind,s.ticket)})
+  for(const other of assigned)if(overlaps(slot,other))found.push({until:other.end,why:reason('technician',other.ticket)})
+  const entries=[...assigned,...blocks].map(s=>({...s,day}))
+  const hits=preview({entries},{type:'reserve',key:'op-1',ticket:slot.ticket,resources:slot.resources,day,start:slot.start,end:slot.end})
+  for(const hit of hits) {
+    const row=entries.find(r=>r.id===hit.id)
+    for(const unit of hit.resources) {
+      const code=row.status==='blocked'?'blocked':unit[0]==='B'?'bench':'equipment'
+      found.push({until:row.end,why:reason(code,row.id,unit)})
+    }
+  }
+  return found
+}
+
+export function reconcileDay({ledger,visits,roster:raw,cancelled=[],maxDelay=90}) {
+  checkInput(Number.isInteger(maxDelay)&&maxDelay>=0&&maxDelay<=720,'允许顺延须为 0–720 分钟')
+  const book=readBackup(JSON.stringify(ledger)),orders=new Map(book.orders.map(o=>[o.id,o]))
+  const roster=readRoster(raw),day=roster.day
+  checkInput(Array.isArray(cancelled)&&new Set(cancelled).size===cancelled.length,'取消清单格式有误或重复')
+  const cut=new Set(cancelled)
+  const route=readVisits(visits,cut)
+  const fromPlan=visits.format==='benchside-visits/1'
+  const shopRows=roster.slots.filter(s=>s.status==='confirmed')
+  const blocks=roster.slots.filter(s=>s.status==='blocked')
+  const known=new Set([...route.stops,...route.skipped].map(j=>j.id))
+  for(const r of [...shopRows,...roster.waiting])known.add(r.ticket)
+  for(const id of cut)checkInput(known.has(id),'取消清单包含当前排班以外的工单')
+  for(const s of route.skipped)if(s.reason==='cancelled')cut.add(s.id)
+  const segments=awaySegments(route,cut)
+  const holds=[],assignments=[],problems=[],audit=[],queue=[],moves=[],pending=[]
+  const stopIds=new Set(route.stops.map(s=>s.id))
+  for(const s of route.stops) {
+    const why=cut.has(s.id)?[reason('need_matrix',s.id)]:orderIssues(orders,s.id,'onsite',s.service)
+    if(why.length)problems.push({ticket:s.id,area:'visit',why})
+  }
+  for(const s of route.skipped)if(!cut.has(s.id))problems.push({ticket:s.id,area:'visit',why:[reason(s.reason)]})
+  const active=shopRows.filter(r=>!cut.has(r.ticket))
+  const checkOrder=r=>{
+    const why=orderIssues(orders,r.ticket,'dropoff',asMinutes(r.end)-asMinutes(r.start))
+    if(stopIds.has(r.ticket))why.push(reason('double_site',r.ticket))
+    return why
+  }
+  const hitsFor=(r,rows)=>barriers(r,day,segments,rows,blocks)
+  const within=r=>r.start>=route.start&&r.end<=route.end
+  const disposition=(r,why)=>problems.push({ticket:r.ticket,area:'shop',why:distinct(why)})
+  // Unknown, closed, duplicate-site or undersized bookings stay reserved pending review.
+  // They are not safe capacity for a replacement technician or a waiting customer.
+  for(const r of active)if(checkOrder(r).length)holds.push(r)
+  const occupied=()=>[...assignments,...holds]
+  // Preserve non-conflicting confirmations before moving displaced work.
+  for(const r of active) {
+    const invalid=checkOrder(r)
+    const initial=distinct([...invalid,...(!within(r)?[reason('shift')]:[]),
+      ...hitsFor(r,active.filter(o=>o!==r)).map(h=>h.why)])
+    if(initial.length)audit.push({ticket:r.ticket,why:initial})
+    if(invalid.length){disposition(r,initial);continue}
+    if(within(r)&&!hitsFor(r,occupied()).length)assignments.push(r)
+    else pending.push(r)
+  }
+  // One technician makes each accepted shop interval exclusive. Once the order
+  // is fixed, moving each job to its earliest legal start dominates later starts.
+  const available=[]
+  for(const r of pending) {
+    const start=asMinutes(r.start),length=asMinutes(r.end)-start
+    if(r.start<route.now) {
+      disposition(r,[...audit.find(a=>a.ticket===r.ticket).why,reason('past')])
+      continue
+    }
+    const latest=Math.min(start+maxDelay,asMinutes(route.end)-length)
+    const earliest=Math.max(start,asMinutes(route.start))
+    // Cache static forbidden intervals once. Previously placed pending work is
+    // represented by a single technician-ready time during permutation search.
+    const obstacles=[...segments,...occupied(),...blocks.filter(b=>b.resources.some(u=>r.resources.includes(u)))]
+      .map(x=>[asMinutes(x.start),asMinutes(x.end)]).sort((a,b)=>a[0]-b[0])
+    available.push({r,start,length,latest,earliest,obstacles})
+  }
+  const exhaustive=available.length<=8
+  let best={placed:[],delay:0},examined=0
+  function search(remaining,ready,placed,delay) {
+    examined++
+    if(placed.length>best.placed.length||placed.length===best.placed.length&&delay<best.delay)
+      best={placed,delay}
+    for(const x of remaining) {
+      let at=Math.max(ready,x.earliest)
+      for(const [a,b] of x.obstacles) {
+        if(at+x.length<=a)break
+        if(at<b)at=b
+      }
+      if(at>x.latest)continue
+      search(remaining.filter(y=>y!==x),at+x.length,[...placed,{...x,at}],delay+at-x.start)
+      if(!exhaustive)break
+    }
+  }
+  search(available,asMinutes(route.now),[],0)
+  for(const {r,at,length,start} of best.placed) {
+    const to=fmt(at)
+    assignments.push({...r,start:to,end:fmt(at+length)})
+    moves.push({ticket:r.ticket,from:r.start,to,delay:at-start})
+  }
+  for(const {r,earliest,latest,length} of available) {
+    if(best.placed.some(x=>x.r===r))continue
+    const why=[...audit.find(a=>a.ticket===r.ticket).why]
+    let at=earliest
+    while(at<=latest) {
+      const hits=hitsFor({...r,start:fmt(at),end:fmt(at+length)},occupied())
+      if(!hits.length)break
+      why.push(...hits.map(h=>h.why))
+      at=Math.max(...hits.map(h=>asMinutes(h.until)))
+    }
+    disposition(r,[...why,reason(exhaustive?'delay_limit':'heuristic_miss',maxDelay)])
+  }
+  const promoted=[]
+  for(const w of roster.waiting) {
+    if(cut.has(w.ticket))continue
+    const {id,ticket,start,end,resources}=w
+    const r={id,ticket,start,end,resources,status:'confirmed'}
+    const why=checkOrder(r)
+    if(!within(r))why.push(reason('shift'))
+    if(start<route.now)why.push(reason('past'))
+    why.push(...hitsFor(r,occupied()).map(h=>h.why))
+    if(why.length)queue.push({ticket,position:w.position,why:distinct(why)})
+    else {assignments.push(r);promoted.push(ticket)}
+  }
+  assignments.sort((a,b)=>a.start.localeCompare(b.start)||a.id-b.id)
+  const result={day,routeMethod:route.method,sourceType:fromPlan?'plan':'itinerary',returned:route.returned,
+    cancelled:[...cut].sort((a,b)=>a-b),segments,blocks,holds,assignments,moves,promoted,queue,audit,problems,
+    allConfirmedPlaced:problems.length===0,policy:'fixed-route/1',shopMethod:exhaustive?'exhaustive-displaced':'greedy',examined}
+  const source={ledger:JSON.parse(backup(book)),visits,roster,cancelled:[...cancelled],maxDelay}
+  return {format:'benchside-service-day/1',source,result}
+}
+
+function canonical(value) {
+  if(Array.isArray(value))return value.map(canonical)
+  if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]))
+  return value
+}
+export function readSolution(text) {
+  const saved=JSON.parse(text)
+  checkInput(saved?.format==='benchside-service-day/1','解决方案版本不匹配')
+  const recomputed=reconcileDay(saved.source)
+  checkInput(JSON.stringify(canonical(saved))===JSON.stringify(canonical(recomputed)),'方案与来源重算结果不一致')
+  return recomputed
+}
+
+
+
+
+export const taskLimit=12
+export const toClock=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
+function guard(ok,msg){if(!ok)throw Error(msg)}
+
+export function modelFor(raw,shopChange=0) {
+  guard(Number.isInteger(shopChange)&&shopChange>=0&&shopChange<=120,'工位换场须为 0–120 整数分钟')
+  const bundle=raw?.format==='benchside-service-day/1'?readSolution(JSON.stringify(raw)):reconcileDay(raw)
+  const {source,result}=bundle
+  const {visits:p,roster:r,maxDelay}=source
+  if(p.format!=='benchside-visits/1')return {status:'need_plan',message:'行程快照没有原始时间窗和路线矩阵。请改用完整上门方案，不能据此证明不可行。'}
+  const cancelled=new Set(result.cancelled)
+  const jobs=[],fixed=new Set(p.fixed.map(f=>f.id))
+  const start=asMinutes(p.start),now=asMinutes(p.now),end=asMinutes(p.end)
+  const blocks=r.slots.filter(s=>s.status==='blocked')
+  for(const [i,j] of p.jobs.entries()){
+    if(!cancelled.has(j.id))jobs.push({id:j.id,site:i+1,duration:j.service,lo:asMinutes(j.open),
+      hi:asMinutes(j.close),units:[],bans:[]})
+  }
+  for(const a of r.slots){
+    if(a.status!=='confirmed'||cancelled.has(a.ticket))continue
+    const lo=asMinutes(a.start)
+    const bans=blocks.filter(b=>b.resources.some(u=>a.resources.includes(u)))
+      .map(b=>[asMinutes(b.start),asMinutes(b.end),b.id]).sort((a,b)=>a[0]-b[0])
+    jobs.push({id:a.ticket,site:0,duration:asMinutes(a.end)-lo,lo,
+      hi:lo+(lo<now?0:maxDelay),units:[...a.resources].sort(),bans})
+  }
+  if(jobs.length>taskLimit)return {status:'limit',count:jobs.length,limit:taskLimit,
+    message:'超出 12 单精确计算上限，未计算最优解或不可行证明。'}
+  const orders=new Map(readBackup(JSON.stringify(source.ledger)).orders.map(o=>[o.id,o]))
+  for(const j of jobs){
+    const o=orders.get(j.id)
+    guard(o&&!['completed','collected'].includes(o.stage)&&o.input.visit===(j.site?'onsite':'dropoff'),
+      '工单缺失、已关闭或方式冲突，停止证明：IRV-'+j.id)
+    guard(j.duration>=Math.ceil(o.quote.hours[0]*60/100)+(o.decision==='approve'?30:0),
+      '工时不足，停止证明：IRV-'+j.id)
+  }
+  guard(jobs.length===new Set(jobs.map(j=>j.id)).size,'同一工单重复出现')
+  const byId=new Map(jobs.map(j=>[j.id,j]))
+  const prefix=[]
+  let t=start,location=0
+  for(const locked of p.fixed) {
+    const j=byId.get(locked.id),arrival=asMinutes(locked.arrival)
+    const drive=p.matrix[location][j.site]
+    guard(drive!==null&&t+drive+p.buffer<=arrival&&arrival>=j.lo&&arrival<=j.hi,'锁定前缀与行程不一致')
+    prefix.push({id:j.id,kind:'visit',locked:true,depart:t,drive,buffer:p.buffer,setup:0,viaShop:false,
+      start:arrival,finish:arrival+j.duration})
+    t=arrival+j.duration
+    location=j.site
+  }
+  // With a locked prefix the technician stays in the field until the replanning clock.
+  const rootTime=prefix.length?Math.max(t,now):start
+  const free=jobs.filter(j=>!fixed.has(j.id)).sort((a,b)=>a.id-b.id)
+  return {day:r.day,plan:p,jobs:free,all:jobs,byId,prefix,rootTime,location,start,now,end,
+    shopChange,original:result,ignored:r.waiting.map(w=>w.ticket),maxDelay}
+}
+
+// A leg is directed. A missing edge is not a zero-minute drive.
+export function transfer(m,from,to,previous=null,next=null) {
+  if(from===to)return {drive:0,buffer:0,viaShop:false,
+    setup:previous&&next&&previous.units.join()!==next.units.join()?m.shopChange:0}
+  const {matrix,buffer}=m.plan
+  const direct=matrix[from][to]
+  const back=matrix[from][0],out=matrix[0][to]
+  if(from&&to&&back!==null&&out!==null&&(direct===null||back+out+2*buffer<direct+buffer)){
+    return {drive:back+out,buffer:2*buffer,setup:0,viaShop:true}
+  }
+  return direct===null?null:{drive:direct,buffer,setup:0,viaShop:false}
+}
+export function advanceTime(m,job,at) {
+  let t=Math.max(job.lo,at)
+  for(const [a,b] of job.bans) {
+    if(t+job.duration<=a)break
+    if(t<b)t=b
+  }
+  return t<=job.hi&&t+job.duration<=m.end?t:Infinity
+}
+export function earliestStep(m,prev,job,time) {
+  const from=prev?prev.site:m.location
+  const move=transfer(m,from,job.site,prev,job)
+  if(!move)return null
+  const depart=job.site?Math.max(time,m.now):time
+  const begin=advanceTime(m,job,depart+move.drive+move.buffer+move.setup)
+  if(!Number.isFinite(begin))return null
+  return {id:job.id,kind:job.site?'visit':'shop',locked:false,depart,...move,start:begin,finish:begin+job.duration}
+}
+
+export function baseline(m) {
+  const entries=m.original.segments.filter(s=>s.kind==='onsite').map(s=>({id:s.ticket,start:s.start,end:s.end}))
+  const extras=m.original.assignments.filter(s=>m.original.promoted.includes(s.ticket))
+  for(const r of m.original.assignments) {
+    if(!m.original.promoted.includes(r.ticket))entries.push({id:r.ticket,start:r.start,end:r.end})
+  }
+  entries.sort((a,b)=>a.start.localeCompare(b.start))
+  const missing=m.all.filter(j=>!j.site&&!entries.some(x=>x.id===j.id)).map(j=>j.id)
+  const violations=[]
+  if(missing.length)violations.push('missing_confirmed')
+  let prev=null,t=m.start
+  for(const e of entries) {
+    const j=m.byId.get(e.id)
+    const move=transfer(m,prev?.site??0,j.site,prev,j)
+    if(!move||t+move.drive+move.buffer+move.setup>asMinutes(e.start))violations.push('changeover')
+    t=asMinutes(e.end)
+    prev=j
+  }
+  // Exclude promoted standby jobs in both counts. The baseline finish includes the actual route home.
+  const finish=Math.max(t,asMinutes(m.original.returned))
+  return {count:entries.length,confirmed:entries.filter(e=>!m.byId.get(e.id).site).length,
+    finish:toClock(finish),missing,violations:[...new Set(violations)],feasible:!violations.length,
+    entries,promotedExcluded:extras.map(x=>x.ticket)}
+}
+
+
+
+function bits(mask) {
+  let n=0
+  while(mask){n++;mask&=mask-1}
+  return n
+}
+
+export function compareDay(raw,{shopChange=0}={}) {
+  const m=modelFor(raw,shopChange)
+  if(m.status)return m
+  const {jobs,prefix}=m
+  const n=jobs.length,size=1<<n,full=size-1
+  const mandatory=jobs.reduce((mask,j,i)=>j.site?mask:mask|(1<<i),0)
+  const idsFor=mask=>jobs.filter((_,i)=>mask&(1<<i)).map(j=>j.id)
+  const states=Array.from({length:size},()=>new Map())
+  states[0].set(-1,{finish:m.rootTime,step:null,parent:null})
+  const closedSets=[]
+  let attempts=0,labels=0
+  const levels=Array.from({length:n+1},(_,count)=>({count,states:0,returnableSets:0}))
+  // For a fixed subset and last job, waiting is allowed and all future costs
+  // depend only on that last job. The earliest finish dominates every later finish.
+  for(let mask=0;mask<size;mask++){
+    let bestExit=null
+    const level=levels[bits(mask)]
+    for(const [last,node] of states[mask]){
+      labels++
+      level.states++
+      const prev=jobs[last]??null
+      const home=transfer(m,prev?prev.site:m.location,0)
+      if(home){
+        const finish=Math.max(m.now,node.finish+home.drive+home.buffer)
+        if(finish<=m.end&&(!bestExit||finish<bestExit.finish))bestExit={mask,node,finish,home}
+      }
+      // A direct return can be impossible while an additional visit enables a return.
+      for(let k=0;k<n;k++){
+        if(mask&(1<<k))continue
+        attempts++
+        const step=earliestStep(m,prev,jobs[k],node.finish)
+        if(!step)continue
+        const bucket=states[mask|(1<<k)]
+        if(step.finish<(bucket.get(k)?.finish??Infinity))bucket.set(k,{finish:step.finish,step,parent:node})
+      }
+    }
+    if(bestExit){
+      level.returnableSets++
+      closedSets.push({...bestExit,count:bits(mask)+prefix.length,confirmed:bits(mask&mandatory)})
+    }
+  }
+  if(!closedSets.length)throw Error('锁定前缀没有任何可返店的延续')
+  closedSets.sort((a,b)=>b.confirmed-a.confirmed||b.count-a.count||a.finish-b.finish||a.mask-b.mask)
+  // Transform exact-set ranks into the best rank over every superset.
+  const ranks=new Int32Array(size).fill(closedSets.length)
+  closedSets.forEach((c,i)=>{ranks[c.mask]=i})
+  for(let bit=1;bit<size;bit*=2)for(let mask=0;mask<size;mask++)
+    if(!(mask&bit))ranks[mask]=Math.min(ranks[mask],ranks[mask|bit])
+  const find=required=>closedSets[ranks[required]]
+  const best=closedSets[0],hardOK=!!find(mandatory)
+  const describe=c=>({ids:[...prefix.map(p=>p.id),...idsFor(c.mask)],count:c.count,confirmed:c.confirmed,finish:toClock(c.finish)})
+  function sequence(c) {
+    const reversed=[]
+    for(let node=c.node;node.step;node=node.parent)reversed.push(node.step)
+    return [...prefix,...reversed.reverse()].map(({finish,...s})=>({...s,depart:toClock(s.depart),
+      start:toClock(s.start),end:toClock(finish),wait:s.start-s.depart-s.drive-s.buffer-s.setup,
+      duration:finish-s.start,resources:m.byId.get(s.id).units}))
+  }
+  // Test required sets against ALL feasible supersets, not just the exact subset.
+  // This also works when directed roads are absent and a detour needs another job.
+  function core(required) {
+    if(find(required))return null
+    let mask=required
+    for(let sub=required;sub;sub=(sub-1)&required)
+      if(!find(sub)&&bits(sub)<bits(mask))mask=sub
+    const witnesses=[]
+    for(let i=0;i<n;i++)if(mask&(1<<i)){
+      const c=find(mask^(1<<i))
+      witnesses.push({relax:jobs[i].id,route:sequence(c).map(s=>s.id),finish:toClock(c.finish)})
+    }
+    return {ids:idsFor(mask),matchingSupersets:0,witnesses}
+  }
+  const omitted=[]
+  for(let i=0;i<n;i++){
+    const bit=1<<i
+    if(best.mask&bit)continue
+    const j=jobs[i],forced=find(bit)
+    let reason
+    if(!forced) {
+      const earliest=Math.max(j.lo,m.rootTime)
+      if(earliest>j.hi||earliest+j.duration>m.end)reason='window_or_shift'
+      else if(!Number.isFinite(advanceTime(m,j,earliest)))reason='blocked_resource'
+      else if(j.site&&!m.plan.matrix.some((r,k)=>k!==j.site&&r[j.site]!==null))reason='no_inbound'
+      else if(j.site&&!m.plan.matrix[j.site].some((d,k)=>k!==j.site&&d!==null))reason='no_return'
+      else reason='no_returnable_schedule'
+    } else if(forced.confirmed<best.confirmed)reason='confirmed_priority'
+    else if(forced.count<best.count)reason='fewer_jobs'
+    else if(forced.finish>best.finish)reason='later_finish'
+    else reason='equal_alternative'
+    omitted.push({id:j.id,reason,ifRequired:forced?describe(forced):null,
+      conflict:!forced?core(bit):hardOK?core(mandatory|bit):null})
+  }
+  const heuristic=baseline(m)
+  const bound=Math.max(...closedSets.map(c=>c.count))
+  const comparable=hardOK&&heuristic.feasible
+  const gap={missingConfirmed:heuristic.missing.length,
+    additionalJobs:comparable?best.count-heuristic.count:null,
+    savedMinutes:comparable&&best.count===heuristic.count?asMinutes(heuristic.finish)-best.finish:null,
+    rawCountDifference:best.count-heuristic.count}
+  return {format:'benchside-optimum/1',day:m.day,status:hardOK?'optimal':'infeasible',
+    shift:[m.plan.start,m.plan.end],maxDelay:m.maxDelay,shopChange,buffer:m.plan.buffer,
+    constraints:m.all.map(j=>({id:j.id,site:j.site,open:toClock(j.lo),latestStart:toClock(Math.min(j.hi,1439)),
+      duration:j.duration,resources:j.units,blocks:j.bans.map(([a,b,id])=>({id,start:toClock(a),end:toClock(b)}))})),
+    required:idsFor(mandatory),locked:prefix.map(s=>s.id),cancelled:m.original.cancelled,standby:m.ignored,
+    heuristic,gap,exact:{...describe(best),diagnosticOnly:!hardOK,sequence:sequence(best),
+      returnDrive:best.home.drive,returnBuffer:best.home.buffer,omitted},
+    proof:{labels,attempts,returnableSets:closedSets.length,levels,unconstrainedCount:bound,
+      allFit:!!find(full),confirmedConflict:core(mandatory),fullConflict:core(full)}}
+}
+const reasonLabels={
+  window_or_shift:'服务窗口已错过或无法在班次内做完',
+  blocked_resource:'资源封锁后没有连续可用时段',
+  no_inbound:'没有入站道路',no_return:'没有可离开的道路',
+  no_returnable_schedule:'没有能包含此单且按时返店的行程',
+  confirmed_priority:'强制加入会减少可保留的确认单',
+  fewer_jobs:'强制加入会减少可完成总单数',
+  later_finish:'存在同数量替代方案，但结束更晚',
+  equal_alternative:'有同样最优的替代顺序，本次择一输出'
+}
+const showIds=list=>list.length?list.map(id=>'IRV-'+id).join('、'):'无'
+const signedCount=x=>x>0?'+'+x:String(x)
+function headline(r) {
+  if(r.status==='infeasible')return '已证明无法同时满足全部确认预约。部分排法仅供诊断，不可直接执行。'
+  if(!r.heuristic.feasible) return '原方案'+(r.heuristic.missing.length?'漏排 '+showIds(r.heuristic.missing):'未留足换场时间')+
+    '。精确方案保留全部确认单，排入数量差 '+signedCount(r.gap.rawCountDifference)+' 单。两者不作可行解差距比较。'
+  if(r.gap.additionalJobs)return '两种排法均满足确认预约，精确排程多完成 '+r.gap.additionalJobs+' 单。'
+  if(r.gap.savedMinutes)return '同样完成 '+r.exact.count+' 单，精确排程提前 '+r.gap.savedMinutes+' 分钟结束。'
+  return '原排程在完成数量和结束时间上均已达到最优。'
+}
+function whyOmitted(x) {
+  const c=x.ifRequired
+  return 'IRV-'+x.id+'　'+reasonLabels[x.reason]+(c?'。强制包含时最多保留 '+c.confirmed+' 张确认单，共 '+c.count+' 单，'+c.finish+' 结束。':'。')
+}
+function certificateText(r) {
+  const core=r.proof.confirmedConflict??r.proof.fullConflict
+  if(!core)return ['所有任务均已排入，完成数量达到任务总数。']
+  const tasks=r.constraints.filter(j=>core.ids.includes(j.id))
+  const minuteOf=t=>Number(t.slice(0,2))*60+Number(t.slice(3))
+  const release=Math.max(minuteOf(r.shift[0]),Math.min(...tasks.map(j=>minuteOf(j.open))))
+  const deadline=Math.min(minuteOf(r.shift[1]),Math.max(...tasks.map(j=>minuteOf(j.latestStart)+j.duration)))
+  const capacity=Math.max(0,deadline-release)
+  const demand=tasks.reduce((sum,j)=>sum+j.duration,0)
+  const detail=tasks.map(j=>'IRV-'+j.id+' 允许开工 '+j.open+'–'+j.latestStart+'，需 '+j.duration+' 分钟。')
+  if(demand>capacity)detail.push('即使不计行车和换场，这组任务合计需要 '+demand+' 分钟，可用跨度只有 '+capacity+' 分钟，至少缺 '+(demand-capacity)+' 分钟。')
+  return ['最小冲突组合为 '+showIds(core.ids)+'。即使允许插入其他任务，也没有能覆盖这个组合且按时返店的路线。',
+    ...detail,...core.witnesses.map(w=>'仅就该组合放宽 IRV-'+w.relax+' 后，可行见证为 '+(w.route.length?w.route.join(' → '):'空行程')+'，'+w.finish+' 结束。')]
+}
+function approachNote(r) {
+  return '以已确认店内预约为硬约束，店内最多顺延 '+r.maxDelay+' 分钟。每段车程另加 '+r.buffer+
+    ' 分钟缓冲，连续店内任务变更资源组合需 '+r.shopChange+' 分钟。先最大化完成单数，再最早结束并返店。原算法固定上门路线，精确算法允许先做店内任务、途中返店并再次出发。'
+}
+export function markdown(r) {
+  if(!r.exact)return '# 未作最优性判断\n\n'+r.message+'\n'
+  const {exact:e,heuristic:h,proof:p}=r
+  const lines=['# '+r.day+' 单人排程对照','',headline(r),'',approachNote(r),'',
+    '班次 '+r.shift.join('–')+'。必须保留 '+showIds(r.required)+'。锁定前缀 '+showIds(r.locked)+'。取消 '+showIds(r.cancelled)+'。不计候补 '+showIds(r.standby)+'。','',
+    '| 排法 | 计入单数 | 店内确认单 | 结束 | 满足约束 |','| --- | ---: | ---: | --- | --- |',
+    '| service-day | '+h.count+' | '+h.confirmed+' | '+h.finish+' | '+(h.feasible?'是':'否')+' |',
+    '| '+(e.diagnosticOnly?'放宽确认要求的诊断排法':'精确最优')+' | '+e.count+' | '+e.confirmed+' | '+e.finish+' | '+(e.diagnosticOnly?'否':'是')+' |','',
+    '原排法顺序为 '+(h.entries.map(j=>j.id+' ('+j.start+'–'+j.end+')').join(' → ')||'空行程')+'。','',
+    '## '+(e.diagnosticOnly?'诊断排法':'精确排程'),'',
+    '| 工单 | 服务 | 最早转场 | 行车 / 缓冲 / 换场 / 等待（分） | 工作时段 |','| --- | --- | --- | --- | --- |',
+    ...e.sequence.map(s=>'| '+s.id+(s.locked?' 锁定':'')+' | '+(s.kind==='visit'?'上门':s.resources.join(' + '))+' | '+s.depart+(s.viaShop?' 经店':'')+' | '+[s.drive,s.buffer,s.setup,s.wait].join(' / ')+' | '+s.start+'–'+s.end+' |'),
+    '', '最后返店行车 '+e.returnDrive+' 分钟，缓冲 '+e.returnBuffer+' 分钟。','',
+    '## 未排原因','',...(e.omitted.length?e.omitted.map(x=>'- '+whyOmitted(x)):['无。']),'',
+    '## 证明摘要','',...certificateText(r).map(t=>'- '+t),'',
+    '共保留 '+p.labels+' 个最早结束状态，检查 '+p.attempts+' 个转移，有 '+p.returnableSets+' 个可返店任务集合。忽略确认单优先要求的最大单数为 '+p.unconstrainedCount+'。','',
+    '| 新增任务数 | 可达状态 | 可返店集合 |','| ---: | ---: | ---: |',
+    ...p.levels.map(x=>'| '+x.count+' | '+x.states+' | '+x.returnableSets+' |'),'',
+    '同一任务集合、同一末单的更早结束状态可通过等待复现较晚状态。逐层检查所有下一单并检验返店，再检查每个必选集合的所有可行超集。最小冲突组合按工单数量选取，锁定前缀始终保留。',
+    '', '范围仅限该合成单日模型，最多 12 单。未发送预约或修改台账。']
+  return lines.join('\n')+'\n'
+}
+
+export function renderComparison(r) {
+  if(!r.exact)return '<article><h2>未作最优性判断</h2><p>'+r.message+'</p></article>'
+  const {exact:e,heuristic:h,proof:p}=r
+  const card=(name,best,active)=>`<div class="card ${active?'active':''}"><b>${name}</b><strong>${best.count} 单</strong>店内 ${best.confirmed} / ${r.required.length}　·　${best.finish} 结束</div>`
+  return `<div class="cards">${card('service-day 原排程',h,false)}${card(e.diagnosticOnly?'诊断参考 · 不可执行':'精确最优',e,!e.diagnosticOnly)}</div>
+    <div class="note ${e.diagnosticOnly?'bad':''}">${headline(r)}</div>
+    <div class="panels"><article><h2>${e.diagnosticOnly?'诊断顺序':'精确排程'}</h2>
+    <p>${r.day}　·　${r.shift.join(' – ')}</p>
+    ${e.sequence.map(s=>`<div class="job"><time>${s.start} – ${s.end}</time><div><b>IRV-${s.id}　${s.kind==='visit'?'上门':s.resources.join(' + ')} ${s.locked?'· 锁定':''}</b>
+      <small>${s.viaShop?'经店 · ':''}行车 ${s.drive}　缓冲 ${s.buffer}　换场 ${s.setup}　等待 ${s.wait} 分</small></div></div>`).join('')||'<p>无可排任务。</p>'}
+    <p>最后返程 ${e.returnDrive} + 缓冲 ${e.returnBuffer} 分钟</p>
+    <h3>原排程</h3>${h.entries.map(x=>`<div class="job"><time>${x.start} – ${x.end}</time>IRV-${x.id}</div>`).join('')||'<p>无</p>'}
+    <h3>未排原因</h3>${e.omitted.map(x=>'<p>'+whyOmitted(x)+'</p>').join('')||'<p>全部排入。</p>'}</article>
+    <article><h2>证明摘要</h2>${certificateText(r).map(t=>'<p>'+t+'</p>').join('')}
+    <p>${p.labels} 个状态 · ${p.attempts} 次转移 · ${p.returnableSets} 个可返店集合</p>
+    <details><summary>逐层计数</summary><table><tr><th>新增任务</th><th>状态</th><th>可返店集合</th></tr>
+    ${p.levels.map(x=>`<tr><td>${x.count}</td><td>${x.states}</td><td>${x.returnableSets}</td></tr>`).join('')}</table></details>
+    <h3>约束与口径</h3><p>${approachNote(r)}</p>
+    <p>锁定 ${showIds(r.locked)}。取消 ${showIds(r.cancelled)}。候补 ${showIds(r.standby)} 不计入两边成绩。</p>
+    <details><summary>各单允许开工时间</summary>${r.constraints.map(x=>`<p>IRV-${x.id} · ${x.open}–${x.latestStart} · ${x.duration} 分钟${x.blocks.map(b=>'，封锁 '+b.start+'–'+b.end).join('')}</p>`).join('')}</details>
+    </article></div>`
+}
+
+
+
+export function launch(doc,demos) {
+  const get=id=>doc.getElementById(id)
+  let current=demos[0],result
+  function refresh() {
+    try {
+      result=compareDay(current,{shopChange:get('change').valueAsNumber})
+      get('report').innerHTML=renderComparison(result)
+      get('message').textContent='仅限合成样例 · 最多 12 单 · 全部计算在本机完成'
+      get('download').disabled=get('json').disabled=false
+    } catch(e) {
+      get('message').textContent=e.message
+      get('report').innerHTML=''
+      get('download').disabled=get('json').disabled=true
+    }
+  }
+  get('sample').onchange=()=>{
+    current=demos[Number(get('sample').value)]
+    get('change').value='0'
+    refresh()
+  }
+  get('change').oninput=refresh
+  get('file').onchange=async e=>{
+    const file=e.target.files[0]
+    e.target.value=''
+    if(!file)return
+    try{
+      if(file.size>8000000)throw Error()
+      current=JSON.parse(await file.text())
+      get('sample').value='import'
+      refresh()
+    }catch{
+      get('message').textContent='文件无效或超过 8 MB，未替换原结果。'
+    }
+  }
+  function download(isJSON) {
+    const link=doc.createElement('a')
+    const text=isJSON?JSON.stringify(result,null,2):markdown(result)
+    link.href=URL.createObjectURL(new Blob([text],{type:isJSON?'application/json':'text/markdown;charset=utf-8'}))
+    link.download='service-optimum.'+(isJSON?'json':'md')
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  }
+  get('download').onclick=()=>download(false)
+  get('json').onclick=()=>download(true)
+  refresh()
+}
+launch(document,[{"format":"benchside-service-day/1","source":{"ledger":{"format":"benchside-ledger/1","events":[{"seq":1,"id":101,"action":"create","data":{"issue":"slow","visit":"onsite","miles":5,"parts":"known","partLow":55,"partHigh":85,"hoursLow":1,"hoursHigh":1,"hourly":80},"at":1797346800000},{"seq":2,"id":102,"action":"create","data":{"issue":"slow","visit":"dropoff","miles":0,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.5,"hoursHigh":0.75,"hourly":80},"at":1797346860000},{"seq":3,"id":103,"action":"create","data":{"issue":"slow","visit":"dropoff","miles":0,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.5,"hoursHigh":0.75,"hourly":80},"at":1797346920000},{"seq":4,"id":104,"action":"create","data":{"issue":"slow","visit":"dropoff","miles":0,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.5,"hoursHigh":0.75,"hourly":80},"at":1797346980000},{"seq":5,"id":105,"action":"create","data":{"issue":"slow","visit":"dropoff","miles":0,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.5,"hoursHigh":0.75,"hourly":80},"at":1797347040000},{"seq":6,"id":106,"action":"create","data":{"issue":"slow","visit":"dropoff","miles":0,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.5,"hoursHigh":0.75,"hourly":80},"at":1797347100000}],"check":"5572d224"},"visits":{"format":"benchside-visits/1","start":"08:30","end":"17:30","now":"08:30","buffer":5,"jobs":[{"id":101,"open":"09:00","close":"09:30","service":60,"cancelled":false}],"matrix":[[0,15],[20,0]],"fixed":[]},"roster":{"format":"benchside-roster/1","day":"2026-12-15","version":6,"slots":[{"id":1,"ticket":102,"status":"confirmed","start":"08:35","end":"09:05","resources":["B1","E1"]},{"id":6,"ticket":106,"status":"confirmed","start":"09:00","end":"09:30","resources":["B3","E2"]},{"id":2,"status":"blocked","start":"10:25","end":"10:45","resources":["E1"]},{"id":3,"ticket":103,"status":"confirmed","start":"11:30","end":"12:15","resources":["B1","E2"]},{"id":5,"ticket":105,"status":"confirmed","start":"11:45","end":"12:15","resources":["B2","E3"]}],"waiting":[{"id":4,"ticket":104,"position":1,"start":"11:30","end":"12:15","resources":["B1","E2"],"conflicts":[{"id":3,"status":"confirmed","resources":["B1","E2"]}]}]},"cancelled":[],"maxDelay":135},"result":{"day":"2026-12-15","routeMethod":"exhaustive","sourceType":"plan","returned":"10:25","cancelled":[],"segments":[{"kind":"drive","ticket":101,"start":"08:30","end":"08:45"},{"kind":"buffer","ticket":101,"start":"08:45","end":"08:50"},{"kind":"wait","ticket":101,"start":"08:50","end":"09:00"},{"kind":"onsite","ticket":101,"start":"09:00","end":"10:00"},{"kind":"return","ticket":101,"start":"10:00","end":"10:20"},{"kind":"buffer","ticket":101,"start":"10:20","end":"10:25"}],"blocks":[{"id":2,"status":"blocked","start":"10:25","end":"10:45","resources":["E1"]}],"holds":[],"assignments":[{"id":6,"ticket":106,"status":"confirmed","start":"10:25","end":"10:55","resources":["B3","E2"]},{"id":3,"ticket":103,"status":"confirmed","start":"11:30","end":"12:15","resources":["B1","E2"]},{"id":5,"ticket":105,"status":"confirmed","start":"12:15","end":"12:45","resources":["B2","E3"]}],"moves":[{"ticket":106,"from":"09:00","to":"10:25","delay":85},{"ticket":105,"from":"11:45","to":"12:15","delay":30}],"promoted":[],"queue":[{"ticket":104,"position":1,"why":[{"code":"technician","ref":103,"resource":null},{"code":"bench","ref":3,"resource":"B1"},{"code":"equipment","ref":3,"resource":"E2"}]}],"audit":[{"ticket":102,"why":[{"code":"drive","ref":101,"resource":null},{"code":"buffer","ref":101,"resource":null},{"code":"wait","ref":101,"resource":null},{"code":"onsite","ref":101,"resource":null},{"code":"technician","ref":106,"resource":null}]},{"ticket":106,"why":[{"code":"onsite","ref":101,"resource":null},{"code":"technician","ref":102,"resource":null}]},{"ticket":103,"why":[{"code":"technician","ref":105,"resource":null}]},{"ticket":105,"why":[{"code":"technician","ref":103,"resource":null}]}],"problems":[{"ticket":102,"area":"shop","why":[{"code":"drive","ref":101,"resource":null},{"code":"buffer","ref":101,"resource":null},{"code":"wait","ref":101,"resource":null},{"code":"onsite","ref":101,"resource":null},{"code":"technician","ref":106,"resource":null},{"code":"return","ref":101,"resource":null},{"code":"blocked","ref":2,"resource":"E1"},{"code":"delay_limit","ref":135,"resource":null}]}],"allConfirmedPlaced":false,"policy":"fixed-route/1","shopMethod":"exhaustive-displaced","examined":6}},{"format":"benchside-service-day/1","source":{"ledger":{"format":"benchside-ledger/1","events":[{"seq":1,"id":101,"action":"create","data":{"issue":"slow","visit":"onsite","miles":3,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.05,"hoursHigh":1,"hourly":80},"at":1797336000000},{"seq":2,"id":102,"action":"create","data":{"issue":"slow","visit":"onsite","miles":3,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.05,"hoursHigh":1,"hourly":80},"at":1797336060000},{"seq":3,"id":103,"action":"create","data":{"issue":"slow","visit":"dropoff","miles":0,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.05,"hoursHigh":1,"hourly":80},"at":1797336120000}],"check":"9bf4b66a"},"visits":{"format":"benchside-visits/1","start":"08:00","end":"10:30","now":"08:00","buffer":5,"jobs":[{"id":101,"open":"08:15","close":"08:15","service":30,"cancelled":false},{"id":102,"open":"09:45","close":"09:45","service":30,"cancelled":false}],"matrix":[[0,10,10],[10,0,null],[10,null,0]],"fixed":[]},"roster":{"format":"benchside-roster/1","day":"2026-12-15","version":1,"slots":[{"id":1,"ticket":103,"status":"confirmed","start":"09:00","end":"09:30","resources":["B1","E1"]}],"waiting":[]},"cancelled":[],"maxDelay":0},"result":{"day":"2026-12-15","routeMethod":"exhaustive","sourceType":"plan","returned":"09:00","cancelled":[],"segments":[{"kind":"drive","ticket":101,"start":"08:00","end":"08:10"},{"kind":"buffer","ticket":101,"start":"08:10","end":"08:15"},{"kind":"onsite","ticket":101,"start":"08:15","end":"08:45"},{"kind":"return","ticket":101,"start":"08:45","end":"08:55"},{"kind":"buffer","ticket":101,"start":"08:55","end":"09:00"}],"blocks":[],"holds":[],"assignments":[{"id":1,"ticket":103,"status":"confirmed","start":"09:00","end":"09:30","resources":["B1","E1"]}],"moves":[],"promoted":[],"queue":[],"audit":[],"problems":[{"ticket":102,"area":"visit","why":[{"code":"competing_windows","ref":null,"resource":null}]}],"allConfirmedPlaced":false,"policy":"fixed-route/1","shopMethod":"exhaustive-displaced","examined":1}},{"format":"benchside-service-day/1","source":{"ledger":{"format":"benchside-ledger/1","events":[{"seq":1,"id":101,"action":"create","data":{"issue":"slow","visit":"dropoff","miles":0,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.05,"hoursHigh":1,"hourly":80},"at":1797336000000},{"seq":2,"id":102,"action":"create","data":{"issue":"slow","visit":"dropoff","miles":0,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.05,"hoursHigh":1,"hourly":80},"at":1797336060000}],"check":"8af0a815"},"visits":{"format":"benchside-visits/1","start":"08:00","end":"10:30","now":"08:00","buffer":5,"jobs":[],"matrix":[[0]],"fixed":[]},"roster":{"format":"benchside-roster/1","day":"2026-12-15","version":2,"slots":[{"id":1,"ticket":101,"status":"confirmed","start":"09:00","end":"10:00","resources":["B1","E1"]},{"id":2,"ticket":102,"status":"confirmed","start":"09:30","end":"10:30","resources":["B2","E2"]}],"waiting":[]},"cancelled":[],"maxDelay":0},"result":{"day":"2026-12-15","routeMethod":"exhaustive","sourceType":"plan","returned":"08:00","cancelled":[],"segments":[],"blocks":[],"holds":[],"assignments":[{"id":1,"ticket":101,"status":"confirmed","start":"09:00","end":"10:00","resources":["B1","E1"]}],"moves":[],"promoted":[],"queue":[],"audit":[{"ticket":101,"why":[{"code":"technician","ref":102,"resource":null}]},{"ticket":102,"why":[{"code":"technician","ref":101,"resource":null}]}],"problems":[{"ticket":102,"area":"shop","why":[{"code":"technician","ref":101,"resource":null},{"code":"delay_limit","ref":0,"resource":null}]}],"allConfirmedPlaced":false,"policy":"fixed-route/1","shopMethod":"exhaustive-displaced","examined":1}},{"format":"benchside-service-day/1","source":{"ledger":{"format":"benchside-ledger/1","events":[{"seq":1,"id":101,"action":"create","data":{"issue":"slow","visit":"onsite","miles":3,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.05,"hoursHigh":1,"hourly":80},"at":1797336000000},{"seq":2,"id":102,"action":"create","data":{"issue":"slow","visit":"onsite","miles":3,"parts":"known","partLow":55,"partHigh":85,"hoursLow":0.05,"hoursHigh":1,"hourly":80},"at":1797336060000}],"check":"d98d5825"},"visits":{"format":"benchside-visits/1","start":"08:00","end":"10:30","now":"08:00","buffer":5,"jobs":[{"id":101,"open":"08:20","close":"08:25","service":30,"cancelled":false},{"id":102,"open":"08:20","close":"08:25","service":40,"cancelled":false}],"matrix":[[0,10,10],[10,0,5],[10,5,0]],"fixed":[]},"roster":{"format":"benchside-roster/1","day":"2026-12-15","version":0,"slots":[],"waiting":[]},"cancelled":[],"maxDelay":0},"result":{"day":"2026-12-15","routeMethod":"exhaustive","sourceType":"plan","returned":"09:05","cancelled":[],"segments":[{"kind":"drive","ticket":101,"start":"08:00","end":"08:10"},{"kind":"buffer","ticket":101,"start":"08:10","end":"08:15"},{"kind":"wait","ticket":101,"start":"08:15","end":"08:20"},{"kind":"onsite","ticket":101,"start":"08:20","end":"08:50"},{"kind":"return","ticket":101,"start":"08:50","end":"09:00"},{"kind":"buffer","ticket":101,"start":"09:00","end":"09:05"}],"blocks":[],"holds":[],"assignments":[],"moves":[],"promoted":[],"queue":[],"audit":[],"problems":[{"ticket":102,"area":"visit","why":[{"code":"competing_windows","ref":null,"resource":null}]}],"allConfirmedPlaced":false,"policy":"fixed-route/1","shopMethod":"exhaustive-displaced","examined":1}}])
+</script></body></html>

@@ -1,0 +1,8 @@
+:root{color-scheme:light dark;font:16px system-ui;background:light-dark(#f5f7fb,#141a23);color:light-dark(#17263b,#e7edf7)}*{box-sizing:border-box}main,nav{max-width:1100px;margin:auto;padding:18px;min-width:0}h1{font-size:clamp(25px,4vw,40px)}label{display:block;margin:14px 0;min-width:0}textarea{width:100%;min-width:0;min-height:150px;padding:10px;font:13px monospace}button{padding:12px;max-width:100%;margin:5px 4px 5px 0;cursor:pointer}input[type=file]{width:100%;min-width:0}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}pre{white-space:pre-wrap;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border-bottom:1px solid #8995a5;text-align:left;overflow-wrap:anywhere}#compare,#months{max-width:100%;overflow-x:auto}svg{width:100%;max-width:700px;height:160px}a{color:light-dark(#16559e,#a4caff)}details{margin:15px 0}#status{min-height:25px}button:focus-visible,a:focus-visible{outline:3px solid #d18021}@media print{nav,textarea,input,button,label{display:none}#results{display:block}details{display:block}}
+
+/* Keep dates and monetary figures intact; scroll only the containing table. */
+#compare td,#months td{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+
+select{max-width:100%;min-width:0;padding:8px}#compare th{white-space:nowrap}details{min-width:0}
+
+#snapshotStatus,#status{overflow-wrap:anywhere;word-break:normal}

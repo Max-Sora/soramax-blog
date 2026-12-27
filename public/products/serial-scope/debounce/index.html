@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'">
+<title>UART · 按键消抖实验</title>
+<link rel="stylesheet" href="./lab.css">
+<script defer src="./debounce.js"></script><script defer src="./sample.js"></script><script defer src="./app.js"></script>
+<link rel="stylesheet" href="../studio.css"></head>
+<body data-pagefind-body><nav class="site" aria-label="工具导航"><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><a href="../" data-no-swup>采集诊断</a><a href="../clock/" data-no-swup>重启复核</a><a href="../trigger/" data-no-swup>供电触发</a><a href="../debounce/" aria-current="page" data-no-swup>按键消抖</a><a href="../environment/" data-no-swup>环境回放</a><a href="../update/" data-no-swup>双槽回滚</a></nav>
+<header><div class="line shell">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#075f60"/><path d="M5 23h5V11h4v12h4V11h11" stroke="#b1ffdd" fill="none" stroke-width="2.3"/></svg>
+<strong>信号实验室</strong><span class="muted"> /　UART</span><span class="space"></span>
+<button id="reset">载入示例</button><button id="inputCSV">导出输入</button><button id="load">导入 CSV</button><input type="file" accept=".csv,text/csv" id="upload" hidden>
+<button id="save" class="primary">↓ 导出结果</button>
+</div></header>
+<main class="shell">
+<div class="line intro"><div><h1>按键消抖与误触回放</h1><div id="meta" class="muted"></div></div>
+<label class="space">消抖窗口 <input id="window" type="number" min="1" step="1" value="5000"> µs</label><button id="apply" class="primary">重新计算</button></div>
+<div id="alert" role="alert" hidden></div>
+<section id="cards"></section>
+<section class="scope">
+<div class="line controls"><h2>同步波形</h2>
+<button id="play">▶ 回放</button><button id="fault">下一处误触 / 漏触</button>
+<span class="space"></span><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="fit">全览</button></div>
+<div id="chart"></div>
+<div class="line range"><span id="cursor"></span><input id="seek" type="range" min="0" max="10000" value="0" aria-label="移动时间游标"><span id="span"></span></div>
+<div class="line key"><span>● 命中</span><span>◆ 误触 / 重复</span><span>× 漏触</span><span>┊ 回绕</span><small class="space">点击波形定位 · 滚轮缩放 · 时间相对首条记录</small></div>
+</section>
+<div class="bottom">
+<section><div class="line head"><h2>事件明细</h2><select id="filter" aria-label="事件筛选"><option value="all">全部事件</option><option value="bad">仅误触与漏触</option><option value="hit">仅命中</option></select></div>
+<div id="details"></div><div id="events"></div></section>
+<section><div class="line head"><h2>参数扫描</h2><label>步长 <input id="step" value="1000" type="number" min="1" step="1"> µs</label><button id="scan">扫描 12 档</button></div>
+<p class="muted">选任一格同步切换波形。每格依次为误触 / 漏触 / 平均响应（ms）。</p>
+<div id="grid"></div></section>
+</div>
+<footer>主机离线实验 · 只用 A 路电平驱动算法，B 路真值仅用于评分。积分阈值按采样间隔中位数折算。空白时延表示没有命中。</footer>
+</main></body></html>

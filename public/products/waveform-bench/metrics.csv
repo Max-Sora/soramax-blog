@@ -1,0 +1,8 @@
+metric,unit,A,B
+Sample rate,Hz,1000,2000
+Median interval,s,0.001,0.0005
+Longest interval,s,0.001,0.0005
+Interval jitter,%,0,0
+Missing volts,1,0,0
+Breaks,1,0,0
+Peak to peak,V,3.3000000000000003,3.3

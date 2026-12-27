@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src data:">
+<title>BFU520 · 射频匹配回放</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="rf.js"></script>
+<script defer src="charts.js"></script><script defer src="app.js"></script>
+<style>.return{display:flex;gap:18px;padding:8px 5%;align-items:center;background:#132737;font:600 15px/42px system-ui}.return a{color:#fff} @media(prefers-color-scheme:dark){html{background:#111;filter:invert(.91) hue-rotate(180deg)}.return{filter:invert(1) hue-rotate(180deg)}}</style></head>
+<body data-pagefind-body><div class="return"><a data-no-swup href="../">← 电路对照台</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></div><main>
+<header><div class="brand"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#102a40"/><path d="M5 19H33M5 19Q12 -5 19 19T33 19" stroke="#58e5cc" stroke-width="2" fill="none"/></svg> RF LAB <span>/</span> BFU520</div><small>离线仿真　·　50 Ω　/　5 V　/　10 mA</small></header>
+<section class="intro"><div><h1>射频匹配回放</h1><p>1.70–2.00 GHz　·　3,185 个 E24 组合　·　17 种偏差条件</p></div>
+<div class="actions"><label class="upload">导入归档<input type="file" id="file" accept=".csv,.json" aria-label="导入归档"></label>
+<button id="csv">频扫 CSV</button><button id="svg">Smith SVG</button><button class="primary" id="json">↓ 选点复算</button></div></section>
+<div id="message" role="status">正在读取本地归档。若未显示，请检查静态文件。</div>
+<div id="ui" hidden>
+<div class="panel controls">
+<label>元件组合<select id="design"></select></label>
+<label>Cin / pF<select id="ci"></select></label><label>Lin / nH<select id="li"></select></label>
+<label>Lout / nH<select id="lo"></select></label><label>R / Ω 每侧<select id="res"></select></label>
+<label>偏差 %　·　Cin / Lin / Lout / R<select id="corner"></select></label>
+</div>
+<div class="workspace">
+<section class="scope">
+<div class="bar"><h2>Smith 阻抗图</h2><button id="zoom">放大轨迹</button></div>
+<div id="smith"></div>
+<div class="freq"><span>MHz</span><div id="freq" role="group" aria-label="频点 MHz"></div></div>
+</section>
+<section class="panel details">
+<div class="bar"><h2 id="selection"></h2><b id="ok"></b></div>
+<p id="parts"></p>
+<div id="metrics"></div>
+<div class="bar"><h3>定位全带最差角</h3><button id="nominal">恢复标称</button></div>
+<div id="worst"></div>
+<div id="risk"></div>
+</section></div>
+<div class="lower">
+<section class="panel">
+<div class="bar"><h2>回损与插损取舍</h2><span class="chip">28 个前沿点</span></div>
+<div id="pareto"></div>
+<p>横轴为两端最小回损，纵轴为最大 IL50。右下方更优。点击蓝色前沿点切换组合，虚线为 10 dB 门槛。</p>
+</section>
+<section class="panel compare"><h2>方案对照</h2><p>点击方案查看最差回损点。表内数值为跨频点和偏差的极值。</p>
+<div class="scroll"><table><thead><tr><th>方案</th><th>最小 RL</th><th>最大 IL</th><th>最低 μ</th></tr></thead><tbody id="compare"></tbody></table></div>
+<p id="trade"></p></section></div>
+<details class="panel"><summary>数据来源、导入格式与限制</summary>
+<p id="origin"></p>
+<p>支持本次归档的 summary.json、catalog.csv、pareto.csv、curves.csv，或本页导出的单点 JSON。校验失败保留原选点。频扫 CSV 用于分析，不能作为归档导入。</p>
+<p>S11 与 S22 分别在另一端接 50 Ω 时复算。图中刻度归一至 50 Ω，连线仅表示频率顺序。IL50 是两个无源匹配段分别接 50 Ω 的插损之和，含失配损耗。GT 是有源级增益。图中点值和归档的全带最差值可能对应不同偏差。</p>
+<p>μ 来自原有 400–2000 MHz 离散筛查。未筛查项显示空缺，μ 超过 1 也无法替代稳定性签核。仅教学仿真，未经实物测量。</p>
+</details>
+</div></main></body></html>

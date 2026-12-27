@@ -1,0 +1,160 @@
+{
+  "format": "x-plan/1",
+  "level": {
+    "name": "独线值班",
+    "rules": {
+      "energy": 16,
+      "parts": 8,
+      "limit": 2,
+      "radio": 4,
+      "bench": 4,
+      "favors": 8
+    },
+    "hours": [
+      {
+        "ask": 0,
+        "need": 2,
+        "fault": 0,
+        "cold": 1,
+        "light": 1,
+        "cost": "part"
+      },
+      {
+        "ask": 3,
+        "need": 2,
+        "fault": 3,
+        "cold": 1,
+        "light": 1,
+        "cost": "part"
+      },
+      {
+        "ask": 1,
+        "need": 2,
+        "fault": 1,
+        "cold": 1,
+        "light": 1,
+        "cost": "part"
+      },
+      {
+        "ask": 2,
+        "need": 2,
+        "fault": 2,
+        "cold": 1,
+        "light": 1,
+        "cost": "part"
+      },
+      {
+        "ask": 0,
+        "need": 2,
+        "fault": 0,
+        "cold": 1,
+        "light": 1,
+        "cost": "part"
+      },
+      {
+        "ask": 3,
+        "need": 2,
+        "fault": 3,
+        "cold": 1,
+        "light": 1,
+        "cost": "part"
+      },
+      {
+        "ask": 1,
+        "need": 2,
+        "fault": 1,
+        "cold": 1,
+        "light": 1,
+        "cost": "part"
+      },
+      {
+        "ask": 2,
+        "need": 2,
+        "fault": 2,
+        "cold": 1,
+        "light": 1,
+        "cost": "part"
+      }
+    ]
+  },
+  "proof": {
+    "status": "unique",
+    "paths": [
+      [
+        {
+          "power": [
+            2,
+            0,
+            0,
+            0
+          ],
+          "fix": true
+        },
+        {
+          "power": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "fix": true
+        },
+        {
+          "power": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "fix": true
+        },
+        {
+          "power": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "fix": true
+        },
+        {
+          "power": [
+            2,
+            0,
+            0,
+            0
+          ],
+          "fix": true
+        },
+        {
+          "power": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "fix": true
+        },
+        {
+          "power": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "fix": true
+        },
+        {
+          "power": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "fix": true
+        }
+      ]
+    ],
+    "relax": []
+  }
+}

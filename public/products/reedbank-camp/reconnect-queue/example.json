@@ -1,0 +1,174 @@
+{
+  "format": "camp-queue/1",
+  "capacity": 3,
+  "grace": 5,
+  "batches": [
+    {
+      "at": 0,
+      "restart": false,
+      "ops": [
+        [
+          "join",
+          "P001",
+          0,
+          0
+        ],
+        [
+          "join",
+          "P002",
+          0,
+          0
+        ],
+        [
+          "join",
+          "P003",
+          0,
+          0
+        ],
+        [
+          "join",
+          "P004",
+          0,
+          0
+        ],
+        [
+          "join",
+          "P005",
+          0,
+          0
+        ],
+        [
+          "join",
+          "P006",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "at": 1,
+      "restart": false,
+      "ops": [
+        [
+          "drop",
+          "P001",
+          1,
+          0
+        ],
+        [
+          "drop",
+          "P002",
+          2,
+          0
+        ],
+        [
+          "drop",
+          "P004",
+          4,
+          0
+        ]
+      ]
+    },
+    {
+      "at": 2,
+      "restart": false,
+      "ops": []
+    },
+    {
+      "at": 4,
+      "restart": false,
+      "ops": [
+        [
+          "back",
+          "P001",
+          1,
+          1
+        ],
+        [
+          "back",
+          "P001",
+          1,
+          1
+        ],
+        [
+          "back",
+          "P004",
+          4,
+          1
+        ],
+        [
+          "join",
+          "P007",
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "at": 5,
+      "restart": false,
+      "ops": [
+        [
+          "cancel",
+          "P005",
+          5,
+          0
+        ]
+      ]
+    },
+    {
+      "at": 6,
+      "restart": true,
+      "ops": [
+        [
+          "back",
+          "P002",
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "at": 7,
+      "restart": false,
+      "ops": [
+        [
+          "join",
+          "P002",
+          2,
+          0
+        ],
+        [
+          "cancel",
+          "P003",
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "at": 8,
+      "restart": false,
+      "ops": [
+        [
+          "drop",
+          "P006",
+          6,
+          0
+        ]
+      ]
+    },
+    {
+      "at": 10,
+      "restart": true,
+      "ops": [
+        [
+          "back",
+          "P006",
+          6,
+          1
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2789 @@
+{
+  "version": 1,
+  "mode": "synthetic",
+  "queryCount": 27,
+  "stage": "post",
+  "symptoms": [
+    "no-display"
+  ],
+  "cases": [
+    {
+      "id": "sim-1",
+      "group": "power",
+      "stage": "power-on",
+      "symptoms": [
+        "no-led",
+        "no-fan"
+      ],
+      "measurements": {
+        "standby": "absent",
+        "input": "present"
+      }
+    },
+    {
+      "id": "sim-2",
+      "group": "power",
+      "stage": "power-on",
+      "symptoms": [
+        "no-led"
+      ],
+      "measurements": {
+        "standby": "absent"
+      }
+    },
+    {
+      "id": "sim-3",
+      "group": "display",
+      "stage": "post",
+      "symptoms": [
+        "fan-spins",
+        "no-display"
+      ],
+      "measurements": {
+        "standby": "present",
+        "video": "absent"
+      }
+    },
+    {
+      "id": "sim-4",
+      "group": "display",
+      "stage": "post",
+      "symptoms": [
+        "no-display"
+      ],
+      "measurements": {
+        "video": "absent"
+      }
+    },
+    {
+      "id": "sim-5",
+      "group": "boot",
+      "stage": "os-load",
+      "symptoms": [
+        "fan-spins",
+        "restart"
+      ],
+      "measurements": {
+        "standby": "present",
+        "video": "present"
+      }
+    },
+    {
+      "id": "sim-6",
+      "group": "boot",
+      "stage": "os-load",
+      "symptoms": [
+        "restart"
+      ],
+      "measurements": {
+        "video": "present"
+      }
+    },
+    {
+      "id": "sim-7",
+      "group": "counterexample",
+      "stage": "power-on",
+      "symptoms": [
+        "no-led",
+        "no-fan"
+      ],
+      "measurements": {
+        "standby": "present",
+        "input": "present"
+      }
+    }
+  ],
+  "rows": {
+    "?|?|?": [
+      {
+        "id": "sim-3",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-2",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-5",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-6",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": []
+      }
+    ],
+    "?|?|absent": [
+      {
+        "id": "sim-3",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-5",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-6",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-1",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby"
+        ],
+        "supports": []
+      }
+    ],
+    "?|?|present": [
+      {
+        "id": "sim-3",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-5",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-6",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "?|absent|?": [
+      {
+        "id": "sim-3",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 8,
+        "conflicts": [],
+        "missing": [],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-2",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-5",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-6",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": []
+      }
+    ],
+    "?|absent|absent": [
+      {
+        "id": "sim-3",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-1",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-5",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-6",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "?|absent|present": [
+      {
+        "id": "sim-3",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-5",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-6",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": []
+      }
+    ],
+    "?|present|?": [
+      {
+        "id": "sim-3",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-2",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "?|present|absent": [
+      {
+        "id": "sim-3",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-1",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "?|present|present": [
+      {
+        "id": "sim-3",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -4,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "absent|?|?": [
+      {
+        "id": "sim-4",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-3",
+        "score": 1,
+        "conflicts": [
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-5",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": []
+      }
+    ],
+    "absent|?|absent": [
+      {
+        "id": "sim-4",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-3",
+        "score": 1,
+        "conflicts": [
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-1",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -12,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": []
+      }
+    ],
+    "absent|?|present": [
+      {
+        "id": "sim-4",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": 2,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": [
+          "measurement: input=present",
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-3",
+        "score": 1,
+        "conflicts": [
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "absent|absent|?": [
+      {
+        "id": "sim-4",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-3",
+        "score": 4,
+        "conflicts": [
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-5",
+        "score": -12,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: standby (absent != present)",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": []
+      }
+    ],
+    "absent|absent|absent": [
+      {
+        "id": "sim-4",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-3",
+        "score": 4,
+        "conflicts": [
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-5",
+        "score": -12,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: standby (absent != present)",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -12,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "absent|absent|present": [
+      {
+        "id": "sim-4",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-3",
+        "score": 4,
+        "conflicts": [
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": 2,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present",
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-5",
+        "score": -12,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: standby (absent != present)",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": []
+      }
+    ],
+    "absent|present|?": [
+      {
+        "id": "sim-4",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-3",
+        "score": -3,
+        "conflicts": [
+          "measurement: standby (absent != present)",
+          "measurement: video (present != absent)"
+        ],
+        "missing": [],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -5,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "absent|present|absent": [
+      {
+        "id": "sim-4",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-3",
+        "score": -3,
+        "conflicts": [
+          "measurement: standby (absent != present)",
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -5,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -12,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "absent|present|present": [
+      {
+        "id": "sim-1",
+        "score": 2,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present",
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=absent"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-3",
+        "score": -3,
+        "conflicts": [
+          "measurement: standby (absent != present)",
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -5,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      }
+    ],
+    "present|?|?": [
+      {
+        "id": "sim-3",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-1",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-2",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": []
+      }
+    ],
+    "present|?|absent": [
+      {
+        "id": "sim-3",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-7",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-1",
+        "score": -12,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": []
+      }
+    ],
+    "present|?|present": [
+      {
+        "id": "sim-3",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 5,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": 2,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": [
+          "measurement: input=present",
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -4,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-1",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": []
+      }
+    ],
+    "present|absent|?": [
+      {
+        "id": "sim-3",
+        "score": 11,
+        "conflicts": [],
+        "missing": [],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: standby=present",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -5,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-2",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-6",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby"
+        ],
+        "supports": []
+      }
+    ],
+    "present|absent|absent": [
+      {
+        "id": "sim-3",
+        "score": 11,
+        "conflicts": [],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: standby=present",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -5,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-6",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-1",
+        "score": -12,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "present|absent|present": [
+      {
+        "id": "sim-3",
+        "score": 11,
+        "conflicts": [],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: standby=present",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 8,
+        "conflicts": [],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: video=absent"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": 2,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present",
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": -5,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-6",
+        "score": -8,
+        "conflicts": [
+          "stage: post != os-load",
+          "measurement: video (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": []
+      }
+    ],
+    "present|present|?": [
+      {
+        "id": "sim-3",
+        "score": 4,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": 2,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display"
+        ],
+        "supports": [
+          "measurement: standby=present",
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: standby"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -1,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-2",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "present|present|absent": [
+      {
+        "id": "sim-3",
+        "score": 4,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": 2,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: standby=present",
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      },
+      {
+        "id": "sim-1",
+        "score": -12,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: input (absent != present)",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ],
+    "present|present|present": [
+      {
+        "id": "sim-3",
+        "score": 4,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display",
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-5",
+        "score": 2,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input"
+        ],
+        "supports": [
+          "measurement: standby=present",
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-7",
+        "score": 2,
+        "conflicts": [
+          "stage: post != power-on"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present",
+          "measurement: standby=present"
+        ]
+      },
+      {
+        "id": "sim-4",
+        "score": 1,
+        "conflicts": [
+          "measurement: video (present != absent)"
+        ],
+        "missing": [
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "stage: post",
+          "symptom: no-display"
+        ]
+      },
+      {
+        "id": "sim-6",
+        "score": -1,
+        "conflicts": [
+          "stage: post != os-load"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: standby"
+        ],
+        "supports": [
+          "measurement: video=present"
+        ]
+      },
+      {
+        "id": "sim-1",
+        "score": -5,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: video"
+        ],
+        "supports": [
+          "measurement: input=present"
+        ]
+      },
+      {
+        "id": "sim-2",
+        "score": -8,
+        "conflicts": [
+          "stage: post != power-on",
+          "measurement: standby (present != absent)"
+        ],
+        "missing": [
+          "symptom not recorded by case: no-display",
+          "measurement: input",
+          "measurement: video"
+        ],
+        "supports": []
+      }
+    ]
+  }
+}

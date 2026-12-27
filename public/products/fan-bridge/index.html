@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'">
+<title>风扇故障对照台</title><link rel="stylesheet" href="./style.css">
+<script defer src="./fixture.js"></script><script defer src="./classifier.js"></script><script defer src="./bench.js"></script><script defer src="./app.js"></script>
+</head><body data-pagefind-body><nav><strong>Rotor Lab</strong><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav>
+<main>
+<div class="kicker">双通道仿真　/　1 kHz　/　离线</div>
+<h1>零脉冲，风扇停了吗？</h1>
+<p>对比控制器告警与振动证据。选取 3–5 秒内的半秒窗口，检查哪些条件允许给出结论。</p>
+<div class="tools"><button id="loss">全丢脉冲</button><button id="stall">堵转</button><button id="mixed">全丢 + 传感失效</button><button id="normal">正常对照</button></div>
+<div class="layout">
+<section>
+<h2>试验条件</h2>
+<form id="controls">
+<label>控制器扰动<select id="event"><option value="baseline">无扰动</option><option value="load">负载突变</option><option value="stall">堵转</option><option value="dropout">全丢脉冲</option><option value="half">隔次丢脉冲</option><option value="stall_raw">堵转 · 关闭抗饱和</option></select></label>
+<div class="pair"><label>注入通道<select id="injected"><option>A</option><option>B</option></select></label><label>观察通道<select id="view"><option>A</option><option>B</option></select></label></div>
+<label>注入侧的振动采集<select id="environment"><option value="clean">信号可用</option><option value="noiseOnly">传感失效 · 仅底噪</option><option value="flat">平直零值</option><option value="gap">每窗缺一个样本</option><option value="neighbor">邻机串扰 · 60 Hz 与五阶</option></select></label>
+<div class="pair"><label>脉冲 / 转<input id="ppr" type="number" min="1" max="32" required></label><label>噪声 σ · au<input id="noise" type="number" step="any" min="0" max="0.03" required></label></div>
+<label>合成种子<input id="seed" type="number" min="1" max="999950" required></label>
+<label class="check"><input id="drive" type="checkbox">已确认驱动有效</label>
+<label class="check"><input id="single" type="checkbox">可排除复合故障</label>
+<button class="primary" type="submit" id="apply">运行并核对</button>
+</form>
+<div id="notice" role="status"></div>
+</section>
+<section>
+<div class="between"><h2>证据窗口</h2><span id="channel"></span></div>
+<div class="tools" id="tabs"></div>
+<div class="outcome" aria-live="polite"><div class="between"><strong id="verdict"></strong><span id="episode"></span></div><div id="explain"></div></div>
+<div class="between"><h3>控制回路 · 10 s</h3><span id="alarm"></span></div>
+<div class="legend"><span>━ 量化测速</span><span>┄ 模拟转速</span><span>━ PWM</span></div>
+<div class="plot" id="controlPlot"></div>
+<div class="between"><h3>振动与收到的脉冲</h3><span id="interval"></span></div>
+<div class="plot" id="signalPlot"></div>
+<p id="count"></p><p id="metrics"></p>
+</section></div>
+<section>
+<h2>四窗判决与单通道对照</h2>
+<div class="scroll" tabindex="0" aria-label="窗口判决表"><table><thead><tr><th>窗口 · s</th><th>脉冲</th><th>主频 Hz</th><th>振动 RMS</th><th>仅测速</th><th>仅振动</th><th>原融合</th><th>票数或原因</th><th>条件判决</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>分类器只读取同步的振动与脉冲。虚线转速是仿真对照。缺样、采集不可靠、驱动不明、邻机干扰、无法排除复合故障或每转脉冲数不为 2 时，最终保留未知。整段判决要求四窗全部一致且无拒判。</p>
+</section>
+<section><h2>导出与复算</h2>
+<div class="tools"><button id="save" class="primary">保存回放 JSON</button><button id="open">回读回放</button><input hidden id="file" type="file" accept=".json"><button id="sensor">分类输入 JSON</button><button id="samples">振动与脉冲 CSV</button><button id="control">控制日志 CSV</button></div>
+<p id="outNotice" role="status"></p>
+<p>回放文件限 64 KiB，载入时重新计算。分类输入仅含 500 个振动与 500 个计数，需联同回放中的适用条件解释。CSV 按通道分组，时间为每步终点，缺样留空。</p>
+<h3>声学实验衔接</h3>
+<p id="why"></p>
+<div class="tools"><button id="acoustic">导出邻机声学参数</button><button id="solo">导出无邻机参数</button></div>
+<p>声学工具使用固定目标频率重新合成双通道信号。参数按最后半秒的模拟平均转速换算，仅供对照。模拟工况提供评估真值，不能用分类器猜测的标签代替。声学门控可能拒绝全部丢脉冲样本。</p></section>
+<section id="windowLab"><h2>独立判读合成窗口</h2>
+<p>载入上方分类输入或自造 JSON。振动 vibration 和脉冲 observed 各 500 点，限 1 kHz、每转 2 脉冲。只使用合成信号。这里的条件与上方试验设置分开。</p>
+<div class="tools"><button id="winOpen">载入窗口或复算输入</button><input type="file" id="winFile" hidden accept=".json"><button id="winSave" disabled>导出本机复算输入</button></div>
+<label class="check"><input type="checkbox" id="validDrive">驱动有效</label><label class="check"><input type="checkbox" id="validSensor">采集可靠</label>
+<label class="check"><input type="checkbox" id="validIsolated">已排除串扰</label><label class="check"><input type="checkbox" id="validSingle">已排除混合故障</label>
+<p id="winMsg" role="status">等待窗口，未确认条件时保留未知。</p><div class="outcome" id="winResult" hidden></div></section>
+<details><summary>模型、采样与限制</summary>
+<p>两路一阶转子独立运行。A 的目标 / 满速为 2400 / 4200 rpm，时间常数 0.25 s。B 为 1950 / 3600 rpm，时间常数 0.34 s。1 ms 步进，8 位 PWM，每 100 ms 更新 PI。连续三窗低于或等于目标的 70% 置警，连续四窗达到 88% 解除。告警不触发控制动作。</p>
+<p>振动为转速比例平方调制的基频与五阶谐波，叠加确定性合成噪声。频谱使用 Hann 窗和 Goertzel 算法。融合使用振动 RMS、主频、峰能量占比、脉冲率和频率比。使用固定训练集的五近邻，投票数并非概率。平直零值与缺测不可当作堵转。条件依赖试验声明，隐藏的混合故障仍可能误判。</p>
+<p>恢复从第 5 秒起计，取连续五个控制点处于目标 ±5% 的首点。仅教学合成，不接硬件，不采集声音，不用于实际设备诊断或控制。</p>
+</details></main></body></html>

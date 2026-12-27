@@ -1,0 +1,254 @@
+{
+  "format": "pulse-review/1",
+  "input": {
+    "format": "pulse-samples/1",
+    "method": "median",
+    "hold": 4,
+    "margin": 0,
+    "samples": [
+      [
+        -1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        -4,
+        -2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "space": {
+      "axes": [
+        [
+          [
+            130,
+            10,
+            0
+          ],
+          [
+            115,
+            8,
+            1
+          ],
+          [
+            95,
+            6,
+            2
+          ],
+          [
+            65,
+            4,
+            3
+          ]
+        ],
+        [
+          [
+            52,
+            5,
+            0
+          ],
+          [
+            45,
+            4,
+            1
+          ],
+          [
+            25,
+            3,
+            2
+          ]
+        ]
+      ],
+      "target": 0,
+      "objective": "linear",
+      "window": [
+        100,
+        200
+      ],
+      "actions": [
+        [
+          [
+            101,
+            1,
+            4
+          ],
+          [
+            140,
+            0,
+            2
+          ]
+        ],
+        [
+          [
+            150,
+            0,
+            1
+          ],
+          [
+            199,
+            -1,
+            3
+          ]
+        ]
+      ],
+      "tvBps": 500
+    }
+  },
+  "training": {
+    "n": 12,
+    "delay": 1,
+    "jitter": 2,
+    "mae": 1,
+    "rawMAE": 1.3333333333333333
+  },
+  "ranking": [
+    5,
+    7,
+    0,
+    8,
+    1,
+    9,
+    3,
+    10,
+    4,
+    2,
+    6,
+    11
+  ],
+  "front": [
+    0,
+    1,
+    5
+  ],
+  "result": {
+    "selected": 5,
+    "reference": 0,
+    "rows": [
+      {
+        "row": 13,
+        "offsets": [
+          -1,
+          1
+        ],
+        "errors": [
+          -2,
+          0
+        ],
+        "inside": true,
+        "predicted": 15020,
+        "score": 15020,
+        "nominalScore": 13370,
+        "error": 0
+      },
+      {
+        "row": 14,
+        "offsets": [
+          1,
+          4
+        ],
+        "errors": [
+          0,
+          3
+        ],
+        "inside": false,
+        "predicted": 15020,
+        "score": 10514,
+        "nominalScore": 13370,
+        "error": -4506
+      },
+      {
+        "row": 15,
+        "offsets": [
+          -4,
+          -2
+        ],
+        "errors": [
+          -5,
+          -3
+        ],
+        "inside": false,
+        "predicted": 15020,
+        "score": 15020,
+        "nominalScore": 11460,
+        "error": 0
+      },
+      {
+        "row": 16,
+        "offsets": [
+          0,
+          1
+        ],
+        "errors": [
+          -1,
+          0
+        ],
+        "inside": true,
+        "predicted": 15020,
+        "score": 15020,
+        "nominalScore": 13370,
+        "error": 0
+      }
+    ],
+    "maeMs": 1.75,
+    "rawMAE": 1.75,
+    "rmseMs": 2.449489742783178,
+    "biasMs": -1,
+    "inside": 2,
+    "maePoints": 1126.5,
+    "meanGain": 1001
+  }
+}

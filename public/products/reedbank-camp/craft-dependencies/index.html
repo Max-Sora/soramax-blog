@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:">
+<title>芦湾工坊 · 营地科技树检查器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-pagefind-body>
+<div class="pier"><nav aria-label="营地导航"><a data-no-swup href="../">涨潮之前</a><a data-no-swup href="../playable/">共建</a><a data-no-swup href="../reconnect-queue/">候补</a><a data-no-swup href="../craft-dependencies/" aria-current="page">工坊</a><a data-no-swup href="../timeline/">回放</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav><details><summary aria-label="操作与原理"><span id="tabStatus" role="status">同标签续局 · 长期请导出</span></summary>
+<p>修改库存或目标后点应用，点图中材料查看前置条件。逐步查看最短制作路径。消耗会扣库存，前置只检查数量。有限搜索用尽时显示未判定。导入报告只读取模型并重算。</p><label><input id="keep" type="checkbox" checked>本页签记住此页进度</label>
+<a download="craft-dependencies.json" href="./example.json">下载示例 JSON</a><p>各页独立演练，共用规则。刷新后播放暂停。关闭页签前请导出，文件只在本机读取。</p></details></div>
+<header><div class="wrap line">
+ <div class="brand">
+ <svg viewBox="0 0 64 64" width="57" height="57" aria-hidden="true">
+ <path d="M12 48 32 30 53 48M32 30V10" stroke="#e6c77c" stroke-width="4" fill="none"/>
+ <path d="M32 32Q8 34 5 10Q31 9 32 32M33 27Q51 30 60 6Q40 4 33 27" fill="#8ad2b0"/>
+ <g fill="#f8d082"><circle cx="12" cy="48" r="7"/><circle cx="53" cy="48" r="7"/><circle cx="32" cy="30" r="6"/></g>
+ </svg>
+ <div><code>CRAFT　/　REEDBANK</code><h1>芦湾工坊</h1></div></div>
+ <div class="tools"><button id="edit">编辑模型</button><button id="load">导入 JSON</button><button id="save">导出报告</button><input type="file" accept=".json,application/json" id="file" hidden></div>
+</div></header>
+<main class="wrap">
+<div class="line head">
+ <label>样例　<select id="sample"></select></label>
+ <div class="tools"><button id="stockBtn">初始库存</button><button id="reset">恢复样例</button></div>
+</div>
+<section hidden id="editor">
+ <div class="line"><h2>模型 JSON</h2><button id="close">收起</button></div>
+ <p>items 为初始库存，goal 为同时持有目标。每条配方用 use 消耗、need 检查前置、give 产出、limit 限次。</p>
+ <textarea id="json" rows="12" spellcheck="false" aria-label="模型 JSON"></textarea>
+ <button class="primary" id="apply">应用并重算</button>
+</section>
+<section hidden id="store"><div class="line"><h2>初始库存</h2><button id="closeStock">收起</button></div>
+ <div id="inventory"></div><button id="applyStock" class="primary">应用库存</button>
+</section>
+<div id="notice" hidden role="alert"></div>
+<section class="summary">
+ <div><small>同时持有目标</small><h2 id="goal"></h2></div>
+ <div id="outcome" aria-live="polite"></div>
+ <div class="tools"><select id="item" aria-label="选择材料"></select><input id="qty" type="number" aria-label="目标数量" min="1" max="1000000" value="1">
+ <button id="change">改为单目标</button></div>
+</section>
+<section class="diagram">
+ <div class="line"><h2>制作依赖图</h2><div class="tools"><button id="pathOnly">只看最短路径</button><button id="minus" aria-label="缩小">−</button><button id="fit">适配</button><button id="plus" aria-label="放大">＋</button></div></div>
+ <div class="legend"><span>圆角框 材料</span><span>直角框 配方</span><span>虚线 不消耗</span><span class="good">绿色 最短路径</span><span class="bad">红底 不可达</span><span id="pan">可左右滑动，点「适配」查看全图</span></div>
+ <div id="viewport"><svg id="graph" xmlns="http://www.w3.org/2000/svg" aria-label="材料与配方有向图"></svg></div>
+ <div class="line" id="inspector"><div id="detail"></div><button id="inspectGoal">检查此材料</button></div>
+</section>
+<div class="columns">
+ <section><div class="line"><h2 id="planTitle"></h2><small id="explored"></small></div>
+ <div id="steps"></div><div class="bar" id="bar"><button id="prev">上一步</button><input id="seek" type="range" min="0" aria-label="制作步骤"><button id="next">下一步</button></div>
+ <div id="stockDiff"></div>
+ </section>
+ <section><div class="line"><h2>环与材料检查</h2><small>从初始库存分别求解</small></div>
+ <div id="cycles"></div><div id="materials"></div></section>
+</div>
+<footer>每调用一次配方记一步。点选节点查看配方与来源，拖动步骤条检查库存。图上的环只描述依赖，能否制作由库存与次数共同决定。<br>纯离线 · 编辑内容仅保留在本页，导出报告可回读。</footer>
+</main>
+<script src="../playable/engine.js"></script>
+<script src="samples.js"></script>
+<script src="planner.js"></script>
+<script src="ui.js"></script>
+</body></html>

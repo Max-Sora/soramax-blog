@@ -1,0 +1,70 @@
+/* Player chrome stays outside the game UI, including its touch targets. */
+#sm-bar, #sm-guide {
+  --sm-ink: #e4eef8;
+  --sm-rule: #364860;
+  --sm-accent: #ffd07d;
+  box-sizing: border-box;
+  color: var(--sm-ink);
+  background: #101b2a;
+  font: 500 14px/1.5 "Microsoft YaHei", sans-serif;
+  text-align: left;
+  width: 100%;
+  letter-spacing: normal;
+}
+#sm-bar {
+  display: flex;
+  gap: .25rem;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: .2rem max(12px, 3vw);
+  border-bottom: 1px solid var(--sm-rule);
+  z-index: 8;
+}
+#sm-bar a, #sm-bar button, #sm-guide a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 .68rem;
+  white-space: nowrap;
+  text-decoration: none;
+  min-width: 0;
+  min-height: 42px;
+  height: auto;
+  font: inherit;
+  color: var(--sm-ink);
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#sm-bar #sm-back {font-weight: 700; gap: .45rem; padding-left: 0}
+#sm-back i {width: .85rem; height: .85rem; border-left: 3px solid var(--sm-accent); border-bottom: 3px solid var(--sm-accent); transform: rotate(45deg) scale(.7)}
+#sm-bar #sm-screen, #sm-guide a {border-color: var(--sm-rule); background: #1e3046}
+#sm-bar strong {margin: 0 auto 0 1rem; border-left: 1px solid var(--sm-rule); padding-left: 1rem; font: 600 .85rem/1.5 Consolas, monospace; color: #aac4df}
+#sm-bar #sm-info {margin-left: auto}
+#sm-bar :is(button,a):is(:hover,:focus-visible), #sm-guide a:is(:hover,:focus-visible) {outline: 2px solid var(--sm-accent); outline-offset: -2px; background:#243952}
+#sm-guide {padding: 1rem max(16px, 5vw) 1.35rem; border-bottom: 2px solid var(--sm-accent)}
+#sm-guide[hidden] {display: none}
+#sm-guide h2 {color: var(--sm-accent); font-size: 1.1rem; margin: 0 0 .7rem}
+#sm-guide p {margin: .35rem 0; color: var(--sm-ink); font-size: .92rem; line-height: 1.6}
+#sm-guide .sm-download {display: flex; gap: .55rem; flex-wrap: wrap; margin-top: .95rem}
+#sm-guide small {width: 100%; display: block; color: #bad0e6; overflow-wrap: anywhere; font: 13px/1.5 Consolas, monospace}
+html.sm-stage {background: #101b2a; overflow-y: auto}
+html.sm-stage #sm-bar {position: sticky; top: 0; padding-block: 0}
+html.sm-stage #sm-bar > :not(#sm-screen):not(#sm-info) {display: none}
+html.sm-stage #sm-bar #sm-screen {color: var(--sm-accent)}
+html.sm-stage :is(input,button,a) {scroll-margin-top: 3.5rem}
+html[data-game="night-shift"] #sm-file-actions {display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0}
+@media(max-width:720px){
+  #sm-bar {padding-inline: 6px; gap: 0}
+  #sm-bar strong, #sm-bar #sm-back span {display: none}
+  #sm-bar a,#sm-bar button {min-height: 44px; padding: 0 8px; font-size: 13px}
+  #sm-bar #sm-back {gap: 2px}
+}
+@media(max-width:350px){
+  #sm-bar a,#sm-bar button {padding-inline: 5px; font-size: 12px}
+}

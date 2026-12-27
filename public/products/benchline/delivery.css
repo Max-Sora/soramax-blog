@@ -1,0 +1,7 @@
+#transferBar{border-block:1px solid var(--line);padding:12px 0;margin:14px 0 18px}
+#transferBar p{margin:0;font-size:13px}#transferBar button{font-size:13px}
+#localBox,#stockBox{margin:13px 0 0;border:0;border-top:1px solid var(--line);padding:13px 0 0}
+#localBox summary{color:var(--warm)}#localBox .row,#localBox p,#stockBox label,#stockBox p{margin:10px 0}
+#localBox .row{border-left:3px solid var(--line);padding-left:12px;font-size:14px}
+@media print{#transferBar,#stockBox{display:none!important}}
+@media(max-width:600px){#transferBar{padding:8px 0}#transferBar p{font-size:12px}#localBox .row{display:block}#localBox button{margin-top:6px}#stockBox input{vertical-align:middle}}

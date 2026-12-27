@@ -1,0 +1,1629 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>备件台 · 维修库存与毛利</title><style>*{box-sizing:border-box}
+:root{font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#172e3c;background:#f1f5f7;--accent:#006b5c;--line:#dce5e9;--muted:#536b78;font-variant-numeric:tabular-nums}
+body,h1,h2,p{margin:0}
+.wrap{width:min(1160px,94%);margin:auto}
+header{background:#132e3b;color:white;padding:17px 0}
+.brand,.moves,.row,.picker,.inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.brand{font-size:19px;font-weight:750;letter-spacing:.04em}
+.brand span{border-left:1px solid #54717e;padding-left:14px;font-size:15px;font-weight:500}
+svg,.offline{color:#7ee7c9}
+.offline{font-size:13px}
+.toolbar{margin:24px 0 18px}
+input,select,button{border:1px solid #c8d5db;border-radius:7px;padding:9px 12px;font:inherit;line-height:1.4;background:white;color:inherit;max-width:100%}
+button,select{cursor:pointer}
+button{font-size:14px;font-weight:600}
+button:enabled:hover{background:#edf8f5;color:#005449;border-color:var(--accent)}
+button.primary,button[data-act=issue]:enabled{background:var(--accent);color:white;border-color:var(--accent)}
+button.primary:hover,button[data-act=issue]:enabled:hover{background:#004c43;color:white}
+:disabled{background:#f1f4f6;color:#7a8b93;cursor:default}
+:focus-visible{outline:3px solid #2c90d3;outline-offset:2px}
+label{display:block;font-size:13px;color:var(--muted);min-width:0}
+label :is(input,select){display:block;width:100%;font-size:15px;margin-top:4px;color:#122f3c}
+.picker select{width:auto;font-size:17px;font-weight:650;margin:0}
+.metrics,section,aside{border:1px solid var(--line);background:white;border-radius:14px;box-shadow:0 3px 7px #15344305;min-width:0}
+.metrics{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 1fr;overflow:hidden}
+.metrics>div{padding:20px 22px;border-right:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.metrics>div:nth-child(3){background:#075e54;color:white}
+.metrics>div:nth-child(3) small{color:#c5eee5}
+.metrics>div:last-child{border:0}
+.metrics strong{display:block;font-size:clamp(19px,2.05vw,26px);line-height:1.25;margin:6px 0;letter-spacing:-.025em}
+small,footer{font-size:13px;color:var(--muted)}
+.columns{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(315px,1fr);gap:18px;margin:18px 0;align-items:start}
+aside,section{padding:22px 24px}
+nav{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:-11px 0 18px}
+nav button{border:none;border-radius:0;border-bottom:3px solid transparent;padding:10px 2px 14px;color:var(--muted);font-size:15px}
+nav [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+h2{font-size:17px}
+form h2:not(:first-child),.scroll+h2{margin-top:22px}
+.line{background:#f6f9fa;padding:14px 16px;border-radius:10px;margin-top:12px;border:1px solid #e1eaed}
+.line p,section>p{margin:6px 0;font-size:14px}
+.tag,em{display:inline-block;color:#056250;background:#daf3eb;padding:3px 9px;border-radius:6px;font-size:13px;font-style:normal;font-weight:600}
+.warn,em{background:#ffefd9;color:#914308}
+.line .moves,form .moves{margin-top:14px}
+.line button{padding:6px 13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+.inline{align-items:end;margin:12px 0 22px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.inline label{flex:1 1 85px}
+.inline label:first-child{flex-grow:2;min-width:130px}
+.inline button{min-height:41px}
+.pair{display:flex;justify-content:space-between;gap:10px;margin:11px 0 0;font-size:14px}
+.pair span{color:var(--muted)}
+hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+hr+.pair:last-of-type{color:var(--accent);font-size:16px}
+.wide{width:100%;margin:16px 0 6px}
+.scroll{overflow:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+td,th{text-align:right;padding:10px;border-bottom:1px solid #e5ecef}
+th{font-size:13px;font-weight:500;background:#f3f7f9;color:var(--muted)}
+tr>:first-child{text-align:left}
+.bottom tbody tr:nth-child(2){background:#edf9f5}
+.good{color:var(--accent)}.bad{color:#b03123}
+footer{text-align:center;padding:22px 0 32px}
+#note:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#123e40;color:white;padding:12px 20px;border-radius:8px;max-width:94%;width:max-content;pointer-events:none}
+#note.error:not(:empty){background:#932f25}
+#paper{display:none}
+@media(max-width:950px){.metrics{grid-template-columns:1fr 1fr}.metrics>div{padding:14px}.columns{grid-template-columns:1fr}aside,section{padding:18px}}
+@media(max-width:570px){.brand span{display:none}nav{gap:15px}nav button{font-size:14px}.metrics strong{font-size:18px}.metrics>div{padding:12px}.moves{gap:7px}.grid{grid-template-columns:1fr 1fr}.picker{width:100%}.toolbar{margin:14px 0}.inline label{flex-basis:70px}.scroll{margin-inline:-5px}td,th{padding:9px 7px}small{font-size:12px}}
+@media print{
+  #app,#note{display:none}
+  #paper{display:block}
+  :root{background:white;font-size:10pt;color:black}
+  h1{font-size:16pt}h2{font-size:12pt}
+  .scroll{overflow:visible;margin:8px 0}
+  td,th,small{font-size:9pt;white-space:normal;padding:4px;overflow-wrap:anywhere}
+  tr{break-inside:avoid}h2,.row{break-after:avoid}
+  @page{margin:13mm}
+}
+.sitebar,.guide{font:600 14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+.sitebar{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:4px max(3%,calc((100% - 1160px)/2));background:#0c202c;color:white}
+.sitebar a{display:inline-flex;align-items:center;min-height:42px;color:#d7e9ed;text-decoration:none;white-space:nowrap}
+.sitebar a:nth-child(3){margin-left:auto}
+.sitebar a[aria-current],.sitebar a:hover{color:#96edd3;text-decoration:underline;text-underline-offset:6px}
+.guide{background:#e7f2f0;color:#143e43;padding:0 max(3%,calc((100% - 1160px)/2));border:none;border-radius:0;margin:0}
+.guide summary,#exchange summary,.verifybox summary{cursor:pointer;padding:10px 0;min-height:42px;color:inherit}
+.guide p{margin:0;padding:0 0 14px;color:inherit;font-weight:400;max-width:84ch}
+.stage{border-left:4px solid #067969;background:white;margin-bottom:16px;padding:14px 18px;overflow-wrap:anywhere}
+.stage p,#preview{margin-top:8px;display:block;color:#425e69;font-size:14px}
+.stage #exchange{color:#006958;font-weight:600;margin-top:4px}
+.stage a{color:inherit}
+.stage #exchange p{font-weight:400}
+#note{overflow-wrap:anywhere;max-width:94vw}
+input[type=file],.moves>*{max-width:100%;min-width:0}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #329cdb;outline-offset:2px}
+@media (max-width:680px){
+.sitebar{gap:0 10px;justify-content:space-between}
+.sitebar a:nth-child(3){margin-left:0}
+.sitebar a{justify-content:center;flex:1 1 21%}
+.stage{padding:12px}
+.stage h2{font-size:16px}
+button{min-height:42px}
+input,select,textarea{font-size:16px}
+}
+@media print{.sitebar,.guide{display:none}}
+
+@media screen and (prefers-color-scheme:dark){*{box-sizing:border-box}
+:root{font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#c9dce7;background:#1b1e1f;--accent:#adfff7;--line:#21292c;--muted:#95a8b2;font-variant-numeric:tabular-nums}
+body,h1,h2,p{margin:0}
+.wrap{width:min(1160px,94%);margin:auto}
+header{background:#c8dee8;color:#162d38;padding:17px 0}
+.brand,.moves,.row,.picker,.inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.brand{font-size:19px;font-weight:750;letter-spacing:.04em}
+.brand span{border-left:1px solid #8fa6b1;padding-left:14px;font-size:15px;font-weight:500}
+svg,.offline{color:#2d8169}
+.offline{font-size:13px}
+.toolbar{margin:24px 0 18px}
+input,select,button{border:1px solid #303a3f;border-radius:7px;padding:9px 12px;font:inherit;line-height:1.4;background:#162d38;color:inherit;max-width:100%}
+button,select{cursor:pointer}
+button{font-size:14px;font-weight:600}
+button:enabled:hover{background:#19211f;color:#b6faf1;border-color:var(--accent)}
+button.primary,button[data-act=issue]:enabled{background:var(--accent);color:#162d38;border-color:var(--accent)}
+button.primary:hover,button[data-act=issue]:enabled:hover{background:#baf6ef;color:#162d38}
+:disabled{background:#1b1d1f;color:#79868d;cursor:default}
+:focus-visible{outline:3px solid #4797cc;outline-offset:2px}
+label{display:block;font-size:13px;color:var(--muted);min-width:0}
+label :is(input,select){display:block;width:100%;font-size:15px;margin-top:4px;color:#c7dee9}
+.picker select{width:auto;font-size:17px;font-weight:650;margin:0}
+.metrics,section,aside{border:1px solid var(--line);background:#162d38;border-radius:14px;box-shadow:0 3px 7px #15344305;min-width:0}
+.metrics{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 1fr;overflow:hidden}
+.metrics>div{padding:20px 22px;border-right:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.metrics>div:nth-child(3){background:#b5fbf3;color:#162d38}
+.metrics>div:nth-child(3) small{color:#1f4039}
+.metrics>div:last-child{border:0}
+.metrics strong{display:block;font-size:clamp(19px,2.05vw,26px);line-height:1.25;margin:6px 0;letter-spacing:-.025em}
+small,footer{font-size:13px;color:var(--muted)}
+.columns{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(315px,1fr);gap:18px;margin:18px 0;align-items:start}
+aside,section{padding:22px 24px}
+nav{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:-11px 0 18px}
+nav button{border:none;border-radius:0;border-bottom:3px solid transparent;padding:10px 2px 14px;color:var(--muted);font-size:15px}
+nav [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+h2{font-size:17px}
+form h2:not(:first-child),.scroll+h2{margin-top:22px}
+.line{background:#1b1e1f;padding:14px 16px;border-radius:10px;margin-top:12px;border:1px solid #1d2427}
+.line p,section>p{margin:6px 0;font-size:14px}
+.tag,em{display:inline-block;color:#b3fdef;background:#192d26;padding:3px 9px;border-radius:6px;font-size:13px;font-style:normal;font-weight:600}
+.warn,em{background:#2c1f0e;color:#f3b586}
+.line .moves,form .moves{margin-top:14px}
+.line button{padding:6px 13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0}
+.inline{align-items:end;margin:12px 0 22px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.inline label{flex:1 1 85px}
+.inline label:first-child{flex-grow:2;min-width:130px}
+.inline button{min-height:41px}
+.pair{display:flex;justify-content:space-between;gap:10px;margin:11px 0 0;font-size:14px}
+.pair span{color:var(--muted)}
+hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+hr+.pair:last-of-type{color:var(--accent);font-size:16px}
+.wide{width:100%;margin:16px 0 6px}
+.scroll{overflow:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+td,th{text-align:right;padding:10px;border-bottom:1px solid #1b2123}
+th{font-size:13px;font-weight:500;background:#1b1e1f;color:var(--muted)}
+tr>:first-child{text-align:left}
+.bottom tbody tr:nth-child(2){background:#18221f}
+.good{color:var(--accent)}.bad{color:#d87267}
+footer{text-align:center;padding:22px 0 32px}
+#note:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#c6e9ea;color:#162d38;padding:12px 20px;border-radius:8px;max-width:94%;width:max-content;pointer-events:none}
+#note.error:not(:empty){background:#d98981}
+#paper{display:none}
+@media(max-width:950px){.metrics{grid-template-columns:1fr 1fr}.metrics>div{padding:14px}.columns{grid-template-columns:1fr}aside,section{padding:18px}}
+@media(max-width:570px){.brand span{display:none}nav{gap:15px}nav button{font-size:14px}.metrics strong{font-size:18px}.metrics>div{padding:12px}.moves{gap:7px}.grid{grid-template-columns:1fr 1fr}.picker{width:100%}.toolbar{margin:14px 0}.inline label{flex-basis:70px}.scroll{margin-inline:-5px}td,th{padding:9px 7px}small{font-size:12px}}
+@media print{
+  #app,#note{display:none}
+  #paper{display:block}
+  :root{background:#162d38;font-size:10pt;color:#e4eef2}
+  h1{font-size:16pt}h2{font-size:12pt}
+  .scroll{overflow:visible;margin:8px 0}
+  td,th,small{font-size:9pt;white-space:normal;padding:4px;overflow-wrap:anywhere}
+  tr{break-inside:avoid}h2,.row{break-after:avoid}
+  @page{margin:13mm}
+}
+.sitebar,.guide{font:600 14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+.sitebar{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:4px max(3%,calc((100% - 1160px)/2));background:#cbdbe5;color:#162d38}
+.sitebar a{display:inline-flex;align-items:center;min-height:42px;color:#1e2d30;text-decoration:none;white-space:nowrap}
+.sitebar a:nth-child(3){margin-left:auto}
+.sitebar a[aria-current],.sitebar a:hover{color:#256a56;text-decoration:underline;text-underline-offset:6px}
+.guide{background:#192120;color:#c5e7eb;padding:0 max(3%,calc((100% - 1160px)/2));border:none;border-radius:0;margin:0}
+.guide summary,#exchange summary,.verifybox summary{cursor:pointer;padding:10px 0;min-height:42px;color:inherit}
+.guide p{margin:0;padding:0 0 14px;color:inherit;font-weight:400;max-width:84ch}
+.stage{border-left:4px solid #aafff9;background:#162d38;margin-bottom:16px;padding:14px 18px;overflow-wrap:anywhere}
+.stage p,#preview{margin-top:8px;display:block;color:#a4bac3;font-size:14px}
+.stage #exchange{color:#aefff4;font-weight:600;margin-top:4px}
+.stage a{color:inherit}
+.stage #exchange p{font-weight:400}
+#note{overflow-wrap:anywhere;max-width:94vw}
+input[type=file],.moves>*{max-width:100%;min-width:0}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #3f94c6;outline-offset:2px}
+@media (max-width:680px){
+.sitebar{gap:0 10px;justify-content:space-between}
+.sitebar a:nth-child(3){margin-left:0}
+.sitebar a{justify-content:center;flex:1 1 21%}
+.stage{padding:12px}
+.stage h2{font-size:16px}
+button{min-height:42px}
+input,select,textarea{font-size:16px}
+}
+@media print{.sitebar,.guide{display:none}}
+
+:root{color-scheme:dark}header,.sitebar,.metrics>div:nth-child(3),button.primary,button.solid,button[data-act=issue]:enabled{background:#0a4548;color:#ebfffa}.sitebar a,.sitebar a[aria-current],header span,.metrics>div:nth-child(3) small{color:#adf6df}.guide{background:#14383e;color:#d5edeb}}@media screen and (prefers-color-scheme:dark){header .offline,header svg{color:#adf6df}}button.primary:disabled{opacity:.58}</style></head><body data-pagefind-body><div class="sitebar" role="navigation" aria-label="维修工具"><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><a data-no-swup href="./index.html" aria-current="page">备件台</a><a data-no-swup href="./trace/index.html">拆机件</a><a data-no-swup href="./reconcile/index.html">联合对账</a><a data-no-swup href="./value/index.html">翻新估算</a><a data-no-swup href="./resale/index.html">寄售分账</a><a data-no-swup href="./close/index.html">月结</a></div><details class="guide"><summary>操作与原理　·　合成样例，离开前请导出</summary><p>默认打开待审批工单。批准迁移或选不追加，点批次与流水入库，再回用件管理添加需求、预留、领用。退件按最近分配批次回库，领齐可登记返修或完工。变更基础报价须重新审批。迁移追加按报价时薪的一半计，内部工时填合计。按原价核销可用库存后，在同页检查成本守恒。</p><p>仅在本页内存中演示。切换工具前请保存文件，通过文件选择器交接。只使用匿名模拟数据。金额按整数美分核算。</p></details>
+<div id="app"></div><div id="note" role="status"></div><article id="paper"></article>
+<noscript>请启用 JavaScript 以使用离线模拟工具。</noscript>
+<script type="module">
+const link0=(()=>{
+
+const need=(ok,msg)=>{if(!ok)throw Error(msg)}
+function exact(obj,fields){
+  const keys=fields.split(' ')
+  need(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.hasOwn(obj,k)),'匿名配件字段缺失或多余')
+}
+const rules={p1:['display','LCD'],p3:['memory','RAM']}
+function scopeOf(x){
+  if(!x)return null
+  exact(x,'schema caseId currency parts findings')
+  need(x.schema==='repair-intake/1'&&x.currency==='USD'&&x.caseId==='demo'&&Array.isArray(x.parts)&&Array.isArray(x.findings),'仅接收 demo 匿名 USD 交接单')
+  const f=x.findings
+  if(f.length===1&&['slow','boot','heat','network'].includes(f[0])&&x.parts.every(p=>['SSD','RAM','FAN','BAT'].includes(p?.sku)))return null
+  need(f.length>0&&f.length<=2&&new Set(f).size===f.length&&f.length===x.parts.length&&f.every(k=>['display','memory'].includes(k)),'发现项和匿名配件须逐一对应，仅支持显示与内存')
+  const seen=new Set()
+  let cents=0
+  const lines=x.parts.map((p,i)=>{
+    exact(p,'sku quantity unitCents')
+    const {sku,quantity,unitCents}=p
+    need(typeof sku==='string'&&Object.hasOwn(rules,sku)&&!seen.has(sku)&&f.includes(rules[sku][0]),'配件不在发现项范围内或重复')
+    seen.add(sku)
+    need(Number.isInteger(quantity)&&quantity>=1&&quantity<=99&&Number.isInteger(unitCents)&&unitCents>=0&&unitCents<=1000000,'数量限 1–99，单价限 0–1,000,000 整数美分')
+    cents+=quantity*unitCents
+    need(cents<=9999900,'合计超过 9,999,900 美分')
+    const [finding,target]=rules[sku]
+    return {line:i+1,sku,finding,target,quantity,unitCents}
+  })
+  return {lines,cents}
+}
+function netLots(s,o){
+  const lots=[]
+  for(const l of o.lines)for(const [batch,a] of Object.entries(l.alloc)){
+    if(!a.issued)continue
+    const b=s.batches.find(x=>x.id===batch)
+    need(b&&l.sku===b.sku,'库存批次不一致')
+    lots.push({batch,phase:l.phase,sku:b.sku,quantity:a.issued,unitCents:b.unit})
+  }
+  return lots
+}
+function qualify(w,i){
+  const scope=scopeOf(w.links[i].origin)
+  if(!scope)return null
+  const t=w.book.orders[i]
+  need(['completed','collected'].includes(t.stage)&&t.decision,'匿名配件须提供已审批完工的工作簿')
+  for(const q of [t.versions[0].input,t.input]){
+    need(q.parts==='known'&&q.partLow===scope.cents/100&&q.partHigh===scope.cents/100,'工单首版及当前配件报价须等于交接合计')
+  }
+  return scope
+}
+function matchLots(s,o,t,scope,splits){
+  need(o.stage==='completed'&&o.decision===t.decision,'库存须完工且审批决定一致')
+  const lots=netLots(s,o)
+  need(Array.isArray(splits)&&splits.length===lots.length&&lots.length,'请逐批人工分拆净领用件')
+  const totals=scope.lines.map(()=>0),rows=[],seen=new Set()
+  for(const m of splits){
+    exact(m,'line batch phase quantity')
+    const src=scope.lines.find(v=>v.line===m.line)
+    const lot=lots.find(v=>v.phase===m.phase&&v.batch===m.batch)
+    need(src&&lot&&!seen.has(lot),'未选来源行、重复或无净领用批次')
+    seen.add(lot)
+    need(src.target===lot.sku&&src.unitCents===lot.unitCents,'配件范围或批次原价不一致')
+    need(m.quantity===lot.quantity,'分拆件数须等于本阶段该批次净领用')
+    totals[m.line-1]+=m.quantity
+    rows.push({...lot,line:m.line,code:src.sku,finding:src.finding,cents:m.quantity*lot.unitCents})
+  }
+  need(scope.lines.every((v,i)=>totals[i]===v.quantity)&&rows.reduce((n,r)=>n+r.cents,0)===scope.cents,'分拆合计与交接行不一致')
+  return rows
+}
+
+return {scopeOf,netLots,qualify,matchLots}
+})();
+const {scopeOf}=link0;
+const unit0=(()=>{
+
+const issues = {
+  slow: ['运行缓慢', 'Slow performance', 25, 1, 1.5, 'speed'],
+  boot: ['无法开机', 'Startup failure', 40, 1, 2, 'power'],
+  heat: ['过热或异响', 'Heat or fan noise', 30, 0.5, 1.5, 'fan'],
+  network: ['网络故障', 'Network issues', 20, 0.5, 1, 'wifi']
+}
+
+function example(known = false) {
+  return { issue: 'slow', visit: 'onsite', miles: '5', parts: known ? 'known' : 'unknown',
+    partLow: known ? '55' : '', partHigh: known ? '85' : '', hoursLow: '1', hoursHigh: '1.5',
+    hourly: '80', dispatch: '15', perMile: '2',
+    fees: Object.fromEntries(Object.entries(issues).map(([id, value]) => [id, String(value[2])])) }
+}
+
+class InputError extends Error {
+  constructor(field, zh, en) {
+    super(en)
+    this.field = field
+    this.messages = [zh, en]
+  }
+}
+
+
+function decimal(value, key, max = 99999) {
+  if (!['string','number'].includes(typeof value) || !/^\d+(?:\.\d{1,2})?$/.test(String(value))
+      || Number(value) > max) {
+    throw new InputError(key, '请输入 0 到 ' + max + ' 之间的数字，最多两位小数。',
+      'Enter a number from 0 to ' + max + ' with up to two decimal places.')
+  }
+  return Math.round(Number(value) * 100)
+}
+
+function checkRange(low, high, field) {
+  if (high < low) throw new InputError(field, '上限不能低于下限。', 'Maximum must be at least the minimum.')
+}
+
+function calculate(s) {
+  if (!Object.hasOwn(issues, s.issue) || !['onsite','dropoff'].includes(s.visit)
+      || !['unknown','known','none'].includes(s.parts)) {
+    throw new InputError('issue', '请选择有效的维修选项。', 'Choose valid repair options.')
+  }
+  const onsite = s.visit === 'onsite'
+  const miles = onsite ? decimal(s.miles, 'miles', 100) : 0
+  let parts = null
+  if (s.parts === 'known') {
+    const low = decimal(s.partLow, 'partLow')
+    const high = decimal(s.partHigh, 'partHigh')
+    checkRange(low, high, 'partHigh')
+    parts = [low, high]
+  } else if (s.parts === 'none') parts = [0, 0]
+  const hours = [decimal(s.hoursLow, 'hoursLow', 100), decimal(s.hoursHigh, 'hoursHigh', 100)]
+  checkRange(...hours, 'hoursHigh')
+  const base = decimal(s.fees?.[s.issue], 'fee')
+  const hourly = decimal(s.hourly, 'hourly')
+  const dispatch = onsite ? decimal(s.dispatch, 'dispatch') : 0
+  const perMile = onsite ? decimal(s.perMile, 'perMile') : 0
+  const travel = dispatch + Math.round(miles * perMile / 100)
+  const labor = hours.map(h => Math.round(h * hourly / 100))
+  const subtotal = labor.map(cost => base + travel + cost)
+  const total = parts === null ? null : subtotal.map((cost,i) => cost + parts[i])
+  return {issue: s.issue, onsite, miles, base, hourly, dispatch, perMile, travel,
+    hours, labor, parts, noParts: s.parts === 'none', subtotal, total}
+}
+
+const currency = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', minimumFractionDigits:0, maximumFractionDigits:2})
+const money = cents => currency.format(cents / 100)
+const span = ([a,b], format) => a === b ? format(a) : format(a) + ' – ' + format(b)
+const amount = range => span(range, money)
+
+function items(q, lang) {
+  const t = (zh,en) => lang ? en : zh
+  return [
+    [t('故障检测','Diagnostics'), issues[q.issue][lang], money(q.base)],
+    [t('上门交通','Travel'), q.onsite
+      ? money(q.dispatch) + ' + ' + q.miles/100 + ' mi × ' + money(q.perMile) + '/mi'
+      : t('送修，无上门费','Drop-off'), money(q.travel)],
+    [t('维修工时','Labor'), span(q.hours, h => h/100) + ' h × ' + money(q.hourly) + '/h', amount(q.labor)],
+    [t('配件','Parts'), q.parts === null ? t('待确认，未计入小计','Pending, excluded from subtotal')
+      : q.noParts ? t('无需配件','No parts required') : t('手动输入的费用','Entered cost'), q.parts === null ? t('待定','TBD') : amount(q.parts)]
+  ]
+}
+
+const paperStyle = `
+  .paper{box-sizing:border-box;max-width:720px;margin:4vh auto;padding:32px;color:#142f32;font:16px/1.5 Arial,sans-serif}
+  .paper h1{font-size:31px;line-height:1.2;margin:32px 0 10px}
+  .paper table{width:100%;border-collapse:collapse;margin:28px 0;font-size:15px}
+  .paper th,.paper td{text-align:left;border-bottom:1px solid #bcc8c7;padding:13px 4px}
+  .paper tr>*:last-child{text-align:right}
+  .paper .sum{border-top:2px solid;padding-top:14px;font-size:20px}
+  .paper small{display:block;margin-top:32px}
+  @media(max-width:520px){.paper{padding:8px}.paper table{font-size:13px}}
+  @media print{.paper{margin:0 auto;padding:0;break-inside:avoid}}
+`
+
+function paper(q) {
+  return `<article class="paper" lang="en">
+    <b>BENCHSIDE &nbsp; / &nbsp; IRVINE, CA</b>
+    <h1>Computer repair estimate</h1>
+    Demo only · All prices are editable examples in USD.
+    <p>${issues[q.issue][1]} · ${q.onsite ? 'On-site service, one-way mileage' : 'Drop-off service'}</p>
+    <table><thead><tr><th>Service</th><th>Details</th><th>Amount</th></tr></thead>
+    <tbody>${items(q,1).map(row => '<tr>' + row.map(v => '<td>' + v + '</td>').join('') + '</tr>').join('')}</tbody></table>
+    <p class="sum"><strong>${q.total ? 'Estimated total' : 'Known subtotal'} &nbsp; ${amount(q.total ?? q.subtotal)}</strong></p>
+    ${q.total ? '' : '<p><b>Final total pending.</b> Parts cost is unknown and will be added after confirmation.</p>'}
+    <small>Fictional example for planning only. No appointment, payment or work authorization.</small>
+  </article>`
+}
+
+function englishFile(q) {
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Benchside | Repair estimate</title><style>${paperStyle}</style><body>${paper(q)}</body></html>`
+}
+
+return {issues,example,InputError,calculate,money,amount,items,paperStyle,paper,englishFile}
+})();
+const unit1=(()=>{
+const { calculate, example }=unit0;
+
+
+const catalog = { LCD:'显示组件', SSD:'固态硬盘', RAM:'内存条', FAN:'散热风扇', BAT:'电池' }
+const phases = ['初修','返修']
+const verbs = {create:'新建', receive:'入库', add:'增需', cut:'减需', reserve:'预留',
+  release:'释放', issue:'领用', back:'退件', price:'改价', rework:'登记返修'}
+
+function check(ok, message) {
+  if (!ok) throw Error(message)
+}
+function qty(n) {
+  check(Number.isInteger(n) && n > 0 && n <= 999, '件数须为 1 至 999 的整数')
+  return n
+}
+function units(value, max = 99999) {
+  const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value))
+  check(m && ['string','number'].includes(typeof value), '请输入非负数，最多两位小数')
+  const n = Number(m[1])*100 + Number((m[2] || '').padEnd(2,'0'))
+  check(n <= max*100, '数值上限为 ' + max)
+  return n
+}
+
+const defaults = {
+  hours:125, wage:3200, trip:800, risk:1000, redoHours:75, replacement:1200,
+  actualHours:50, shipping:1800, buy:12500, goal:5000, low:22000, mid:28000, high:34000
+}
+function validate(quote, costs) {
+  calculate(quote)
+  for (const key of Object.keys(defaults)) {
+    const max = ['hours','risk','redoHours','actualHours'].includes(key) ? 10000 : 9999900
+    check(Number.isInteger(costs[key]) && costs[key] >= 0 && costs[key] <= max, '成本或情景参数超出范围')
+  }
+  check(costs.low <= costs.mid && costs.mid <= costs.high, '成交价应满足保守 ≤ 基准 ≤ 乐观')
+}
+
+function balance(s, b) {
+  let reserved = 0, issued = 0
+  for (const o of s.orders) for (const line of o.lines) {
+    const a = line.alloc[b.id]
+    if (a) { reserved += a.reserved; issued += a.issued }
+  }
+  const onHand = b.qty - issued
+  return {reserved,issued,onHand,free:onHand-reserved}
+}
+function allocated(line, kind) {
+  return Object.values(line.alloc).reduce((n,a)=> n+a[kind],0)
+}
+function position(s, line) {
+  const reserved = allocated(line,'reserved'), issued = allocated(line,'issued')
+  const open = line.qty - reserved - issued
+  const free = s.batches.filter(b=>b.sku===line.sku).reduce((n,b)=>n+balance(s,b).free,0)
+  return {reserved,issued,open,free,short:Math.max(0,open-free)}
+}
+function overview(s, sku) {
+  const sum = {onHand:0,reserved:0,free:0,issued:0}
+  for (const b of s.batches.filter(b=>b.sku===sku)) {
+    const row = balance(s,b)
+    for (const k in sum) sum[k] += row[k]
+  }
+  const demand = s.orders.flatMap(o=>o.lines).filter(l=>l.sku===sku).reduce((n,l)=>n+l.qty,0)
+  return {...sum,short:Math.max(0,demand-sum.onHand-sum.issued)}
+}
+
+function empty() {
+  return {batches:[],orders:[],log:[]}
+}
+
+
+function apply(state, command) {
+  const {rev,type,order,sku,n} = command
+  check(rev === state.log.length,'操作已处理或页面已过期，请核对流水')
+  check(Object.hasOwn(verbs,type),'不支持的操作')
+  const s = structuredClone(state)
+  const e = {type,rev,parts:[]}
+  if (type === 'create') {
+    e.order = 'IRV-' + (101+s.orders.length)
+    s.orders.push({id:e.order,quote:example(command.known !== false), costs:{...defaults}, lines:[],phase:0})
+  } else if (type === 'receive') {
+    check(Object.hasOwn(catalog,sku),'请选择零件')
+    const unit = command.unit
+    check(Number.isInteger(unit) && unit >= 0 && unit <= 9999900, '批次单价无效')
+    const id = 'B'+String(s.batches.length+1).padStart(3,'0')
+    s.batches.push({id,sku,qty:qty(n),unit})
+    Object.assign(e,{sku,n,parts:[{id,n,unit}]})
+  } else {
+    const o = s.orders.find(x=>x.id===order)
+    check(o,'未找到工单')
+    e.order = order
+    if (type === 'price') {
+      const {quote,costs} = structuredClone(command)
+      validate(quote,costs)
+      check(quote.parts !== 'none' || !o.lines.some(l=>!l.phase), '仍有初修用件，请先退件、释放并减去需求')
+      check(!o.phase || o.lines.some(l=>!l.phase) || quote.parts==='none','纯人工初修已锁定，请保持无需配件')
+      Object.assign(o,{quote,costs})
+    } else if (type === 'rework') {
+      check(!o.phase,'已登记返修')
+      check(o.lines.every(l=>position(s,l).issued===l.qty) &&
+        (o.lines.length || o.quote.parts==='none'),'请先领齐初修零件，或将报价设为无需配件')
+      o.phase = 1
+    } else {
+      check(Object.hasOwn(catalog,sku),'请选择零件')
+      Object.assign(e,{sku,n:qty(n)})
+      let l = o.lines.find(x=>x.sku===sku && x.phase===o.phase)
+      if (type === 'add') {
+        check(o.phase || o.quote.parts!=='none','初修报价为无需配件，请先调整报价')
+        if (!l) {
+          l = {sku,phase:o.phase,qty:0,alloc:{}}
+          o.lines.push(l)
+        }
+        l.qty = qty(l.qty+n)
+      } else {
+        check(l,'当前阶段没有此用件需求')
+        const p = position(s,l)
+        if (type === 'cut') {
+          check(n<=p.open,'只能减去尚未预留的需求')
+          l.qty -= n
+          if (!l.qty) o.lines = o.lines.filter(x=>x!==l)
+        } else {
+          check(type!=='reserve' || n<=p.open,'超过未预留需求')
+          let left = n
+          const batches = s.batches.filter(b=>b.sku===sku)
+
+          if (type==='release' || type==='back') batches.reverse()
+          for (const b of batches) {
+            const a = l.alloc[b.id] ?? {reserved:0,issued:0}
+            const available = type==='reserve' ? balance(s,b).free : type==='back' ? a.issued : a.reserved
+            const take = Math.min(available,left)
+            if (!take) continue
+            if (type==='reserve') a.reserved += take
+            if (type==='release') a.reserved -= take
+            if (type==='issue') { a.reserved -= take; a.issued += take }
+            if (type==='back') a.issued -= take
+            l.alloc[b.id] = a
+            e.parts.push({id:b.id,n:take,unit:b.unit})
+            left -= take
+            if (!left) break
+          }
+          check(!left, type==='reserve'?'可用库存不足':type==='back'?'超过本单已领件数':'本单预留不足')
+        }
+      }
+    }
+    e.phase = o.phase
+  }
+  s.log.push(e)
+  return s
+}
+
+const round = (a,b,scale=100)=>Math.floor((a*b+scale/2)/scale)
+function report(s,o) {
+  const q = calculate(o.quote), c = o.costs
+  let issuedCost=0, reservedCost=0, short=0, pending=0
+  const lines = o.lines.map(l=>{
+    const p = position(s,l)
+    let cost=0, need=p.open
+    const detail=[]
+    for (const b of s.batches.filter(b=>b.sku===l.sku)) {
+      const {issued=0,reserved=0} = l.alloc[b.id] || {}
+      const planned = Math.min(need,balance(s,b).free)
+      need -= planned
+      if (!(issued+reserved+planned)) continue
+      detail.push({id:b.id,unit:b.unit,issued,reserved,planned})
+      issuedCost += issued*b.unit
+      reservedCost += reserved*b.unit
+      cost += (issued+reserved+planned)*b.unit
+    }
+    short += need
+    pending += l.qty-p.issued
+    return {...p,sku:l.sku,phase:l.phase,qty:l.qty,cost:need?null:cost,detail}
+  })
+  const missing = !q.noParts && !lines.some(l=>!l.phase)
+  const parts = short || missing ? null : lines.reduce((v,l)=>v+l.cost,0)
+  const labor = round(c.hours,c.wage)
+  const exposure = round(c.redoHours,c.wage)+c.replacement
+  const reserve = o.phase ? 0 : round(exposure,c.risk,10000)
+  const extra = o.phase ? round(c.actualHours,c.wage) : 0
+  const cost = parts===null ? null : parts+labor+c.trip+reserve+extra
+  const margin = cost===null || !q.total ? null : q.total.map(t=>t-cost)
+  const scenarios = ['low','mid','high'].map(key=>{
+    const sale = c[key]
+    if (cost===null) return {sale,limit:null,profit:null,gap:null,loss:null}
+    const net = sale-c.shipping-cost
+    const profit = net-c.buy
+    return {sale,limit:net-c.goal,profit,gap:Math.max(0,c.goal-profit),loss:Math.max(0,-profit)}
+  })
+  return {q,lines,issuedCost,reservedCost,short,missing,pending,parts,labor,exposure,reserve,extra,cost,margin,scenarios}
+}
+
+function demo() {
+  let s=empty()
+  const push = (type,fields={})=>{s=apply(s,{type,rev:s.log.length,...fields})}
+  for (const [sku,n,unit] of [['SSD',1,3450],['SSD',1,3900],['RAM',4,2150],['FAN',3,1275],['BAT',2,4100]]) {
+    push('receive',{sku,n,unit})
+  }
+  push('create')
+  push('create',{known:false})
+  const item = {order:'IRV-101',sku:'SSD',n:1}
+  for(const t of ['add','reserve','issue']) push(t,item)
+  push('add',{...item,order:'IRV-102',n:2})
+  push('reserve',{...item,order:'IRV-102'})
+  return s
+}
+
+return {catalog,phases,verbs,units,defaults,validate,balance,position,overview,empty,apply,report,demo}
+})();
+const unit2=(()=>{
+const { issues, money, amount }=unit0;
+const { catalog, phases, report }=unit1;
+
+
+
+const cash = n=>n===null?'待定':money(n)
+const range = pair=>pair===null?'待定':amount(pair)
+const names = ['保守','基准','乐观']
+const cap = n=>n!==null && n<0 ? '不可收购 · 差 '+money(-n) : cash(n)
+const reason = r=>r.missing?'请添加初修用件':r.short?'本单缺 '+r.short+' 件，成本待定':r.pending?'含待领 '+r.pending+' 件的预计成本':'所需用件已领齐'
+const table = (heads,rows)=>`<div class="scroll"><table><thead><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
+
+function scenarios(o,r) {
+  return `<div class="row"><h2>翻新收购测算</h2><small>模拟买价 ${cash(o.costs.buy)}　运费 ${cash(o.costs.shipping)}　目标毛利 ${cash(o.costs.goal)}</small></div>
+  ${table(['情景','转售价','最高收购价','按买价毛利','亏损额','距目标还差'],r.scenarios.map((a,i)=>[
+    names[i],cash(a.sale),'<strong>'+cap(a.limit)+'</strong>',
+    '<b class="'+(a.profit<0?'bad':'good')+'">'+cash(a.profit)+'</b>',cash(a.loss),cash(a.gap)]))}
+  <small>上限 = 转售价 − 维修成本 − 运费 − 目标毛利。若上限为负，显示零元购入时的目标缺口。</small>`
+}
+
+function detail(l) {
+  return l.detail.map(d=>d.id+' × '+cash(d.unit)+'（'+[d.issued?'领 '+d.issued:'',d.reserved?'留 '+d.reserved:'',d.planned?'预计 '+d.planned:''].filter(Boolean).join(' / ')+'）').join(' · ') || '暂无可分配批次'
+}
+
+function printView(o,r) {
+  const {q}=r, c=o.costs
+  return `<h1>备件台　维修毛利明细 · ${o.id}</h1>
+  <p>离线模拟 / USD · ${issues[q.issue][0]} · ${phases[o.phase]} · ${reason(r)} · 非交易凭证</p>
+  ${table(['收入项目','计价依据','金额'],[
+    ['检测',issues[q.issue][0],cash(q.base)],
+    ['交通',q.onsite?cash(q.dispatch)+' + '+q.miles/100+' mi × '+cash(q.perMile):'送修',cash(q.travel)],
+    ['维修工时',q.hours.map(h=>h/100).join('–')+' h × '+cash(q.hourly),range(q.labor)],
+    ['配件报价',q.noParts?'无需配件':q.parts?'模拟售价':'未计入小计',range(q.parts)],
+    ['已知小计','不含配件',range(q.subtotal)],['维修总价','含配件',range(q.total)]
+  ])}
+  <h2>用件与成本</h2>
+  ${table(['项目','明细','金额'],[
+    ...r.lines.map(l=>[phases[l.phase]+' · '+catalog[l.sku]+' × '+l.qty,detail(l)+(l.short?' 缺 '+l.short:''),cash(l.cost)]),
+    ['用件合计','已领 '+cash(r.issuedCost)+' / 已留 '+cash(r.reservedCost)+' / 其余按可用批次估算',cash(r.parts)],
+    ['内部人工',c.hours/100+' h × '+cash(c.wage),cash(r.labor)],
+    ['交通成本','内部支出',cash(c.trip)],
+    o.phase?['返修人工',c.actualHours/100+' h × '+cash(c.wage)+'，返修件已计入用件，准备金归零',cash(r.extra)]:
+      ['返修准备金',c.risk/100+'% × ('+c.redoHours/100+' h × '+cash(c.wage)+' + '+cash(c.replacement)+')',cash(r.reserve)],
+    ['维修成本','用件 + 人工 + 交通 + 返修',cash(r.cost)],['维修毛利','维修总价 − 维修成本',range(r.margin)]
+  ])}
+  ${scenarios(o,r)}<p>转售与接单为独立情景。未预留的库存仅供单笔试算，不构成承诺。</p>`
+}
+
+
+function csv(s) {
+  const head = ['sample','rework','short_qty','pending_qty','base','travel','labor_low','labor_high',
+    'parts_low','parts_high','subtotal_low','subtotal_high','total_low','total_high','issued_cost','reserved_cost',
+    'parts_cost','labor_cost','trip_cost','reserve','rework_labor','cost','margin_low','margin_high',
+    'shipping','buy','goal',...['low','mid','high'].flatMap(k=>['sale','limit','profit','loss','gap'].map(v=>k+'_'+v))]
+  const rows = s.orders.map((o,i)=>{
+    const r = report(s,o), q=r.q, c=o.costs
+    const pair = p=>p??[null,null]
+    const row = [i+1,o.phase,r.short,r.pending,q.base,q.travel,...q.labor,...pair(q.parts),...q.subtotal,
+      ...pair(q.total),r.issuedCost,r.reservedCost,r.parts,r.labor,c.trip,r.reserve,r.extra,r.cost,
+      ...pair(r.margin),c.shipping,c.buy,c.goal,...r.scenarios.flatMap(a=>[a.sale,a.limit,a.profit,a.loss,a.gap])]
+    if (!row.every(v=>v===null || Number.isSafeInteger(v))) throw Error('导出字段无效')
+    return row
+  })
+  return [head,...rows].map(row=>row.join(',')).join('\r\n')+'\r\n'
+}
+
+return {cash,range,names,cap,reason,table,scenarios,detail,printView,csv}
+})();
+const unit3=(()=>{
+const { issues, InputError }=unit0;
+const { apply, demo, overview, balance, report, phases, verbs, catalog, defaults, units }=unit1;
+const { cash, range, cap, reason, table, detail, csv, scenarios, printView }=unit2;
+
+
+
+
+const labels = {hours:'初修人工 h',wage:'内部时薪',trip:'交通成本',risk:'返修率 %',redoHours:'预计返修 h',
+  replacement:'预计返修件费',actualHours:'本次返修 h',shipping:'运费',buy:'模拟买价',goal:'目标毛利',
+  low:'保守转售价',mid:'基准转售价',high:'乐观转售价'}
+const fees = {fee:'检测费',hoursLow:'工时下限 h',hoursHigh:'工时上限 h',hourly:'报价时薪',
+  dispatch:'上门起步费',miles:'单程 mi',perMile:'每英里',partLow:'配件费下限',partHigh:'配件费上限'}
+const selectBox = (name,options,value)=>`<select name="${name}">${Object.entries(options).map(([k,v])=>
+  `<option value="${k}" ${k===value?'selected':''}>${v}</option>`).join('')}</select>`
+const field = (k,title,v)=>`<label>${title}<input name="${k}" value="${v}" inputmode="decimal" autocomplete="off"></label>`
+const countBox = '<label>件数<input name="n" value="1" type="number" min="1" max="999" required></label>'
+const explain = (k,amount,sub='')=>`<div class="pair"><span>${k}</span><b>${amount}</b></div>${sub?'<small>'+sub+'</small>':''}`
+const skuBox = '<label>零件'+selectBox('sku',catalog,'SSD')+'</label>'
+const move = (type,sku,n,title)=>`<button data-act="${type}" data-sku="${sku}" data-n="${n}" ${!n?'disabled':''}>${title}${n?' '+n:''}</button>`
+
+function work(o,r,s) {
+  const totals = Object.entries(catalog).map(([sku,title])=>{
+    const v=overview(s,sku)
+    return [title+' <small>'+sku+'</small>',v.onHand,v.reserved,v.issued,'<b>'+v.free+'</b>',v.short?'<em>缺 '+v.short+'</em>':'—']
+  })
+  const cards = r.lines.map(l=>{
+    const {qty,issued,reserved,short,sku,open,free}=l
+    return `<div class="line"><div class="row"><b>${catalog[sku]} · ${phases[l.phase]} × ${qty}</b>
+      <span class="tag ${short?'warn':''}">${short?'缺 '+short+' 件':issued===qty?'已领齐':'待领 '+(qty-issued)+' 件'}</span></div>
+      <p>预留 ${reserved}　已领 ${issued}　未预留 ${open}　·　成本 ${cash(l.cost)}</p>
+      <small>${detail(l)}</small>
+      ${l.phase===o.phase?`<div class="moves">
+        ${move('reserve',sku,Math.min(free,open),'预留')}${move('issue',sku,reserved,'领用')}
+        ${move('back',sku,issued?1:0,'退件')}${move('release',sku,reserved?1:0,'释放')}
+        ${move('cut',sku,open?1:0,'减需')}</div>`:'<small>　初修已锁定</small>'}</div>`
+  }).join('')
+  return `<div class="row"><h2>本单用件</h2><small>先预留，再领用 · 退件回原批次</small></div>
+    ${cards||'<p>暂无用件。按需添加零件，纯人工单可在计价中选「无需配件」。</p>'}
+    <form data-kind="add" class="inline">${skuBox}${countBox}<button class="primary">添加${phases[o.phase]}需求</button></form>
+    <div class="row"><h2>全库余量</h2><button data-tab="2">批次入库 →</button></div>
+    ${table(['零件','在库','已留','已领','可用','缺口'],totals)}
+    <small>在库含预留。缺口合并所有工单计算，未预留用件可能被其他工单占用。退件后仍保留需求，如不再需要请点「减需」。</small>`
+}
+
+function history(s) {
+  return `<h2>模拟批次入库</h2><form class="inline" data-kind="receive">${skuBox}${countBox}
+    ${field('unit','单价 USD','39.00')}<button class="primary">确认入库</button></form>
+    <h2>批次余额</h2>
+    ${table(['批次','零件','单价','入库','已领','已留','可用'],s.batches.map(b=>{
+      const a=balance(s,b)
+      return [b.id,b.sku,cash(b.unit),b.qty,a.issued,a.reserved,a.free]
+    }))}
+    <h2>操作流水</h2>
+    ${table(['序号','工单','操作','件数','批次 × 件数'],s.log.slice().reverse().map(e=>[
+      e.rev+1,e.order||'—',(phases[e.phase]||'')+({approve:'批准迁移',decline:'不追加',complete:'完工',vendor:'退供应商',writeoff:'报损核销'}[e.type]??verbs[e.type]),e.sku?e.sku+' × '+e.n:'—',
+      e.parts.map(p=>p.id+' × '+p.n).join(' / ')||'—'
+    ]))}`
+}
+
+function editor(o) {
+  const q=o.quote, c=o.costs
+  const costs = keys=>keys.split(' ').map(k=>field(k,labels[k],(c[k]/100).toFixed(2))).join('')
+  const fields = keys=>keys.split(' ').map(k=>field(k,fees[k],k==='fee'?q.fees[q.issue]:q[k])).join('')
+  return `<form data-kind="price">
+    <h2>维修报价 <small>沿用 维修估价 · USD</small></h2><div class="grid">
+    <label>故障${selectBox('issue',Object.fromEntries(Object.entries(issues).map(([k,v])=>[k,v[0]])),q.issue)}</label>
+    <label>方式${selectBox('visit',{onsite:'上门',dropoff:'送修'},q.visit)}</label>
+    ${fields('fee hoursLow hoursHigh hourly dispatch miles perMile')}
+    <label>配件报价${selectBox('parts',{known:'已知',unknown:'待确认',none:'无需配件'},q.parts)}</label>
+    ${fields('partLow partHigh')}</div>
+    <h2>内部成本与返修</h2><div class="grid">${costs('hours wage trip')}
+    ${costs(o.phase?'actualHours':'risk redoHours replacement')}</div>
+    <small>${o.phase?'登记返修后，按返修工时和返修用件计费。':'返修准备金 = 返修率 ×（预计返修工时 × 内部时薪 + 预计返修件费）'}</small>
+    <h2>独立转售情景</h2><div class="grid">${costs('buy shipping goal low mid high')}</div>
+    <div class="moves"><button class="primary">保存并重算</button><button type="button" data-act="cancel">取消修改</button></div></form>`
+}
+
+function summary(o,r) {
+  const c=o.costs, q=r.q
+  return `<h2>维修毛利明细</h2>
+    ${explain('检测 + 交通',cash(q.base)+' + '+cash(q.travel))}
+    ${explain('工时报价',range(q.labor))}
+    ${explain('配件报价',range(q.parts))}
+    ${explain('不含配件小计',range(q.subtotal))}
+    <hr>${explain('用件成本',cash(r.parts),'已领 '+cash(r.issuedCost)+' · 已留 '+cash(r.reservedCost))}
+    ${explain('初修人工',cash(r.labor),c.hours/100+' h × '+cash(c.wage))}
+    ${explain('交通成本',cash(c.trip))}
+    ${o.phase?explain('返修人工',cash(r.extra),c.actualHours/100+' h · 准备金已归零'):
+      explain('返修准备金',cash(r.reserve),c.risk/100+'% × '+cash(r.exposure))}
+    <hr>${explain('维修毛利',range(r.margin))}
+    ${!o.phase?`<button class="wide" data-act="rework" ${r.pending||r.missing?'disabled':''}>登记一次返修</button>
+    <small>领齐后可登记。将锁定初修用件，改按返修工时（默认 0.5 h）和追加用件核算。</small>`:
+    '<small>可在「计价参数」修改返修工时，在「用件管理」追加返修需求。</small>'}`
+}
+
+function screen(s,o,r,tab) {
+  const metric=(title,value,note)=>`<div><small>${title}</small><strong>${value}</strong><small>${note}</small></div>`
+  return `<header><div class="wrap row"><div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 9l13-7 13 7-13 7zM3 9v14l13 7 13-7V9M16 16v14M9 6l13 7v6"/></svg>备件台 <span>维修与库存</span></div>
+    <span class="offline">●　离线模拟　/　USD</span></div></header>
+    <main class="wrap"><div class="row toolbar"><div class="moves"><label class="picker">工单
+    ${selectBox('order',Object.fromEntries(s.orders.map(x=>[x.id,x.id+' · '+issues[x.quote.issue][0]])),o.id)}</label>
+    <span class="tag">${phases[o.phase]}</span><button data-act="create">＋ 新工单</button></div>
+    <div class="moves"><button data-act="csv">基础报价 CSV</button><button class="primary" data-act="print">打印明细</button></div></div>
+    <div class="metrics">
+    ${metric('维修总价',range(r.q.total),r.q.total?'含检测、交通、工时与配件':'配件报价待确认')}
+    ${metric('维修成本',cash(r.cost),reason(r))}
+    ${metric('维修毛利',range(r.margin),'总价减去内部成本')}
+    ${metric('基准最高收购价',cap(r.scenarios[1].limit),'独立转售 · 目标毛利 '+cash(o.costs.goal))}
+    </div>
+    <div class="columns"><section><nav>${['用件管理','计价参数','批次与流水'].map((v,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">${v}</button>`).join('')}</nav>
+    ${tab===0?work(o,r,s):tab===1?editor(o):history(s)}</section><aside>${summary(o,r)}</aside></div>
+    <section class="bottom">${scenarios(o,r)}</section>
+    <footer>全部为虚构价格与批次 · 仅本页内存，刷新恢复演示 · 不涉及交易或实际设备</footer></main>`
+}
+
+function readPrice(o,f) {
+  const quote=structuredClone(o.quote), costs={...o.costs}
+  for(const k of ['issue','visit','parts',...Object.keys(fees)]) {
+    if (k!=='fee' && Object.hasOwn(f,k)) quote[k]=f[k]
+  }
+  quote.fees[quote.issue]=f.fee
+  for(const k of Object.keys(defaults)) if (Object.hasOwn(f,k)) {
+    try {costs[k]=units(f[k],['hours','risk','redoHours','actualHours'].includes(k)?100:99999)}
+    catch(e){throw Error(labels[k]+' · '+e.message)}
+  }
+  return {quote,costs}
+}
+
+
+return {screen,readPrice}
+})();
+const unit4=(()=>{
+const {calculate, example}=unit0;
+
+
+const stages = ['received','diagnosis','approval','repairing','completed','collected']
+const ids = ['IRV-101','IRV-102']
+
+function newOrder(id) {
+  if (!ids.includes(id)) throw new RangeError('Unknown demo order')
+  return {id, stage:'received', decision:null, quote:calculate(example(id === ids[0]))}
+}
+
+function advance(order, action) {
+  if (action === 'reset') return newOrder(order.id)
+  switch (order.stage) {
+    case 'received':
+      if (action === 'diagnose') return {...order, stage:'diagnosis'}
+      break
+    case 'diagnosis':
+      if (action === 'review') return {...order, stage:'approval'}
+      break
+    case 'approval':
+      if (order.quote.total === null) {
+        if (action === 'resolve') return {...order, quote:calculate(example(true))}
+      } else if (action === 'approve' || action === 'decline') {
+        return {...order, stage:'repairing', decision:action}
+      }
+      break
+    case 'repairing':
+      if (action === 'complete') return {...order, stage:'completed'}
+      break
+    case 'completed':
+      if (action === 'collect') return {...order, stage:'collected'}
+      break
+  }
+
+  return order
+}
+
+function demos() {
+  return ids.map(id => advance(advance(newOrder(id),'diagnose'),'review'))
+}
+
+function pricing(order) {
+  const {quote, decision} = order
+  const extra = Math.round(quote.hourly / 2)
+  const approved = quote.total?.map(value => value + extra) ?? null
+  const selected = decision === 'approve'
+  return {
+    extra, approved, declined:quote.total,
+    added: selected ? extra : 0,
+    total: selected ? approved : quote.total
+  }
+}
+return {stages,ids,newOrder,advance,demos,pricing}
+})();
+const unit5=(()=>{
+const {calculate, example, issues}=unit0;
+const {advance, pricing}=unit4;
+
+
+
+const titles = {create:'收机建单',diagnose:'开始诊断',review:'提交待批',revise:'修改报价',
+  restore:'恢复报价',approve:'同意资料迁移',decline:'拒绝追加',withdraw:'撤回同意',complete:'完工',collect:'取机'}
+const statusNames = {received:'已收机',diagnosis:'诊断中',approval:'待批准',repairing:'维修中',completed:'待取机',collected:'已取机'}
+const empty = () => ({events:[],orders:[]})
+const limit = 2000000
+const json = JSON.stringify
+function ensure(ok, why='记录格式不正确') {
+  if (!ok) throw Error(why)
+}
+function fields(data, keys) {
+  ensure(data && typeof data === 'object' && !Array.isArray(data))
+  ensure(Object.keys(data).length === keys.length && keys.every(key=>Object.hasOwn(data,key)))
+}
+
+function sampleInput(known=true) {
+  const s = example(known)
+  return {issue:s.issue,visit:s.visit,miles:+s.miles,parts:s.parts,partLow:known ? +s.partLow : null,
+    partHigh:known ? +s.partHigh : null,hoursLow:+s.hoursLow,hoursHigh:+s.hoursHigh,hourly:+s.hourly}
+}
+
+function quoteFrom(data) {
+  const keys = Object.keys(sampleInput())
+  fields(data,keys)
+  const input = Object.fromEntries(keys.map(k=>[k,data[k]]))
+  ensure(typeof input.issue === 'string' && Object.hasOwn(issues,input.issue))
+  for (const k of ['miles','hoursLow','hoursHigh','hourly']) ensure(Number.isFinite(input[k]),'请输入有效数字')
+  ensure(input.visit === 'onsite' || input.miles === 0)
+  for (const k of ['partLow','partHigh']) {
+    ensure(input.parts === 'known' ? Number.isFinite(input[k]) : input[k] === null,'请填写配件价格范围')
+  }
+  const quote = calculate({...example(),...input})
+  return {input, quote}
+}
+
+function actions(order) {
+  switch (order.stage) {
+    case 'received': return ['diagnose']
+    case 'diagnosis': return ['review']
+    case 'approval': return order.quote.total === null ? [] : ['approve','decline']
+    case 'repairing': return order.decision === 'approve' ? ['withdraw','complete'] : ['complete']
+    case 'completed': return ['collect']
+    default: return []
+  }
+}
+const editable = order => !['completed','collected'].includes(order.stage)
+const findOrders = (book,stage='',query='') => book.orders.filter(o=>
+  (!stage || stage === o.stage) && ('IRV-'+o.id+' '+issues[o.input.issue].slice(0,2).join(' ')).toLowerCase().includes(query.trim().toLowerCase()))
+
+
+function applyEvent(book, raw) {
+  fields(raw,['seq','id','action','data','at'])
+  const {seq,id,action,at} = raw
+  let {data} = raw
+  ensure(seq === book.events.length+1 && seq <= 5000,'序号重复、缺失或记录超过上限')
+  ensure(Number.isSafeInteger(id) && id >= 101 && id <= 1100,'工单编号无效')
+  ensure(Number.isSafeInteger(at) && at >= 0 && at <= 8640000000000000)
+  ensure(typeof action === 'string' && Object.hasOwn(titles,action))
+  const prev = book.orders[id-101]
+  let order
+  if (action === 'create') {
+    ensure(!prev && id === book.orders.length+101,'工单重复或编号不连续')
+    order = {id,stage:'received',decision:null,versions:[],history:[],...quoteFrom(data)}
+    data = order.input
+  } else {
+    ensure(prev,'工单不存在')
+    order = {...prev}
+    if (action === 'restore' || action === 'revise') {
+      ensure(editable(prev),'完工后不可改价')
+      if (action === 'restore') ensure(Number.isInteger(data) && data>=1 && data<=prev.versions.length,'报价版本不存在')
+      const revised = quoteFrom(action === 'restore' ? prev.versions[data-1].input : data)
+      ensure(json(revised.input) !== json(prev.input),'基础报价没有变化')
+      if (action === 'revise') data = revised.input
+      Object.assign(order,revised,{decision:null})
+      if (prev.stage === 'repairing') order.stage = 'approval'
+    } else {
+      ensure(data === null && actions(prev).includes(action),'重复操作或当前状态不允许此操作')
+      if (action === 'withdraw') Object.assign(order,{decision:null,stage:'approval'})
+      else order = advance(order,action)
+    }
+  }
+  const event = {seq,id,action,data,at}
+  const price = pricing(order)
+  const changed = !prev || prev.quote !== order.quote || prev.decision !== order.decision
+  if (changed) order.versions.push({seq,input:order.input,quote:order.quote,decision:order.decision,price})
+  order.history.push({event,stage:order.stage,version:order.versions.length,price})
+  book.orders[id-101] = order
+  book.events.push(event)
+  return book
+}
+
+function change(book,id,action,data=null,at=Date.now()) {
+  const orders = book.orders.slice()
+  const old = orders[id-101]
+  if (old) orders[id-101] = {...old,versions:old.versions.slice(),history:old.history.slice()}
+  return applyEvent({orders,events:book.events.slice()},{seq:book.events.length+1,id,action,data,at})
+}
+
+function seed() {
+  let book = empty()
+  function add(id,action,data=null) {
+    book = change(book,id,action,data,Date.UTC(2026,11,15,17,book.events.length*5))
+  }
+  for (const [id,issue,steps] of [
+    [101,'slow',['diagnose','review']],[102,'boot',['diagnose','review']],
+    [103,'heat',['diagnose']],[104,'network',[]],
+    [105,'slow',['diagnose','review','approve','complete']]
+  ]) {
+    const input = sampleInput(id!==102)
+    input.issue = issue
+    input.hoursLow = issues[issue][3]
+    input.hoursHigh = issues[issue][4]
+    add(id,'create',input)
+    for (const step of steps) add(id,step)
+  }
+  return book
+}
+
+
+function checksum(events) {
+  let hash = 2166136261
+  for (const ch of json(events)) hash = Math.imul(hash ^ ch.charCodeAt(0),16777619)
+  return (hash>>>0).toString(16).padStart(8,'0')
+}
+function backup(book) {
+  return json({format:'benchside-ledger/1',events:book.events,check:checksum(book.events)})
+}
+function readBackup(text) {
+  ensure(typeof text === 'string' && text.length <= limit,'备份过大或无法读取')
+  let data
+  try {data = JSON.parse(text)} catch {throw Error('JSON 已损坏')}
+  fields(data,['format','events','check'])
+  ensure(data.format === 'benchside-ledger/1' && Array.isArray(data.events) && data.events.length <= 5000,'不支持的备份版本或记录数')
+  const book = data.events.reduce(applyEvent,empty())
+  ensure(checksum(book.events) === data.check,'备份校验失败')
+  return book
+}
+
+function importBackup(current,text,pristine=false) {
+  const candidate = readBackup(text)
+  ensure(candidate.events.length>0,'备份为空')
+  const same = current.events.every((event,i)=>json(event) === json(candidate.events[i]))
+  ensure(!(same && current.events.length === candidate.events.length),'重复备份，未导入')
+  ensure(pristine || same,'备份较旧或历史分叉。为保护当前台账已拒绝覆盖')
+  return candidate
+}
+
+function snapshot(book,id) {
+  const order = book.orders.find(o=>o.id===id)
+  ensure(order,'工单不存在')
+  const p = pricing(order)
+  return {id,stage:order.stage,decision:order.decision,version:order.versions.length,
+    subtotalCents:[...order.quote.subtotal],totalCents:p.total ? [...p.total] : null,
+    addedCents:p.added,actions:actions(order)}
+}
+return {titles,statusNames,empty,limit,sampleInput,actions,editable,findOrders,change,seed,backup,readBackup,importBackup,snapshot}
+})();
+const unit6=(()=>{
+const ledger=unit5;
+const stock=unit1;
+const {csv}=unit2;
+
+
+
+
+const maxBytes = 2000000
+const requireValue = (ok,why)=>{if(!ok) throw Error(why)}
+const int = (n,max=9999900)=>Number.isSafeInteger(n)&&n>=0&&n<=max
+const columns = csv(stock.empty()).trim().split(',')
+const fields = (obj,keys,where)=>{
+  requireValue(obj && typeof obj==='object' && !Array.isArray(obj) &&
+    Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k)),where+' 字段缺失或有多余字段')
+}
+function checked(text){
+  requireValue(typeof text==='string' && text.trim() && new TextEncoder().encode(text).length<=maxBytes,'请提供三份非空文本，每份最多 2 MB')
+  return text.replace(/^\uFEFF/,'')
+}
+
+
+function parseOnce(text){
+  let data
+  try {data=JSON.parse(text)} catch {throw Error('JSON 语法错误')}
+  const stack=[]
+  for(const [token] of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}]/g)){
+    if(token==='{') stack.push(new Set())
+    else if(token==='}') stack.pop()
+    else if(token.endsWith(':')){
+      const key=JSON.parse(token.slice(0,-1))
+      requireValue(!stack.at(-1).has(key),'JSON 存在重复字段，映射不明确')
+      stack.at(-1).add(key)
+    }
+  }
+  return data
+}
+
+function readRows(text){
+  const [head,...lines]=text.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n')
+  requireValue(head===columns.join(',') && lines.length>0 && lines.length<=500,'需要 备件台 原始 CSV 表头及 1–500 条记录')
+  const result=new Map()
+  for (const [i,line] of lines.entries()){
+    const cells=line.split(',')
+    requireValue(cells.length===columns.length,'CSV 第 '+(i+2)+' 行列数错误')
+    const row={}
+    for(const [j,key] of columns.entries()){
+      const v=cells[j]
+      requireValue(v==='' || (/^-?(?:0|[1-9]\d*)$/.test(v)&&int(Math.abs(Number(v)),1000000000000)),
+        'CSV 第 '+(i+2)+' 行 '+key+' 不是有效整数')
+      row[key]=v===''?null:Number(v)
+    }
+    requireValue(row.sample>0 && !result.has(row.sample),'CSV 行号缺失或重复')
+    result.set(row.sample,row)
+  }
+  return result
+}
+
+function commandKeys(c,label){
+  requireValue(c && typeof c.type==='string' && Object.hasOwn(stock.verbs,c.type),label+' 无效')
+  const payload={create: Object.hasOwn(c,'known')?['known']:[],receive:['sku','n','unit'],
+    price:['order','quote','costs'],rework:['order']}[c.type] ?? ['order','sku','n']
+  return ['type','rev',...payload]
+}
+function advanceStock(s,c){
+  const label='库存命令 #'+(s.log.length+1)
+  requireValue(s.log.length<500,'库存命令超过 500 条')
+  const keys=commandKeys(c,label)
+  fields(c,keys,label)
+  if(c.type==='create') requireValue(c.known===undefined || typeof c.known==='boolean',label+' 报价状态无效')
+  if(keys.includes('sku')) requireValue(typeof c.sku==='string' && Object.hasOwn(stock.catalog,c.sku),label+' SKU 无效')
+  if(c.type==='price'){
+    fields(c.costs,Object.keys(stock.defaults),label+' 成本')
+    requireValue(typeof c.quote?.issue==='string',label+' 故障无效')
+  }
+  try {return stock.apply(s,c)} catch(err){throw Error(label+' 无法重放 · '+err.message)}
+}
+function replay(commands){
+  requireValue(Array.isArray(commands) && commands.length>0 && commands.length<=500,'需提供 1–500 条库存命令')
+  return commands.reduce(advanceStock,stock.empty())
+}
+
+
+
+function recorder(){
+  const commands=[]
+  let state=stock.empty()
+  return {
+    apply(input){
+      const raw=Object.fromEntries(commandKeys(input,'库存命令').map(k=>[k,input[k]]))
+      const command=JSON.parse(JSON.stringify(raw))
+      const next=advanceStock(state,command)
+      commands.push(command)
+      state=next
+      return structuredClone(state)
+    },
+    bundle(links){
+      const proof=JSON.stringify({format:'x-returns/1',commands,links})
+      return {stock:csv(state),proof}
+    }
+  }
+}
+
+function checkLinks(book,s,rows,links){
+  requireValue(Array.isArray(links) && links.length===book.orders.length && links.length===rows.size &&
+    links.length===s.orders.length,'映射缺失或条数不一致，必须覆盖全部工单及库存行')
+  const ids=new Set(), samples=new Set()
+  const batches=new Map(s.batches.map(b=>[b.id,b]))
+  for(const [i,link] of links.entries()){
+    const label='映射 #'+(i+1)
+    fields(link,['ledgerId','seq','stockId','sample','hours','redoHours','moves'],label)
+    const {ledgerId,seq,stockId,sample,hours,redoHours,moves}=link
+    const order=book.orders.find(o=>o.id===ledgerId)
+    requireValue(order && rows.has(sample) && s.orders[sample-1]?.id===stockId,label+' 找不到精确的工单、库存单或 CSV 行')
+    requireValue(!ids.has(ledgerId)&&!samples.has(sample),label+' 重复或多对一映射')
+    ids.add(ledgerId); samples.add(sample)
+    requireValue(order.history.at(-1).event.seq===seq,label+' 工单事件版本已变化')
+    requireValue(int(hours,10000) && (redoHours===null || int(redoHours,10000)),label+' 工时无效')
+    requireValue(Array.isArray(moves) && moves.length<=1000,label+' 缺少领退凭据')
+    const seen=new Set()
+    for(const m of moves){
+      fields(m,['phase','sku','batch','unit','issued','returned'],label+' 领退')
+      const {phase,sku,batch,unit,issued,returned}=m
+      const key=phase+'|'+batch
+      requireValue(int(phase,1) && batches.has(batch) && batches.get(batch).sku===sku &&
+        (phase===0||redoHours!==null),label+' 阶段、批次或零件不匹配')
+      requireValue(!seen.has(key),label+' 同一阶段批次重复，请合计领退数')
+      seen.add(key)
+      requireValue(int(issued,499500)&&issued>0&&int(returned,issued)&&issued-returned<=batches.get(batch).qty&&int(unit),
+        label+' 领退件数或单价无效')
+    }
+  }
+}
+
+function movements(s,id){
+  const byBatch=new Map()
+  for(const event of s.log){
+    if(event.order!==id || !['issue','back'].includes(event.type)) continue
+    for(const p of event.parts){
+      const key=event.phase+'|'+p.id
+      const row=byBatch.get(key)??{phase:event.phase,sku:event.sku,batch:p.id,unit:p.unit,issued:0,returned:0,refs:[]}
+      row[event.type==='issue'?'issued':'returned']+=p.n
+      row.refs.push(event.rev+1)
+      byBatch.set(key,row)
+    }
+  }
+  return byBatch
+}
+
+const delta=(a,b)=>a===null||b===null?null:b-a
+const laborCost=(hours,wage)=>Math.floor((hours*wage+50)/100)
+function audit(book,s,source,recomputed,link){
+  const {ledgerId,stockId,sample,hours,redoHours}=link
+  const ticket=book.orders.find(o=>o.id===ledgerId)
+  const snap=ledger.snapshot(book,ledgerId)
+  const o=s.orders[sample-1], c=o.costs, r=stock.report(s,o)
+  const left=ticket.quote, right=r.q
+  const checks=[], pending=[]
+  function compare(key,a,b,unit='cent',group=0){
+    const changed=a!==b
+    const diff=unit==='flag'?null:delta(a,b)
+    checks.push({key,group,unit,left:a,right:b,diff,changed})
+  }
+  function pair(key,a,b,unit){
+    for(const i of [0,1]) compare(key+(i?'_high':'_low'),a?.[i]??null,b?.[i]??null,unit)
+  }
+  const csvChecks=[]
+  for(const key of columns){
+    if(recomputed[key]!==source[key]){
+      csvChecks.push(key)
+      compare('csv.'+key,recomputed[key],source[key],
+        key.endsWith('_qty')?'qty':key==='rework'?'flag':'cent')
+    }
+  }
+  compare('issue',left.issue,right.issue,'flag')
+  compare('onsite',+left.onsite,+right.onsite,'flag')
+  compare('partsMode',ticket.input.parts,o.quote.parts,'flag')
+  compare('miles',left.miles,right.miles,'mile')
+  for(const k of ['base','travel','hourly','dispatch','perMile']) compare(k,left[k],right[k])
+  pair('quotedHours',left.hours,right.hours,'hour')
+  pair('parts',left.parts,right.parts)
+  pair('labor',left.labor,right.labor)
+  pair('baseTotal',left.total,right.total)
+  pair('total',snap.totalCents,[source.total_low,source.total_high])
+  compare('rework',+(redoHours!==null),o.phase,'flag')
+  compare('hours',hours,c.hours,'hour')
+  compare('redoHours',redoHours,o.phase?c.actualHours:null,'hour')
+  const actual=movements(s,stockId)
+  const slips=new Map(link.moves.map(m=>[m.phase+'|'+m.batch,m]))
+  const batches=[]
+  let net=0
+  for(const k of new Set([...slips.keys(),...actual.keys()])){
+    const a=slips.get(k), b=actual.get(k), m=a??b
+    const group=batches.length+1
+    batches.push({phase:m.phase,batch:m.batch,sku:m.sku,refs:b?.refs??[]})
+    for(const key of ['issued','returned']) compare(key,a?.[key]??0,b?.[key]??0,'qty',group)
+    compare('unit',a?.unit??null,b?.unit??null,'cent',group)
+    const value=x=>x?(x.issued-x.returned)*x.unit:0
+    net+=value(a)
+    compare('net',value(a),value(b),'cent',group)
+  }
+  compare('issuedCost',net,source.issued_cost)
+  const baseLabor=laborCost(hours,c.wage), extra=laborCost(redoHours??0,c.wage)
+  const reserve=redoHours===null?Math.floor((r.exposure*c.risk+5000)/10000):0
+  compare('laborCost',baseLabor,source.labor_cost)
+  compare('extra',extra,source.rework_labor)
+  compare('reserve',reserve,source.reserve)
+  if(!['completed','collected'].includes(snap.stage)) pending.push('open')
+  if(!snap.totalCents || !r.q.total) pending.push('unknown')
+  if(r.missing) pending.push('missing')
+  if(r.short) pending.push('short')
+  if(r.pending) pending.push('unissued')
+  const full = !r.pending && !r.missing && !r.short
+  const cost=net+baseLabor+extra+c.trip+reserve
+  const expected=full && snap.totalCents ? snap.totalCents.map(v=>v-cost) : null
+  const observed=full && r.margin && source.margin_low!==null && source.margin_high!==null ?
+    [source.margin_low,source.margin_high] : null
+  if(full) compare('cost',cost,source.cost)
+  if(expected && observed) pair('margin',expected,observed)
+  const differences=checks.filter(x=>x.changed).length
+  return {ledgerId,stockId,sample,seq:link.seq,version:snap.version,stage:snap.stage,decision:snap.decision,
+    added:snap.addedCents,hoursAdded:snap.decision==='approve'?50:0,
+    batches,checks,pending,differences,expected,observed,short:r.short,unissued:r.pending,
+    wage:c.wage,trip:c.trip,csvDifferences:csvChecks.length,
+    status:differences?'diff':pending.length?'pending':'ok'}
+}
+
+function reconcile(ledgerText,stockText,evidenceText){
+  const raw=checked(ledgerText)
+  parseOnce(raw)
+  const book=ledger.readBackup(raw)
+  const rows=readRows(checked(stockText))
+  const proof=parseOnce(checked(evidenceText))
+  fields(proof,['format','commands','links'],'补充单')
+  requireValue(proof.format==='x-returns/1','补充单版本不支持')
+  const s=replay(proof.commands)
+  checkLinks(book,s,rows,proof.links)
+  const computed=readRows(csv(s))
+  const records=proof.links.map(link=>audit(book,s,rows.get(link.sample),computed.get(link.sample),link))
+  const counts=Object.fromEntries(['ok','diff','pending'].map(key=>[key,records.filter(r=>r.status===key).length]))
+  return {counts,records}
+}
+
+function redact(result){
+  return JSON.stringify({format:'x-returns-report/1',counts:result.counts,records:result.records.map((r,i)=>({
+    row:i+1,status:r.status,pending:r.pending,stage:r.stage,added:r.added,hoursAdded:r.hoursAdded,
+    expected:r.expected,observed:r.observed,wage:r.wage,trip:r.trip,short:r.short,unissued:r.unissued,
+    batches:r.batches.map(b=>({phase:b.phase,sku:b.sku})),
+    differences:r.checks.filter(x=>x.changed)
+  }))},null,2)
+}
+
+return {maxBytes,replay,recorder,reconcile,redact}
+})();
+const unit7=(()=>{
+const stock=unit1;
+const {csv}=unit2;
+const {example}=unit0;
+const {advance,pricing}=unit4;
+const ledger=unit5;
+const {replay,reconcile}=unit6;
+
+
+
+
+
+
+
+const check=(ok,msg)=>{if(!ok) throw Error(msg)}
+const keys=(o,names)=>check(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===names.length&&names.every(k=>Object.hasOwn(o,k)),'缺少字段或包含额外字段')
+const json=JSON.stringify
+const extra={approve:'批准迁移',decline:'不追加',complete:'完工',vendor:'退供应商',writeoff:'报损核销'}
+const labels={...stock.verbs,...extra}
+const blank=()=>({...stock.empty(),commands:[]})
+const fields={create:[],receive:['sku','n','unit'],price:['order','quote','costs'],rework:['order'],approve:['order'],decline:['order'],complete:['order'],vendor:['batch','n'],writeoff:['batch','n']}
+function command(type,rev,input){
+  check(typeof type==='string'&&Object.hasOwn(labels,type),'未知操作')
+  const names=fields[type]??['order','sku','n']
+  return {type,rev,...Object.fromEntries(names.map(k=>[k,input[k]]))}
+}
+function checkPrice({quote:q,costs}){
+  keys(q,Object.keys(example()))
+  keys(q.fees,Object.keys(example().fees))
+  keys(costs,Object.keys(stock.defaults))
+  check(typeof q.issue==='string','故障编码无效')
+  for(const k of Object.keys(q)){
+    if(!['issue','visit','parts','fees'].includes(k)){
+      check(typeof q[k]==='string'&&q[k].length<=10,'计价参数格式错误')
+      stock.units(q[k])
+    }
+  }
+  for(const v of Object.values(q.fees)){
+    check(typeof v==='string'&&v.length<=10,'费用格式错误')
+    stock.units(v)
+  }
+}
+function totals(s,o){
+  const r=stock.report(s,o)
+  const price=pricing({quote:r.q,decision:o.decision})
+  return {...r,q:{...r.q,total:price.total},added:price.added,margin:r.margin?.map(x=>x+price.added)??null}
+}
+function post(s,c){
+  const {type,rev,order,n,batch}=c
+  keys(c,Object.keys(command(type,rev,c)))
+  check(rev===s.log.length && rev<500,'流水已过期或达到 500 条上限')
+  check(rev||type==='create','首笔须为建单')
+  if(Object.hasOwn(c,'sku'))check(typeof c.sku==='string','零件编码无效')
+  if(type==='price')checkPrice(c)
+  const o=s.orders.find(x=>x.id===order)
+  if(Object.hasOwn(c,'order')){
+    check(o&&o.stage!=='completed','工单已完工或不存在')
+    if(!['price','approve','decline'].includes(type))check(o.stage==='repairing','请先决定是否追加迁移')
+  }
+  let next
+  if(Object.hasOwn(extra,type)){
+    next=structuredClone(s)
+    const row={type,rev,parts:[]}
+    if(['vendor','writeoff'].includes(type)){
+      const b=next.batches.find(v=>v.id===batch)
+      check(b&&Number.isInteger(n)&&n>0&&n<=stock.balance(next,b).free,'仅可退回或核销可用库存，请检查批次与数量')
+      b.qty-=n
+      Object.assign(row,{sku:b.sku,n,parts:[{id:b.id,n,unit:b.unit}]})
+    }else{
+      const r=stock.report(s,o)
+      if(type==='complete')check(!r.pending&&!r.missing&&r.q.total,'请确认报价并领齐零件后再完工')
+      const before={stage:o.stage,decision:o.decision,quote:r.q}
+      const after=advance(before,type)
+      check(before!==after,'需确认报价，不能重复审批或完工')
+      Object.assign(next.orders.find(x=>x.id===order),{stage:after.stage,decision:after.decision})
+      row.order=order
+    }
+    next.log.push(row)
+  }else{
+    next=stock.apply(s,c)
+    if(type==='create')Object.assign(next.orders.at(-1),{stage:'approval',decision:null})
+    if(type==='price'&&json(o.quote)!==json(c.quote)){
+      Object.assign(next.orders.find(x=>x.id===order),{stage:'approval',decision:null})
+    }
+  }
+  next.commands.push(structuredClone(c))
+  return next
+}
+const start=()=>post(blank(),command('create',0,{}))
+function balanceSheet(s){
+  const total={received:0,onHand:0,issued:0,vendor:0,writeoff:0}
+  const rows=s.batches.map(b=>{
+    const a=stock.balance(s,b),count={received:0,onHand:a.onHand,issued:a.issued,vendor:0,writeoff:0}
+    for(const e of s.log)if(['receive','vendor','writeoff'].includes(e.type)&&e.parts[0].id===b.id)count[e.type==='receive'?'received':e.type]+=e.n
+    check(count.received===a.onHand+a.issued+count.vendor+count.writeoff&&a.free>=0,'批次数量不守恒')
+    for(const k in total)total[k]+=count[k]*b.unit
+    return {batch:b.id,unit:b.unit,...count}
+  })
+  return {rows,total}
+}
+function backup(s){
+  return json({schema:'stock-workflow/1',commands:s.commands,sheet:balanceSheet(s),summary:s.orders.map(o=>{
+    const r=totals(s,o)
+    return {stage:o.stage,decision:o.decision,cost:r.cost,total:r.q.total,margin:r.margin}
+  })})
+}
+function parse(text,limit){
+  check(typeof text==='string'&&new TextEncoder().encode(text).length<=limit,'文件过大')
+  let v
+  try{v=JSON.parse(text)}catch{throw Error('JSON 格式无效')}
+  const maps=[]
+  for(const [token] of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}]/g)){
+    if(token==='{')maps.push(new Set())
+    else if(token==='}')maps.pop()
+    else if(token.endsWith(':')){
+      const key=JSON.parse(token.slice(0,-1))
+      check(!maps.at(-1).has(key),'JSON 重复字段')
+      maps.at(-1).add(key)
+    }
+  }
+  return v
+}
+function restore(text){
+  const v=parse(text,1000000)
+  keys(v,['schema','commands','sheet','summary'])
+  check(v.schema==='stock-workflow/1'&&Array.isArray(v.commands)&&v.commands.length>0&&v.commands.length<=500,'流水版本或长度无效')
+  const s=v.commands.reduce(post,blank())
+  const expected=JSON.parse(backup(s))
+  check(json(expected.sheet)===json(v.sheet)&&json(expected.summary)===json(v.summary),'重算与备份不一致')
+  return s
+}
+function readIntake(text){
+  const x=parse(text,65536)
+  for(const [token] of text.matchAll(/"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g))
+    if(!token.startsWith('"'))check(/^\d+$/.test(token),'件数与单价请用非负整数')
+  if(scopeOf(x))return x
+  keys(x,['schema','caseId','findings','parts','currency'])
+  check(x.schema==='repair-intake/1'&&x.caseId==='demo'&&x.currency==='USD'&&Array.isArray(x.findings)&&x.findings.length===1&&['display','slow','boot','heat','network'].includes(x.findings[0]),'仅支持匿名演示单与已知故障代码')
+  check(Array.isArray(x.parts)&&x.parts.length>0&&x.parts.length<=128,'无净领用件或超过 128 行')
+  const seen=new Set()
+  for(const p of x.parts){
+    keys(p,['sku','quantity','unitCents'])
+    check(['p1','SSD','RAM','FAN','BAT'].includes(p.sku)&&Number.isInteger(p.quantity)&&p.quantity>0&&p.quantity<=1998&&Number.isInteger(p.unitCents)&&p.unitCents>=0&&p.unitCents<=9999900,'零件或金额错误')
+    const key=p.sku+'-'+p.unitCents
+    check(!seen.has(key),'重复零件单价行')
+    seen.add(key)
+  }
+  check(x.parts.reduce((n,p)=>n+p.quantity*p.unitCents,0)<=9999900,'零件合计超过接收上限 99,999 USD')
+  return x
+}
+function intake(s,o){
+  check(!o.lines.some(l=>l.sku==='LCD'),'显示件请在月结逐批映射后下载原交接单')
+  const parts=new Map()
+  for(const l of stock.report(s,o).lines)for(const b of l.detail)if(b.issued){
+    const k=l.sku+'-'+b.unit
+    const p=parts.get(k)??{sku:l.sku,quantity:0,unitCents:b.unit}
+    p.quantity+=b.issued
+    parts.set(k,p)
+  }
+  return readIntake(json({schema:'repair-intake/1',caseId:'demo',findings:[o.quote.issue],parts:[...parts.values()],currency:'USD'}))
+}
+
+
+function bundle(s){
+  check(!s.batches.some(b=>b.sku==='LCD'),'显示件请保存完整流水并使用月结，旧三件套不支持显示件')
+  const commands=s.commands.filter(c=>Object.hasOwn(stock.verbs,c.type)).map((c,rev)=>({...c,rev}))
+  const stockText=csv(s), projected=replay(commands)
+  const movesOnly=t=>t.log.filter(e=>['issue','back','reserve','release'].includes(e.type)).map(e=>e.parts)
+  check(csv(projected)===stockText&&json(movesOnly(s))===json(movesOnly(projected)),'退供或核销改变原版分配，无法无损生成工单凭据。请导出完整流水')
+  let book=ledger.empty()
+  const links=s.orders.map((o,i)=>{
+    const id=101+i,q=o.quote
+    const step=(action,data=null)=>{book=ledger.change(book,id,action,data,Date.UTC(2026,11,1)+book.events.length)}
+    step('create',{issue:q.issue,visit:q.visit,miles:q.visit==='onsite'?+q.miles:0,parts:q.parts,partLow:q.parts==='known'?+q.partLow:null,partHigh:q.parts==='known'?+q.partHigh:null,hoursLow:+q.hoursLow,hoursHigh:+q.hoursHigh,hourly:+q.hourly})
+    step('diagnose');step('review')
+    if(o.decision)step(o.decision)
+    if(o.stage==='completed')step('complete')
+    const moves=new Map()
+    for(const e of s.log)if(e.order===o.id&&['issue','back'].includes(e.type))for(const p of e.parts){
+      const key=e.phase+'-'+p.id
+      const m=moves.get(key)??{phase:e.phase,sku:e.sku,batch:p.id,unit:p.unit,issued:0,returned:0}
+      m[e.type==='issue'?'issued':'returned']+=p.n
+      moves.set(key,m)
+    }
+    return {ledgerId:id,seq:book.events.length,stockId:o.id,sample:i+1,hours:o.costs.hours,redoHours:o.phase?o.costs.actualHours:null,moves:[...moves.values()]}
+  })
+  const files={ledger:ledger.backup(book),stock:stockText,proof:json({format:'x-returns/1',commands,links})}
+  reconcile(files.ledger,files.stock,files.proof)
+  return files
+}
+
+return {labels,blank,command,totals,post,start,balanceSheet,backup,restore,readIntake,intake,bundle}
+})();
+const unit8=(()=>{
+const {screen,readPrice}=unit3;
+const {cash,table,printView,csv}=unit2;
+const {units,balance}=unit1;
+const {issues}=unit0;
+const {start,command,post,totals,backup,restore,readIntake,intake,bundle,labels,balanceSheet}=unit7;
+
+
+
+
+
+
+const button=(key,label,style='')=>`<button data-act="${key}" class="${style}">${label}</button>`
+function workflow(s,o,r){
+  const pending=o.stage==='approval',done=o.stage==='completed'
+  const title=pending?'待审批':done?'已完工 · 用件锁定':'维修中'
+  const transfer=pending?'可选迁移 +'+cash(Math.round(r.q.hourly/2)):o.decision==='approve'?'迁移已批准 +'+cash(r.added):'无追加费用'
+  const prompt=pending?'确认迁移选项后，在批次与流水中入库，再添加需求。':done?'可导出净领用清单，或在批次与流水中核销其他可用件。':r.missing?'请入库并添加初修需求，或在计价参数中设为无需配件。':r.pending?'还需领用 '+r.pending+' 件。预留后点领用，退件会恢复原成本。':'领用已齐，可以登记返修或完工。'
+  return `<div class="stage"><div class="row"><h2>${title}　·　${transfer}</h2><div class="moves">
+    ${pending?button('approve','批准迁移','primary')+button('decline','不追加迁移'):done?'':button('complete','完工','primary')}
+    ${button('intake','交接零件 JSON')}</div></div><p>${prompt}</p>
+    <details id="exchange"><summary>保存与回读 · 匿名交接 · 导出对账三件套</summary>
+    <div class="moves">${button('save','保存完整流水')}<label>回读并替换本页流水，或预览交接单<input id="load" type="file" accept=".json"></label>
+    <a href="./intake.json" download="intake.json">下载交接样例</a></div>
+    <p>显示与内存支持组合预览。匿名代号不自动入账，涉及显示件请保存完整流水，旧三件套不含显示件。</p><output id="preview"></output>
+    <p>只传模拟单。零件按现有净领用和单价合并，已退件不计，使用固定匿名编号 demo。样例为显示故障和一件 p1。交接单只预览，不入库。流水限 1 MB，交接单限 64 KiB。</p>
+    <div class="moves">${button('ledger','工单 JSON')}${button('stock','库存 CSV')}${button('proof','映射凭据 JSON')}<a href="./reconcile/index.html">到联合对账 →</a></div>
+    <p>请在同一流水版本下载三份文件。工单按当前快照和标准费率重建。库存 CSV 只含基础报价，批准的迁移费或自定义费率将产生可核对差额。凭据来自同一套模拟流水，供核验重放使用。退供与核销只随完整流水保存。显示组件选 LCD，内存选 RAM。组合单在<a href="./close/index.html#joint">月结</a>导入完整流水与工作簿，逐批选交接行。</p></details></div>`
+}
+function adjustments(s){
+  const {total,rows}=balanceSheet(s)
+  const options=s.batches.map(b=>`<option value="${b.id}">${b.id} · ${b.sku} · 可用 ${balance(s,b).free}</option>`).join('')
+  return `<h2>退货与报损</h2><p>已领件请先在用件管理中退件。已预留件需先释放。</p>
+    ${options?`<form class="inline" data-kind="adjust"><label>原批次<select name="batch">${options}</select></label>
+    <label>去向<select name="kind"><option value="vendor">退供应商</option><option value="writeoff">报损核销</option></select></label>
+    <label>件数<input type="number" name="n" min="1" max="999" required value="1"></label><button>确认出库</button></form>`:'<p>请先入库。</p>'}
+    <h2>批次成本核对</h2>
+    ${table(['批次','原入库','在库','净领','退供','核销'],[...rows.map(x=>[x.batch,x.received,x.onHand,x.issued,x.vendor,x.writeoff]),['金额',...Object.values(total).map(cash)]])}
+    <small>原入库 = 在库 + 净领 + 退供 + 核销。报损按原价单列，不分摊至维修工单。</small>`
+}
+function mount(){
+  let s=start(),id=s.orders[0].id,tab=0,dirty=false,request=0,timer
+  const el=k=>document.getElementById(k),root=el('app'),current=()=>s.orders.find(x=>x.id===id)
+  function note(text,error=false){
+    clearTimeout(timer)
+    el('note').textContent=text
+    el('note').className=error?'error':''
+    timer=setTimeout(()=>el('note').textContent='',6500)
+  }
+  const fail=e=>note(e.messages?.[0]||e.message,true)
+  function toggle(form){
+    const f=form.elements
+    for(const k of ['miles','dispatch','perMile']) f[k].disabled=f.visit.value!=='onsite'
+    for(const k of ['partLow','partHigh']) f[k].disabled=f.parts.value!=='known'
+  }
+  function draw(focus){
+    const o=current(),r=totals(s,o)
+    let html=screen(s,o,r,tab).replace('<div class="metrics">',workflow(s,o,r)+'<div class="metrics">')
+    if(tab===2)html=html.replace('<h2>批次余额</h2>',adjustments(s)+'<h2>批次余额</h2>').replace('<th>入库</th>','<th>入库净额</th>')
+    root.innerHTML=html
+    el('paper').innerHTML=printView(o,r)+'<p>总价含迁移追加 '+cash(r.added)+'，内部人工使用填写的合计工时。</p>'
+    if(tab===1)toggle(root.querySelector('[data-kind=price]'))
+    if(o.stage!=='repairing'){
+      for(const x of root.querySelectorAll('.line button,[data-kind=add] button,[data-act=rework]'))x.disabled=true
+      if(o.stage==='completed')for(const x of root.querySelectorAll('[data-kind=price] :is(input,select,button)'))x.disabled=true
+    }
+    dirty=false
+    if(focus)root.querySelector(focus)?.focus({preventScroll:true})
+  }
+  function run(type,fields={}){
+    s=post(s,command(type,s.log.length,{order:id,...fields}))
+    if(type==='create'){id=s.orders.at(-1).id;tab=0}
+    if(['price','rework'].includes(type))tab=0
+    draw('[data-tab="'+tab+'"][aria-pressed]')
+    note(labels[type]+'已记录 · #'+s.log.length)
+  }
+  function save(name,data){
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'}))
+    a.download=name;a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+  }
+  function guard(){
+    if(dirty)throw Error('请先保存计价参数或取消修改')
+  }
+  root.oninput=e=>{if(e.target.form?.dataset.kind==='price')dirty=true}
+  root.onchange=async e=>{
+    const t=e.target
+    try{
+      if(t.name==='order'){guard();id=t.value;tab=0;draw()}
+      if(t.form?.dataset.kind==='price'){
+        const f=t.form.elements
+        if(t.name==='issue'){
+          f.fee.value=current().quote.fees[t.value]
+          f.hoursLow.value=issues[t.value][3];f.hoursHigh.value=issues[t.value][4]
+        }
+        toggle(t.form)
+      }
+      if(t.id==='load'&&t.files[0]){
+        guard()
+        const token=++request,file=t.files[0]
+        t.value=''
+        if(file.size>1000000)throw Error('超过 1 MB')
+        const text=await file.text()
+        if(token!==request||!root.contains(t))return
+        guard()
+        if(/"repair-intake\/1"/.test(text)){
+          const x=readIntake(text)
+          el('preview').textContent='只读预览 · '+x.findings.join(' + ')+' · '+x.parts.map(p=>p.sku+' × '+p.quantity+' @ '+cash(p.unitCents)).join(' / ')+' · 合计 '+cash(x.parts.reduce((v,p)=>v+p.quantity*p.unitCents,0))
+          note('匿名零件已核验，未改库存')
+        }else{
+          const next=restore(text)
+          s=next;id=s.orders[0].id;tab=0;draw();note('已重放并核对 '+s.log.length+' 条流水')
+        }
+      }
+    }catch(err){if(t.name==='order')t.value=id;fail(err)}
+  }
+  root.onsubmit=e=>{
+    e.preventDefault()
+    const form=e.target,k=form.dataset.kind
+    try{
+      const f=Object.fromEntries(new FormData(form))
+      if(k==='price')return run(k,readPrice(current(),f))
+      if(k==='adjust')return run(f.kind,{batch:f.batch,n:+f.n})
+      run(k,{sku:f.sku,n:+f.n,unit:k==='receive'?units(f.unit):0})
+    }catch(err){fail(err)}
+  }
+  root.onclick=e=>{
+    const btn=e.target.closest('button')
+    if(!btn||!root.contains(btn))return
+    if(e.detail>1){e.preventDefault();return}
+    const {act,tab:next,sku,n}=btn.dataset
+    if(!act&&next===undefined)return
+    try{
+      if(act==='cancel')return draw()
+      guard()
+      if(next!==undefined){tab=+next;return draw('[aria-pressed="true"]')}
+      if(act==='print')return window.print()
+      if(act==='csv')return save('base-cents.csv',csv(s))
+      if(act==='save')return save('workflow.json',backup(s))
+      if(act==='intake')return save('repair-intake.json',JSON.stringify(intake(s,current()),null,2))
+      if(['ledger','stock','proof'].includes(act))return save(act+(act==='stock'?'.csv':'.json'),bundle(s)[act])
+      run(act,{sku,n:+n})
+    }catch(err){fail(err)}
+  }
+  draw()
+}
+
+return {mount}
+})();
+unit8.mount()
+</script></body></html>

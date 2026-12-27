@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>供电时序推理台 · SoraMax</title><link rel="stylesheet" href="style.css">
+<script src="core.js" defer></script><script src="app.js" defer></script>
+<link rel="stylesheet" href="../shell.css"></head>
+<body data-pagefind-body><nav aria-label="Product navigation"><a href="../index.html">诊断工作台</a> <a href="/projects/" data-no-swup>Projects</a> <a href="/tools/" data-no-swup>Tools</a></nav><main>
+<header><a class="brand" href="./index.html">SoraMax / EE LAB</a><span class="badge">教学模型 · 离线</span></header>
+<section class="intro"><div><p class="eyebrow">POWER SEQUENCE WORKBENCH</p><h1>从一个异常边沿，<br>追踪整条供电链。</h1><p>观察 EN、VOUT 与 PGOOD 的先后关系。注入时序变化，对照原始波形，区分首个异常、可能传播与尚无法确定的原因。</p></div><aside><strong id="provenance">仿真样例</strong><p>VOUT 为阈值化 0/1 信号。模型限定单次单调上电窗口，关闭电源及模拟电压爬升不在此模型中。</p><small>不连接仪器 · 不进行真实硬件控制</small></aside></section>
+<section class="workspace">
+<aside class="controls panel"><h2>实验设置</h2><label>目标电源轨<select id="rail"></select></label><label>信号<select id="signal"><option>VOUT</option><option>EN</option><option>PGOOD</option></select></label><label>注入类型<select id="type"><option value="delay">延迟</option><option value="early">提前</option><option value="jitter">抖动 / 一次低脉冲</option></select></label><label>偏移 / 脉冲宽度（ms）<input id="amount" type="number" min="0.000001" step="0.000001" value="3"></label><button id="apply" class="primary">应用注入</button><button id="reset">恢复导入基线</button><p class="hint">每次从基线计算。抖动在第一个上升沿后插入低脉冲，宽度与间隔均使用输入值。</p><div class="divider"></div><button id="export">导出当前 JSON</button><button id="test-export">导出回归案例</button><button id="sample">加载内置样例</button></aside>
+<div class="analysis"><div id="error" role="alert" hidden></div><section class="panel wave-panel"><div class="section-head"><h2>波形对照</h2><span>虚线 · 基线　实线 · 当前</span></div><div id="wave-scroll"><div id="waves"></div></div><label class="cursor-label">共同游标 <output id="cursor-label">0 ms</output><input id="cursor" type="range" min="0" max="24" step="0.000001" value="0"></label><p class="hint">点击波形或拖动游标读取所有信号。点击异常卡片定位到对应时刻。</p><div id="values" class="values"></div></section>
+<section class="panel"><div class="section-head"><h2>推理结果</h2><span id="status" aria-live="polite"></span></div><div id="first"></div><h3>传播影响</h3><div id="impact"></div><h3>多解与验证方向</h3><div id="hypotheses"></div><details><summary>全部异常与捕获边界</summary><div id="all"></div></details></section></div></section>
+<section class="panel input-panel"><div class="section-head"><h2>波形与依赖表</h2><label class="file-label">导入公开 JSON<input id="file" type="file" accept=".json,application/json"></label></div><p class="hint">仅导入自造或已公开材料。文件留在浏览器内存中，未知字段丢弃。实测材料标记为提交者声明，注入后自动转为仿真。</p><textarea id="input" rows="13" spellcheck="false" aria-label="波形及依赖 JSON"></textarea><button id="import" class="primary">校验并载入 JSON</button><div id="dependencies"></div></section>
+<footer>首个异常是本模型最早可观察到的约束违反，不等同于已确认根因。传播图表示结构上的可能影响，未自动生成下游波形。</footer>
+</main></body></html>

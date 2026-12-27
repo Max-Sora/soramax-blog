@@ -1,0 +1,62 @@
+*{box-sizing:border-box}
+nav.site{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 3.4vw;background:#0d2939;color:#bde3e9;font:14px/1.4 "Segoe UI","Microsoft YaHei",sans-serif}
+.site a{display:inline-flex;align-items:center;min-height:36px;text-decoration:none;color:inherit;border-radius:6px;padding:6px 10px}
+.site a:hover,.site a:focus-visible,.site a[aria-current]{color:white;background:#225266}
+.site a:nth-child(3){margin-left:auto;color:#72e7d1;font-weight:700}
+button,select{min-height:36px;max-width:100%}
+input,textarea{max-width:100%;min-width:0}
+:focus-visible{outline:3px solid #ee9540;outline-offset:2px}
+.config{padding:16px 18px}
+.config form{display:grid;grid-template-columns:1.45fr repeat(6,1fr) 1.2fr;gap:12px;align-items:end}
+.config label{display:grid;gap:5px;color:#466073;min-width:0;font-size:13px}
+.config input,.config select,.guide input,textarea{border:1px solid #bbcbd7;background:#f8fbfc;border-radius:6px;font:15px/1.25 Consolas,monospace;padding:9px;color:#143247;width:100%}
+.guide input{width:80px}
+.config button,.guide button{min-height:39px}
+.config .minor button{font-size:13px;min-height:32px;padding:5px 10px}
+.minor{margin-top:12px}
+#fitInfo,#feedback,#eeId{font:13px/1.5 Consolas,monospace;color:#006860;overflow-wrap:anywhere}
+#fitInfo{margin-right:auto}
+#editor{margin-top:12px}
+#failure{padding:10px;margin:10px 0;background:#ffe3dd;color:#82280c;overflow-wrap:anywhere}
+.guide{margin:10px 0;color:#38576b}
+.guide summary{cursor:pointer;font-weight:600;min-height:30px}
+.guide p{margin:6px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:310px;overflow:auto}
+.kit{margin-top:16px}
+#metrics{margin-top:12px}
+@media(max-width:990px){.config form{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){
+nav.site{padding:5px 8px;gap:2px;font-size:13px}.site a{padding:6px 8px}.site a:nth-child(3){margin-left:0}
+.config form{grid-template-columns:repeat(2,1fr);gap:8px}.config{padding:12px}
+button,select,.site a,.config .minor button{min-height:40px}
+#fitInfo{width:100%}
+#metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row time{overflow-wrap:anywhere}
+}
+@media(prefers-color-scheme:dark){
+html{color-scheme:light;background:#121f2a}
+body{background:#f3f6f9;min-height:100vh;filter:invert(.91) hue-rotate(180deg)}
+nav.site,svg,canvas,img,#plots,.navigator,.legend,header:has(.slash),.plothead{filter:invert(1) hue-rotate(180deg)}
+#plots svg,header svg,.plothead{filter:none}
+}
+#wave{overflow:auto;margin:14px 0}#wave svg{display:block;width:100%;min-width:800px;height:auto}#result{margin:16px 0}.minor{overflow-wrap:anywhere}
+.portable{padding:8px 10px;color:#06685d;font-weight:600}div.line.hero:has(>b){padding-block:3px 9px}.guide{margin:7px 0}.config .minor{margin-top:9px}
+
+.exchange{border-top:1px solid #8ba6b660;padding-top:12px}
+.exchange label{display:flex;align-items:center;flex-wrap:wrap}
+.exchange input{width:154px}
+#csvMode,.hint,.causes{font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.causes{margin:14px 0 4px}
+.hint{margin:4px 0 14px;opacity:.88}
+.causes button:not(:disabled){border-left:4px solid #dc6a46}
+button:disabled{cursor:default;opacity:.6}
+.guide a{color:inherit}
+
+#clockFigure{overflow:auto;max-height:560px;margin-top:10px}
+#clockFigure svg{width:100%;min-width:890px;height:auto;display:block}
+#clockFigure [data-block]{cursor:pointer}
+#block{width:auto}
+#blockInfo,#detail,#gapInfo,#frameInfo{font-size:13px;line-height:1.8;overflow-wrap:anywhere}
+#gapInfo,#frameInfo{border-left:3px solid #e39642;padding:7px 12px;background:#fcf7ee;color:#493519;margin:10px 0}
+#gapList{width:auto;max-width:100%}
+#probe{min-width:140px;flex:1}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>元件抽屉 · R / C 组合搜索</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="drawer.css">
+<script defer src="inventory.js"></script>
+<script defer src="parts.js"></script>
+<script defer src="view.js"></script>
+<script defer src="demo.js"></script>
+<script defer src="app.js"></script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../product.css"><script defer src="../ee.js"></script><script defer src="../bridge.js"></script></head>
+<body data-pagefind-body data-lab="parts-selection"><div class="topline"><nav><b>离线仿真 / 工程实验</b><a data-no-swup href="../">波形检查</a><a data-no-swup href="../capture-import/">采集导入</a><a data-no-swup href="../virtual-i2c/">虚拟主从</a><a data-no-swup href="../can-lab/">CAN 仲裁</a><a data-no-swup aria-current="page" href="../parts-selection/">元件组合</a><a data-no-swup href="../signal-spectrum/">频谱相位</a><a href="/projects/" data-no-swup class="global">Projects</a><a href="/tools/" data-no-swup class="global">Tools</a></nav></div>
+<header>
+  <div class="brand"><strong>R + C</strong><h1>元件抽屉</h1></div>
+  <span class="offline">本地离线</span>
+  <button id="demo">示例库存</button><button id="open">导入 CSV</button>
+  <input type="file" id="file" accept=".csv,.tsv,.txt" hidden>
+  <button id="exportStock">↓ 库存 CSV</button>
+</header>
+<div class="utility"><details><summary>操作与原理</summary><p>导入库存 CSV 或使用样例，搜索后选用并预留实物。导出方案 JSON 可在相同库存下重算，工程输出仅含已选位置。</p><p>电阻串联与电容并联求和，反向为倒数和的倒数。正值单调网络用全部上下端点算最坏偏差。每位置最多五件，依次预留。</p></details><details id="eeBox"><summary>EE 工程 · 导入与追加</summary><p>先导入已有工程，或为新工程填写代号。仅使用无身份信息的记录。每次导出追加本次计算的数值，跨页请显式导入导出的文件。1 MiB、5000 条以内。</p><div class="eeTools"><label>工程代号 <input id="projectKey" value="demo" maxlength="64"></label><button id="eeOpen">导入工程</button><input type="file" id="eeFile" hidden accept=".json"><button id="eeSave">追加并导出</button></div><p id="projectStatus" role="status"></p><pre id="projectRows"></pre></details><div class="recordTools"><button id="reopen">回读方案 JSON</button><input type="file" id="again" hidden accept=".json"><small id="reopenMsg"></small></div></div><main>
+  <section class="panel">
+    <div class="bar"><span id="type">仿真</span><b id="source"></b><small id="counts"></small><button id="edit">查看 / 编辑库存</button></div>
+    <form id="query">
+      <label>元件位置<select id="slot">
+        <option value="rs">Rs · 源电阻</option><option value="rl">Rl · 负载电阻</option><option value="cl">Cl · 负载电容</option><option value="rp">Rp · 探头电阻</option><option value="cp">Cp · 探头电容</option>
+      </select></label>
+      <label>目标值<input id="goal" value="100kΩ" required></label>
+      <label>连接方式<select id="mode"><option value="all">串联、并联与混合</option><option value="S">仅串联</option><option value="P">仅并联</option></select></label>
+      <label>最多件数<input id="max" type="number" min="1" max="5" required value="3"></label>
+      <label>最坏偏差 ≤ %<input id="budget" type="number" min="0" step="any" placeholder="不限"></label>
+      <button class="primary">搜索库存</button>
+    </form>
+  </section>
+  <p role="alert" id="alert" hidden></p>
+  <div class="lower">
+    <section class="panel">
+      <div class="bar"><h2>可用组合</h2><small id="stats"></small></div>
+      <div class="scroll candidates"><table>
+        <thead><tr><th>方案</th><th>等效值</th><th>件数</th><th>标称偏差</th><th>最坏偏差</th></tr></thead><tbody id="results"></tbody>
+      </table></div>
+      <p class="note">按最坏目标偏差、标称偏差、件数排序。每行都是独立备选，选用后才占用库存。</p>
+    </section>
+    <section class="instrument">
+      <div class="tools"><h2 id="selected">接线预览</h2><button id="pin">选用此方案</button></div>
+      <div id="circuit"></div>
+      <div id="detail"></div>
+      <div class="tools"><button id="bom">↓ 当前 BOM</button><button id="svg">↓ 接线 SVG</button></div>
+    </section>
+  </div>
+  <section class="panel plan">
+    <div class="bar"><h2>已选方案 · RC probe</h2><small id="statsPlan"></small><button id="all">↓ 已选 BOM</button><button id="savePlan">↓ 方案 JSON</button></div>
+    <div id="slots"></div>
+    <div class="bar"><code id="args"></code><button id="probe">↓ 参数 TXT</button></div>
+    <p id="defaults" class="note"></p>
+  </section>
+  <div class="lower">
+    <details id="stock" class="panel">
+      <summary>库存明细与 CSV 编辑</summary>
+      <div class="scroll"><table><thead><tr><th>批次</th><th>库位</th><th>标称值</th><th>容差</th><th>可用 / 总数</th><th>色环 / 标记</th></tr></thead><tbody id="items"></tbody></table></div>
+      <textarea id="editor" rows="10" aria-label="本地库存 CSV" spellcheck="false"></textarea>
+      <div class="bar"><button id="apply">校验并换入库存</button><small>导入或换入新库存会清空本页已选方案，请先导出。刷新恢复示例。</small></div>
+    </details>
+    <section class="panel practice">
+      <div class="bar"><h2>电阻色环练习</h2><button id="question">下一题</button></div>
+      <div id="resistor"></div>
+      <form id="practice">
+        <label>色环顺序<input id="bands" value="黄紫橙金"></label>
+        <label>猜测阻值<input id="guess" placeholder="可选"></label><button>解码核对</button>
+      </form>
+      <p class="note" id="answer" aria-live="polite"></p>
+    </section>
+  </div>
+  <footer>理想元件与独立容差区间 · 只计算等效值，不进行电气额定值或实物验证。</footer>
+</main>
+</body></html>

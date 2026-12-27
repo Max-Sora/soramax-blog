@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:">
+<title>一拍入魂 · 挥拍复盘</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="../bank.js"></script><script defer src="../engine.js"></script>
+<script defer src="../game.js"></script><script defer src="../replay/core.js"></script>
+<script defer src="review.js"></script><script defer src="../fit.js"></script><script defer src="demo.js"></script>
+<script defer src="view.js"></script><script defer src="proof.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="../flow.css"></head><body data-pagefind-body><nav class="flow" aria-label="练球路线">
+      <a href="../index.html" data-no-swup>01　落点训练</a>
+      <a aria-current="page" href="../review/index.html" data-no-swup>02　纠偏</a>
+      <a href="../replay/index.html" data-no-swup>03　轨迹</a>
+      <a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a>
+    </nav>
+<header>
+ <div class="brand"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><path d="M3 35 14 24M9 40l10-10" stroke="#ff8050" stroke-width="3"/><path d="M13 23C6 4 35-3 40 14Q44 30 23 31L12 43 5 37 16 27Z" fill="#ff8050"/><path d="M12 23 26 34" stroke="#101929" stroke-width="4"/><circle cx="37" cy="36" r="5" fill="white"/></svg>
+ <div><h1>一拍入魂</h1><small>LANDING CLUB</small></div></div>
+ <b class="title">挥拍复盘</b>
+ <div class="actions"><button id="demo">示例</button><button id="loadA">导入 A / 对照包</button><button id="loadB">导入 B</button></div>
+ <input id="file" type="file" accept=".json" hidden>
+</header>
+<div id="warning" role="alert"></div>
+<main>
+<section class="stage">
+ <div class="row bar"><b id="seed"></b><span class="faint">合成训练</span><div class="actions"><button id="iso">立体</button><button id="top">俯视</button></div></div>
+ <div class="canvas"><canvas id="court" aria-label="双轨迹、拍面与落点，拖动转动视角"></canvas>
+ <div class="legend"><b class="orange">● A 原球</b><b class="mint">● B 对照</b><span>◎ 靶心</span></div>
+ <span id="now"></span></div>
+ <div class="transport">
+  <div class="row"><span>出球间距 <b id="gap"></b></span><span class="faint" id="rms"></span></div>
+  <canvas id="chart" aria-label="共同回球时段的三维间距曲线，拖动定位"></canvas>
+  <div class="row"><button id="play">▶ 慢放</button><input id="seek" aria-label="时间轴" type="range" min="0" max="1000" value="1000"><output id="time"></output></div>
+ </div>
+</section>
+<aside>
+ <div class="row"><h2>训练分 · 落点对照</h2><span class="faint">距靶心 · cm</span></div>
+ <div class="cards"><div><b class="orange">A　原球</b><strong id="aErr"></strong><span id="aStatus"></span></div><div><b class="mint">B　对照</b><strong id="bErr"></strong><span id="bStatus"></span></div></div>
+ <p id="gain"></p>
+ <div class="row adjust"><h2>调整 B</h2><button id="reset">还原为 A</button></div>
+ <div id="fields"></div>
+ <button id="solve">寻找靶心修正 →</button>
+ <p id="advice" role="status"></p>
+</aside>
+<section class="data">
+ <div class="row"><h2>逐球核对</h2><span class="faint">Δ = 落点 − 靶心</span></div>
+ <div class="scroll"><table><thead><tr><th>球</th><th>开合</th><th>方向</th><th>时机 ms</th><th>ΔX cm</th><th>ΔY cm</th><th>旋转 rps</th><th>训练分</th></tr></thead><tbody id="stats"></tbody></table></div>
+ <details open><summary>旋转拟合 · 本球位置反演</summary>
+ <div class="actions"><button id="inFit">来球</button><button id="outFit">B 回球</button></div>
+ <p id="fit" role="status"></p>
+ <div class="actions"><button id="inspect">查看三维残差 →</button><button id="csv">拟合 CSV</button><button id="raw">求解输入</button></div>
+ <p>取无碰撞段前 70% 的球心位置估计 3 维速度与 3 维旋转，尾段留出。假设位置噪声 0.1 mm 计算线性化标准差。样本来自无噪声训练模型，短弧可能无法独立辨识旋转。表中用球台坐标，回球文件和残差视图绕 Z 转 180° 统一为 −Y 来球。</p></details>
+</section>
+<section class="exports"><h2>保存与回传</h2><button id="train" class="jump">带 B 拍型再打一球 ↗</button><p id="netCheck"></p>
+ <div id="proof"><strong>严格 V2 · 固定挥拍复核</strong>
+ <p>要求球底净空 8–12 mm、距靶 ≤ 70 mm，另查擦网、拍头与台网分离等条件。拍柄未查。</p>
+ <div aria-live="polite"><p id="proofA"></p><p id="proofB"></p></div>
+ <button id="readProof">载入本机 V2 报告</button><input id="proofFile" type="file" accept=".json" hidden>
+ <p id="proofInfo"></p></div><p>单球可载回《一拍入魂》。对照包保留两球，载回本页继续调整。</p>
+ <div class="saves"><button id="saveA">原球 A</button><button id="saveB">回传 B</button><button id="pair">保存对照包</button><button id="delta">间距 CSV</button></div>
+</section>
+</main><footer>拖动球台转动视角 · 箭头键微调滑块 · 时机负值表示早挥 · 仅在原时机和准点、整度拍型及当前值中搜索 · 未实测校准</footer>
+</body></html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'">
+<title>环境传感 · 离线回放台</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./core.js"></script><script defer src="./trend.js"></script><script defer src="./example.bundle.js"></script><script defer src="../engine.js"></script><script defer src="../audit.js"></script><script defer src="./bridge.js"></script><script defer src="./mono.js"></script><script defer src="./app.js"></script>
+<link rel="stylesheet" href="../studio.css"></head><body data-pagefind-body><nav class="site" aria-label="工具导航"><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><a href="../" data-no-swup>采集诊断</a><a href="../clock/" data-no-swup>重启复核</a><a href="../trigger/" data-no-swup>供电触发</a><a href="../debounce/" data-no-swup>按键消抖</a><a href="../environment/" aria-current="page" data-no-swup>环境回放</a><a href="../update/" data-no-swup>双槽回滚</a></nav>
+<header><div class="wrap row"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" fill="#0d635b" rx="10"/><path d="M5 20h6l3-10 5 15 3-9 2 4h5" fill="none" stroke="#e1fff5" stroke-width="2.4"/></svg><b>信号实验室</b><small>UART</small><span class="push"></span>
+<button id="demo">恢复示例</button><button id="record">导出记录</button><button id="open">导入记录</button><input type="file" id="file" accept=".json" hidden>
+</div></header>
+<main class="wrap">
+<div class="row hero"><div><h1>环境传感回放台</h1><p id="meta"></p></div><div class="push" id="badge"></div></div>
+<div role="alert" id="error" hidden></div>
+<section class="envIO">
+<div class="row"><b>新仿真参数</b><label>省略槽号 <input id="omitted" value="6,7,8,9,51,52,69,70,71"></label>
+<label>FIFO <input id="depth" type="number" min="1" value="2"></label>
+<label>读耗时 / 拍 <input id="readCost" type="number" min="1" value="1"></label>
+<button id="synth" class="accent">合成 72 槽</button><button id="send">导出采集</button><button id="pipe">管线 JSON</button><button id="alarmFile">报警 JSON</button><button id="session">保存回放</button></div>
+<p>仅匿名仿真。每分钟一槽，第 45 秒判定。#23–26 合并到达。可导入四通道环境记录、采集、管线或回放文件。单独报警或 epaper 文件按当前记录核对。导入管线沿用示例的 72 槽 UTC 计划。</p>
+<div id="receipt" role="status"></div></section><div id="cards"></div>
+<div class="layout">
+<div>
+<section>
+<div class="row head"><h2>四路趋势</h2><span class="push" id="time"></span><button id="svg">导出趋势</button></div>
+<div id="chart" aria-label="点击轨迹定位样本"></div>
+<div class="row bar"><button class="accent" id="play">▶ 播放</button>
+<button id="prev" aria-label="上一帧">‹</button><button id="next" aria-label="下一帧">›</button>
+<input id="seek" type="range" min="0" value="0" aria-label="样本游标">
+<select id="speed" aria-label="回放速度"><option value="1000">1 帧 / 秒</option><option value="500" selected>2 帧 / 秒</option><option value="200">5 帧 / 秒</option></select>
+<button id="jump">下一条报警</button></div>
+<div class="evidence" id="evidence"></div><div class="bar row"><b>逐槽复盘</b><span id="detail"></span></div>
+</section>
+</div>
+<aside>
+<section><div class="row head"><h2>一位色摘要</h2><small class="push">400 × 300</small></div>
+<p id="renderNote" class="bar"></p><div id="screen"><img id="image" width="400" height="300" alt="当前样本的单色状态摘要"><pre id="plain" hidden></pre></div>
+<div class="row bar"><button id="json">导出 epaper JSON</button><button id="png">保存 PNG</button></div>
+</section>
+<section class="log"><div class="row head"><h2 id="logTitle">报警记录</h2><select class="push" id="filter" aria-label="报警类型"><option value="all">全部</option><option value="stale">过期</option><option value="missing">缺测</option><option value="reset">复位</option><option value="stuck">疑似卡死</option></select></div>
+<div id="alerts"></div></section>
+</aside></div>
+<footer>仿真数据 · 保留值以 ~ 标记。曲线在缺测与复位处断开。疑似卡死表示连续读数相同，不能单凭这一点确定传感器故障。</footer>
+</main></body></html>

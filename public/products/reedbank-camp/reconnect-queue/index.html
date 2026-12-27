@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>芦湾候营站 · 营地重连沙盘</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-pagefind-body>
+<div class="pier"><nav aria-label="营地导航"><a data-no-swup href="../">涨潮之前</a><a data-no-swup href="../playable/">共建</a><a data-no-swup href="../reconnect-queue/" aria-current="page">候补</a><a data-no-swup href="../craft-dependencies/">工坊</a><a data-no-swup href="../timeline/">回放</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav><details><summary aria-label="操作与原理"><span id="tabStatus" role="status">同标签续局 · 长期请导出</span></summary>
+<p>选择人物编号，断线后推进到期，再尝试返回。保位到期先释放席位，候补按票号递补。同拍请求可暂存后一起提交。导出当前营地的已提交批次，接手录像会新建营地。</p><label><input id="keep" type="checkbox" checked>本页签记住此页进度</label>
+<a download="reconnect-queue.json" href="./example.json">下载示例 JSON</a><p>各页独立演练，共用规则。刷新后播放暂停。关闭页签前请导出，文件只在本机读取。</p></details></div>
+<header><div class="wrap top">
+ <div><div class="eyebrow">SEATS　 /　 REEDBANK</div><h1>芦湾候营站</h1></div>
+ <svg viewBox="0 0 300 94" class="hills" role="img" aria-label="暮色里的山湖与帐篷">
+  <circle cx="187" cy="38" r="26" fill="#ffcc79"/>
+  <path fill="#3d6368" d="M0 72 60 31l34 17L147 8l58 48 38-31 57 40v13H0Z"/>
+  <path fill="#9cbbb0" d="m111 35 36-27 34 28-27-13-5 8-11-7Z"/>
+  <path fill="#102f35" d="M0 72 69 48l23 8 27-11 90 25 49-24 42 26v5H0Z"/>
+  <path stroke="#82b9af" stroke-width="2" d="M2 78h290m-268 6h44m79 0h79M85 89h71m79 0h38"/>
+  <path fill="#d98b50" d="M90 75 117 38h28l27 37Z"/><path fill="#ffce80" d="m88 75 29-37 22 37Z"/>
+  <path fill="#263d3f" d="m105 75 11-23 8 23Z"/>
+  <path fill="#8ab4a2" d="M58 75h7V63h11L62 38 48 63h10Zm173-1h5V58h11l-14-30-14 30h12z"/>
+  <path stroke="#ffdfa2" stroke-width="2" d="M30 18h8m-4-4v8m229-5h7m-4-4v8M87 29h6m-3-3v6"/>
+ </svg>
+ <div class="tools">
+ <button id="demo">示例回放</button><button id="import">导入</button><button id="export">导出录像</button>
+ <input type="file" accept=".json,application/json" id="upload" hidden>
+ </div>
+</div></header>
+<main class="wrap">
+ <div id="notice" role="status" hidden></div>
+ <div class="line toolbar">
+   <div class="tools"><select id="rooms" aria-label="切换现场"></select><span class="mode" id="mode">现场</span></div>
+   <details id="setup"><summary>新建空营地</summary><div class="tools">
+    <label>席位 <input type="number" min="1" max="12" id="capacity" value="3"></label>
+    <label>宽限拍数 <input type="number" min="1" max="120" id="grace" value="5"></label>
+    <button id="create">新建</button>
+   </div></details>
+ </div>
+ <div class="layout">
+ <div class="stack">
+ <section>
+  <div class="line"><h2>营地席位</h2><b id="usage"></b></div>
+  <div id="seats"></div>
+  <div class="line"><small id="counts"></small><small id="status"></small></div>
+ </section>
+ <section>
+  <div class="line"><h2>候补队列 <span id="size"></span></h2><small>按票号递补 · 点击编号选择人物</small></div>
+  <div class="queueRow legend"><span>顺位</span><span>人物</span><span>票号</span><span>连接状态</span></div>
+  <div id="line"></div>
+  <p class="hint">掉线保留原座或票序。离线候补递补后，原截止时间不变。</p>
+ </section>
+ </div>
+ <aside class="stack">
+ <section class="timebox">
+   <div class="line"><h2>虚拟时钟</h2><span id="now"></span></div>
+   <div id="deadline"></div>
+   <div class="tools steps"><button id="step">+1 拍</button><button id="five">+5 拍</button><button id="due">到期时刻</button></div>
+   <div class="line boot"><label>停机 <input id="downtime" type="number" min="0" max="9999" value="2"> 拍</label><button id="restart">模拟重启</button></div>
+ </section>
+ <section>
+   <div class="line"><h2>人物操作</h2><label class="number">P <input id="pid" aria-label="合成人物编号" type="number" min="1" max="999" value="1"></label></div>
+   <div id="selected"></div>
+   <div class="actions">
+   <button data-op="join">申请入场</button><button data-op="drop">断线</button>
+   <button data-op="back" class="primary">返回</button><button data-op="cancel">取消 / 离场</button>
+   </div>
+   <div class="line batch"><label><input id="stage" type="checkbox">暂存到同一批</label><button id="commit">提交批次</button></div>
+   <div id="buffer"></div>
+   <div class="tools"><button id="returns">全员同时返回</button><button id="repeat">重发上一批</button></div>
+   <p class="hint">暂存时可先推进时钟，再提交原请求。每批先处理到期，再按提交顺序裁决。</p>
+ </section>
+ </aside>
+ </div>
+ <section class="history">
+  <div class="line"><h2>裁决回放</h2><button id="live" class="primary">返回现场</button><button id="adopt">从末尾新建营地</button></div>
+  <div class="bar">
+   <button id="first">起点</button><button id="prev" aria-label="上一帧">◀</button><button id="play">播放</button><button id="next" aria-label="下一帧">▶</button>
+   <input type="range" min="0" value="0" id="seek" aria-label="时间线"><code id="pos"></code>
+  </div>
+  <div id="event" aria-live="polite"></div>
+  <div class="line logTitle"><small>点击事件查看当时席位与候补位置</small>
+  <select id="filter" aria-label="筛选裁决"><option value="all">全部事件</option><option value="connection">断线 / 返回</option><option value="move">入座 / 递补</option><option value="refused">重复 / 失效</option></select></div>
+  <div id="log"></div>
+ </section>
+ <footer>仅限合成人物 P001–P999 · 虚拟时钟不会自动前进 · 刷新前可导出录像<br>现场保存在当前页面内存，回放不会改写现场。</footer>
+</main>
+<script src="queue.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

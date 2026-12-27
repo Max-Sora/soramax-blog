@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>帧序 · 章节校对台</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./studio.css">
+<script defer src="./editor.js"></script><script defer src="./timing.js"></script><script defer src="./studio.js"></script><script defer src="./align.js"></script><script defer src="./pulse.js"></script><script defer src="./exchange.js"></script><script defer src="./panel.js"></script></head>
+<body data-pagefind-body><header><nav><strong><svg width="28" height="26" viewBox="0 0 28 26" fill="currentColor" aria-hidden="true"><path d="M0 3h5v20H0zm8 5h5v10H8zm8-8h5v26h-5zm8 5h4v16h-4z"/></svg>帧序</strong><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><button id="help">使用说明</button></nav></header>
+<main>
+<div class="bar top"><div><small>CHAPTER STUDIO</small><h1>章节校对台</h1></div>
+<div class="actions"><button id="pulse">逐击校对</button><button id="input">导入与对齐</button><button id="download" class="blue">导出字幕 ↓</button></div></div>
+<div id="screen" hidden></div>
+<div class="timeline">
+<div class="bar"><div><small id="origin">自制样例</small><div id="clock"></div></div>
+<div class="controls"><button id="prev" aria-label="上一帧">− 1 帧</button><button id="play">播放</button><button id="next" aria-label="下一帧">+ 1 帧</button></div></div>
+<div class="rail"><div class="labels" aria-hidden="true"><span>章节</span><span>字幕</span><span>标记</span></div>
+<div id="tracks"><div id="ticks"></div><div id="chapters"></div><div id="subs"></div><div id="marks"></div><div id="line"></div>
+<input type="range" min="0" step="1" id="scrub" aria-label="时间游标，毫秒"></div></div>
+<div class="bar"><span id="preview"></span><span id="frame"></span></div></div>
+<div class="reviewTools"><button id="videoPick">定位自有视频</button><input type="file" id="videoFile" hidden accept="video/webm,video/mp4">
+<button id="detach" hidden>移除视频</button>
+<div class="history"><span id="historyLabel"></span><input type="range" id="history" aria-label="历史步数" min="0" step="1"><button id="replay">回放修订</button></div></div>
+<div id="status" role="status" aria-live="polite"></div>
+<section class="workspace">
+<div class="list"><div class="bar"><div class="tabs"><button id="chapTab">章节</button><button id="checkTab">对齐明细</button></div>
+<div class="actions"><button id="undo">撤销</button><button id="redo">重做</button></div></div>
+<div id="rows"></div></div>
+<div class="edit"><div class="bar"><h2 id="selected">修订章节</h2><button id="reset">还原建议</button></div>
+<label>章节标题<input id="name" maxlength="300"></label>
+<div class="timeInput"><label>起点 · ms<input id="start" inputmode="numeric"></label><button id="take">取游标时间</button></div>
+<div id="why"></div>
+<div class="actions"><button id="apply" class="blue">应用修改</button><button id="add">新增章节</button><button id="merge">合入上章</button></div>
+</div></section>
+<footer><span id="metrics"></span><button id="reimport">回读章节 VTT / SRT</button><button id="save">保存工程</button></footer>
+<input id="vttFile" type="file" hidden accept=".vtt,.srt">
+</main>
+<dialog id="importer"><div class="bar"><h2>导入与对齐</h2><button class="close">关闭</button></div>
+<p>只使用自有文字与时间戳。支持 UTF-8 文本、简单 SRT / VTT、桌面章节 JSON 和本站工程，最多 1 MiB。导入前请保存需要保留的修改。</p>
+<div class="actions"><button id="browse">选择本地文件</button><button id="demo">载入示例</button></div><input type="file" id="file" hidden accept=".txt,.vtt,.srt,.json">
+<label>每行填写起始毫秒、结束毫秒、正文<textarea id="text" rows="6" spellcheck="false"></textarea></label>
+<div class="spec"><label>目标片长 · ms<input id="duration" inputmode="numeric"></label><label>帧率 · fps<select id="rate"></select></label><label>分章空档 · ms<input id="pause" inputmode="numeric"></label></div>
+<div class="actions clocktools"><button id="loadMarks">导入帧表或标记</button><button id="fixed">恢复固定帧率</button></div>
+<input id="markFile" type="file" hidden accept=".json,.csv,.txt">
+<div id="axisInfo" role="status"></div>
+<details><summary>帧表、时间戳与锚点格式</summary><p>先导入字幕，再选 JSON 帧表或 CSV 标记。首行写 frame、time_ms 或 pts_ms，其后每行一个帧号、时间或帧边界。时间标记按所属帧对齐。新帧表会清空旧标记，请先导入帧表。CSV 分段校时首行用 source_ms,target_ms。</p><pre>{"pts_ms":[0,40,91,120],
+ "frames":[0,2],
+ "cue_anchors":[[0,0],[100,120]]}</pre><p>帧边界含片尾。多段可用 segments，每段含 first 和 pts_ms，或 first、start_ms、count、fps。时间单位均为毫秒。</p></details>
+<label>标记帧号 · 可选，首帧为 0，按顺序用空格分隔<input id="frames" placeholder="0 25 50"></label>
+<label>分段校时 · 每行填原始和目标毫秒，至少两行<textarea id="anchors" rows="3" placeholder="0 0&#10;3000 3120&#10;6000 5940"></textarea></label>
+<p id="hint">时间已经对齐时留空。生成后替换当前工程。打开 JSON 工程会直接恢复已保存的章节。</p>
+<div id="warn" role="alert"></div><div class="actions"><button id="build" class="blue">对齐并生成章节</button><button id="only">仅用标记建章</button></div></dialog>
+<dialog id="exporter"><div class="bar"><h2>导出章节与字幕</h2><button class="close">关闭</button></div><p>章节覆盖整个片段，字幕保留对白时间。SRT 与 VTT 可导入「字幕校时」。桌面 JSON 保存当前章点和依据。章节文件可在本页底部回读。</p><pre id="out"></pre>
+<div class="actions"><button id="vtt" class="blue">下载章节 VTT</button><button id="srt">下载章节 SRT</button><button id="captions">下载字幕 VTT</button></div><div class="actions clocktools"><button id="native">导出桌面工程</button><button id="txt">章节 TXT</button></div><div class="actions"><button id="dual">校验并下载双语 SRT</button><button id="clip">当前章双语节选</button></div><p>双语导出要求每条中英文分行，节选保留全片时间。交接时主文件选字幕，章节框选章节 SRT。</p><p id="exportStatus" role="status"></p></dialog>
+<dialog id="guide"><div class="bar"><h2>操作与原理</h2><button class="close">关闭</button></div>
+<h3>工程、回放与本地预览</h3><p>桌面工程的字幕已经校时。直接选择工程文件恢复章点，原始锚点只保留作依据。重新生成会开始新工程。仅用标记建章会以帧号生成占位文字。保存工程可保留当前游标与最近 80 步章点，拖动历史条查看，重新编辑后会替换后续步骤。桌面格式只保存当前快照。</p>
+<p>定位自有视频时请选择与片长相符的本地 WebM 或 MP4。时间轴和播放键控制静音预览，帧号来自导入的时钟。只在本页使用文件，关闭或更换工程后需重新选择。没有视频也能使用全部章点操作。</p>
+<h3>01　导入</h3><p>每行如「0 1800 第一束光」。填写目标片长，选择固定帧率或导入帧表，可填按先后排列的标记帧。最多 24 小时、600 条字幕、600 个标记、600 章。帧边界可含小数毫秒。输入帧号和锚点为整数。只接受纯文字，暂不支持字幕样式、标签和备注。数据只在本页内存处理，刷新前请保存工程。</p>
+<h3>02　对齐</h3><p>每相邻两对锚点线性校时。范围外沿首末段外推，越过片长时拒绝。也支持单行四值，先原始两点，再目标两点。帧表缺口不补帧。23.976 与 29.97 分别按 24000/1001 和 30000/1001 计算。逐条按时间顺序寻找总偏差较小的配对，允许跳过缺标与多标。明细显示帧中心减字幕起点，正数代表标记较晚。点明细定位，修订标记后重新生成。没有标记时只按停顿分章。</p>
+<h3>03　校正</h3><p>停顿按已有字幕覆盖区间计算。分章点可吸附到前后 450 ms 内的标记，350 ms 内不同帧的重复标记也可产生章节。同帧只投一票。吸附取帧起点。未关联视频时播放只移动时间游标，方向键可逐帧步进。选择章节，取游标时间后点击应用。首章固定为零，新增时需填写新起点。合并保留前章标题，支持 80 步撤销。</p>
+<h3>04　交接</h3><p>保存工程会包含输入文本、标记、参数与当前章节，含最近 80 步章节快照。导出 VTT 或章节 SRT 前会回读核对。转入字幕校时工具时按秒填写锚点，保持原时码可设两组相同的首尾值。</p></dialog>
+<dialog id="panel" aria-labelledby="ptitle">
+<div class="bar"><div><small>EVENT REVIEW　/　合成时间轴</small><h2 id="ptitle">逐击校对</h2></div>
+<div class="actions"><button id="popen">打开逐击文件</button><button id="pclose">返回</button></div></div>
+<input type="file" id="pfile" accept=".json" hidden>
+<details id="raw"><summary>导入原始逐击与合成标注</summary>
+<p>先选原始事件 JSON（actions、events、local 或 hits），再选独立合成标注 JSON。筛选只作用于事件。更换事件需重新选标注。带来源的快照请用上方“打开逐击文件”。</p>
+<label>原始逐击<input id="engineFile" type="file" accept=".json"></label><label>合成标注<input id="annoFile" type="file" accept=".json"></label>
+<div class="spec"><label>样本<input id="sampleId"></label><label>来源 by<input id="by"></label><label>标签 label<input id="tag"></label></div><button id="readRaw">核对并打开</button></details>
+<details id="pform"><summary>新建自有合成事件 · 重置标记与历史</summary>
+<label>数据名称<input id="pid" value="灯光节奏"></label>
+<label>每行填写事件 ID、原时刻（毫秒）、标题<textarea id="phits" rows="4">A 180 第一束光
+B 580 第二束光
+C 1080 熄灯</textarea></label>
+<label>分段帧表 JSON · 帧号从 0 开始，PTS 包含尾边界<textarea id="paxis" rows="2">[{"first":0,"start_ms":0,"fps":25,"count":40}]</textarea></label>
+<button id="pnew">新建空白标注</button></details>
+<div id="psource"></div>
+<div id="pulseRail"><canvas id="plot" width="1500" height="102"></canvas><input type="range" id="pseek" min="0" step="1" aria-label="逐击时间轴"></div>
+<div id="legend">金色 · 校时预测　青色 · 标记帧　橙色 · 待核　白线 · 游标</div>
+<div class="actions"><button id="pback">−10 帧</button><button id="pfwd">+10 帧</button><button id="lastDiff">上个差异</button><button id="nextDiff">下个差异</button><button id="takeAnchor">取本帧锚点</button><button id="attach">静音预览</button><input type="file" id="media" accept=".webm,.mp4" hidden></div>
+<div id="pmedia" hidden></div>
+<div class="pgrid">
+<div><div class="bar"><h3>事件与标记</h3><button id="pissue">下个待核</button></div>
+<p id="pcounts"></p><div id="plist" aria-label="点选事件定位帧"></div></div>
+<div>
+<div id="pfocus"></div><div id="pdetail"></div>
+<div class="actions pnav"><button id="pprev">− 1 帧</button><input id="pframe" aria-label="目标帧号" inputmode="numeric"><button id="pnext">+ 1 帧</button></div>
+<div id="pbounds"></div>
+<div class="actions"><button id="padd" class="blue">补标</button><button id="pmove">移至此帧</button><button id="premove">撤下标记</button></div>
+<details id="pcal"><summary>校准时钟与抖动</summary>
+<label>每行填写原时刻、目标时刻、标准差（毫秒）<textarea id="pa" rows="3"></textarea></label>
+<label>抖动标准差 · ms<input id="pj" inputmode="decimal"></label>
+<button id="pclock">应用校时</button></details>
+</div></div>
+<div class="actions phistory"><button id="pundo">撤销</button><button id="predo">重做</button><input type="range" id="pstep" min="0" step="1" aria-label="逐击修订步数"><span id="plog"></span></div>
+<div id="pnotice" role="status"></div>
+<div class="actions"><button id="psend" class="blue">替换章节工程 →</button><button id="psave">保存断点</button><button id="pnative">标注快照</button><button id="preport">逐击报告</button></div>
+<details><summary>如何读数与交接</summary><p>仅处理合成事件。静音预览由所给帧表定位，限 64 MiB，可保存带视频摘要的断点，重连需选同一文件。只保存摘要。逐击报告含断点，可重开复算。标注快照仅含事件与标记。可打开断点、自有事件源或本工具导出的带来源指纹的标注快照。快照不含历史。打开或新建前请先保存断点。选择行定位，输入帧号后补标或移动，撤下只影响所选标记。拖动历史条回看，重新编辑会舍弃后续步骤。锚点留空使用原时钟，一个点只校偏移，多个点分段线性校时。修改后请应用。</p>
+<p>残差为帧中心减校时后时刻，范围为残差 ±（半帧宽 + 1.96 倍合成标准差）。支持度是最优路径这一步在全部路径中的概率。配对概率汇总该事件的所有候选。后验区间取已配对条件下残差的 2.5% 和 97.5% 分位数。概率过小时不显示，单一候选可能收缩为一点。模型按代价负指数加权，仅供复核。</p>
+<p>替换会新建独立章节快照，覆盖当前章点和历史。取已配对的帧起点，缺标沿用预测时间。同毫秒合并，首章从零开始，字幕最长 160 ms。可在章节台改名、合并并下载章节 SRT 和字幕 VTT。逐击断点单独保存，后续修改须重新送入。更换章节工程将清空逐击工作区。</p></details></dialog>
+</body></html>

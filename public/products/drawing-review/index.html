@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Drawing Review</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-pagefind-body>
+  <header><nav aria-label="Main"><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav></header>
+  <main>
+    <div class="intro"><h1>Drawing Review</h1><p>Align two drawing revisions, inspect their differences, and save a review on this device.</p></div>
+    <div class="workbench">
+      <section class="controls" aria-labelledby="setup-title">
+        <h2 id="setup-title">Source &amp; anchors</h2>
+        <div class="actions"><button id="sample" type="button">Load sample</button><label class="file">Import JSON<input id="file" type="file" accept=".json,application/json" aria-describedby="file-help"></label></div>
+        <p id="file-help" class="hint">Choose geometry JSON up to 256 KiB or a saved review up to 512 KiB. For a PDF, follow <a href="#pdf-steps">PDF to browser review</a>.</p>
+        <p id="file-budget" class="hint" aria-live="polite"></p>
+        <p class="hint"><a id="example-download" href="./example-review.json" download>Download example review</a></p>
+        <form id="anchor-form">
+          <div class="fields"><label>Revision<select id="revision"><option value="0">A</option><option value="1">B</option></select></label><label>Fit anchor<select id="anchor"><option>A</option><option>B</option><option>C</option><option>D</option></select></label></div>
+          <div class="fields"><label>X (pt)<input id="x" type="number" step="any" required></label><label>Y (pt)<input id="y" type="number" step="any" required></label></div>
+          <div class="actions"><button class="primary" type="submit">Apply anchor</button><button id="reset" type="button">Reset anchors</button></div>
+        </form>
+        <p id="feedback" role="status" aria-live="polite"></p>
+        <details><summary>How the review works</summary><p>A–D fit a translation, uniform scale and rotation. E and F check the result independently. Large errors or ambiguous matches withhold the difference verdict. Coordinates use PDF points from the top left.</p></details>
+        <details id="pdf-steps">
+          <summary>PDF to browser review</summary>
+          <ol>
+            <li>Unpack the Drawing Review local package supplied with the project. From its folder, check an authorized PDF with revision A followed by B.<code class="command">python drawing_cli.py review --pdf revisions.pdf --check</code></li>
+            <li>Generate a review with a new output name.<code class="command">python drawing_cli.py review --pdf revisions.pdf --out pdf-review</code>For two single-page PDFs, pass both paths in A–B order. For an untagged straight-line plan, add <code>--anchors anchors.json</code> with six points per page.</li>
+            <li>Use <strong>Import JSON</strong> to open <code>exports/pdf-review/session.json</code>. The local report explains any rejected alignment or size limit.</li>
+          </ol>
+        </details>
+        <details>
+          <summary>Supported JSON formats</summary>
+          <ul>
+            <li><code>drawing-geometry/1</code> (256 KiB) contains two pages with exactly six keys A–F per page. Coordinates are finite numbers in PDF points from the top left. Straight segments can be grouped as line, door or window.</li>
+            <li><code>drawing-review-session/1</code> (512 KiB) contains geometry and edits to A–D. Its geometry budget excludes formatting spaces but counts the original values and keys. Duplicate keys in either file are rejected.</li>
+          </ul>
+        </details>
+      </section>
+      <section class="drawing" aria-labelledby="drawing-title">
+        <div class="drawing-head"><h2 id="drawing-title">Drawing comparison</h2><div class="tabs" role="group" aria-label="Drawing view"><button type="button" data-view="overlay" aria-pressed="true">Overlay</button><button type="button" data-view="0" aria-pressed="false">A</button><button type="button" data-view="1" aria-pressed="false">B</button></div></div>
+        <div id="graphic" class="graphic"></div>
+        <p class="legend"><span class="neutral">Unchanged</span><span class="old">Before / removed</span><span class="new">After / added</span></p>
+      </section>
+    </div>
+    <section class="report" aria-labelledby="results-title">
+      <div class="drawing-head"><h2 id="results-title">Review results</h2><button id="export" type="button">Save review JSON</button></div>
+      <p class="hint">Save the source geometry and anchor edits, then <a href="#local-overlay">create a vector PDF locally</a> or import the review here to recalculate.</p>
+      <div id="results" aria-live="polite"></div>
+      <details id="local-overlay">
+        <summary>Vector PDF and review reopen</summary>
+        <ol>
+          <li>Select <strong>Save review JSON</strong>. From the unpacked local package, pass the downloaded file's path to the local CLI.<code class="command">python drawing_cli.py reopen drawing-review.json --out browser-review</code></li>
+          <li>Open <code>exports/browser-review/comparison.pdf</code> for the before-and-after vector overlay. A refused alignment produces a diagnostic report.</li>
+          <li>Use <strong>Import JSON</strong> to reopen <code>exports/browser-review/session.json</code> with the saved points and recalculated results.</li>
+        </ol>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

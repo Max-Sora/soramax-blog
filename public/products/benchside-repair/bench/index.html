@@ -1,0 +1,833 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Benchside · 联合预约班表</title><style>*{box-sizing:border-box}
+:root{--ink:#143936;--gray:#526d69;--green:#00755f;--line:#dbe6e1;--mint:#e9f7f1}
+body{margin:0;background:#f3f7f5;color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1140px,94%);margin:auto}
+.row,.record,header b,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{background:white;border-bottom:1px solid var(--line)}
+header .row{height:66px}
+header b{font:bold 22px Arial;letter-spacing:-1px}
+i{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--green);color:white}
+small,p,footer,label{color:var(--gray);font-size:14px}
+header small,.lead small{color:var(--green);font-weight:600}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,3vw,35px);letter-spacing:-.04em}
+h2{font-size:19px}
+.lead{margin:26px 0 19px}
+.lead small{font:bold 12px Arial;letter-spacing:1.6px}
+button,.upload,select,input{font:inherit;font-size:14px;background:white;color:var(--ink);border:1px solid #c9dcd5;border-radius:9px;padding:9px 13px;min-width:0}
+button,.upload{color:var(--green);cursor:pointer;font-weight:600}
+button:hover,.upload:hover{background:#edf9f4;border-color:var(--green)}
+.solid{background:var(--green);color:white;border-color:var(--green)}
+.solid:hover{background:#005946}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible,.upload:focus-within{outline:3px solid #e7a138;outline-offset:2px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:0 6px 18px #163d3506;min-width:0}
+.board{border-top:4px solid #178773}
+#summary{font-size:14px;margin-left:6px}
+.legend{font-size:13px;color:var(--gray);gap:17px}
+.legend span:before{content:'';display:inline-block;border-radius:3px;width:11px;height:11px;margin-right:6px;background:var(--green)}
+.legend span+span:before{background:#efb455}
+#graph{overflow:auto;margin-top:15px}
+.track{display:grid;grid-template-columns:90px auto;align-items:center;min-height:36px;border-bottom:1px solid #edf2ef}
+.track b{font-size:13px;position:sticky;left:0;z-index:1;background:white;line-height:35px;border-right:1px solid var(--line)}
+.track:nth-child(5){border-top:2px solid var(--line)}
+.ticks{display:grid;grid-template-columns:repeat(var(--hours),1fr);font-size:12px;color:var(--gray)}
+.ticks span{padding-left:5px}
+.rail{position:relative;height:36px;background:linear-gradient(90deg,#e6eeea 1px,transparent 1px);background-size:calc(100% / var(--hours)) 100%}
+.strip{min-width:2px;position:absolute;top:4px;height:28px;overflow:hidden;white-space:nowrap;text-align:center;border-radius:6px;border-right:1px solid white;background:var(--green);color:white;font:600 13px/28px "Segoe UI",sans-serif}
+.blocked{background:repeating-linear-gradient(120deg,#ffdb9d 0 7px,#ffe6bd 7px 14px);color:#775018}
+.feed{margin:13px 0}
+.feed button,.upload,.record button{padding:6px 10px;font-size:13px}
+#notice,.warn{color:#875206}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.upload{position:relative;overflow:hidden}
+.upload input{position:absolute;opacity:0;inset:0;width:100%;cursor:pointer}
+.pair,#choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label:not(.upload){display:block;margin:14px 0 0}
+label select,label input:not([type=checkbox]){display:block;margin-top:4px;width:100%;font-size:15px}
+#choices{grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 9px}
+#choices label{display:flex;align-items:center;gap:5px;margin:0;padding:10px 6px;border:1px solid var(--line);border-radius:9px;font-size:13px;cursor:pointer}
+#choices label:has(:checked){color:var(--green);background:var(--mint);border-color:var(--green)}
+input[type=checkbox]{accent-color:var(--green)}
+.note{padding:12px;background:#f3f7f5;margin:17px 0;border-radius:9px;color:var(--ink)}
+#create{width:100%}
+#lists section+section{margin-top:16px}
+#lists h2{margin-bottom:8px}
+.record{border-top:1px solid var(--line);padding:12px 0}
+.record:first-child{margin-top:12px}
+.record:last-child{padding-bottom:0}
+.record small{margin-left:14px}
+.record button{color:#8a4c13;border-color:#ecdbbd}
+.record p,.record small,form p,footer{font-size:13px}
+footer{padding:24px;text-align:center}
+@media(max-width:850px){
+.wrap{max-width:690px}.layout{grid-template-columns:100%}.card{padding:16px}.lead .row{justify-content:flex-start}}
+@media(max-width:490px){
+header b{font-size:19px}header small{font-size:12px}
+.row{gap:6px}button,.upload{font-size:13px;padding:8px}.card{padding:12px}
+#choices{grid-template-columns:repeat(2,1fr)}.pair{gap:7px}.pair label{min-width:0}
+.record small{display:block;margin:2px 0}#summary{margin:0}
+}
+[hidden]{display:none!important}.back{display:flex;gap:20px;align-items:center;justify-content:center;background:#163c36;padding:8px;flex-wrap:wrap}.back a{display:grid;align-items:center;color:white;height:44px;font:600 15px system-ui;text-decoration:underline}@media(prefers-color-scheme:dark){html{background:#fff;filter:invert(.9) hue-rotate(180deg)}}</style></head>
+<body data-pagefind-body><nav class="back"><a href="../" data-no-swup>← 维修工作台</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav><div id="app" inert>
+<header><div class="row wrap"><b><i>✓</i>Benchside</b><small id="mode">读取中</small></div></header>
+<main class="wrap">
+<div class="row lead"><div><small>IRVINE, CA　/　WORKSHOP</small><h1>工位与设备预约</h1></div>
+<div class="row"><button id="sandbox">独立试跑样例</button><button id="refresh">刷新班表</button>
+<button class="solid" id="export">导出匿名班表</button></div></div>
+<div class="card"><div class="row"><label class="upload">重开班表 / Open<input id="benchOpen" type="file" accept=".json"></label><button id="benchSave">完整工位档案 / Save history</button></div><p>导入单日班表只恢复现有占用、封锁与候补。完整档案还会重放后续各日的预约与取消。刷新前请先导出。</p><div id="benchPreview" role="status"></div></div><div class="board card"><div class="row"><div class="row"><input type="date" required id="day" min="2000-01-01" max="2099-12-31" aria-label="班表日期"><b id="summary"></b></div>
+<div class="legend"><span>联合预约</span><span>临时封锁</span></div></div>
+<div id="graph"></div></div>
+<div class="row feed"><p id="notice" role="status">离线演示。可取消 IRV-101 查看候补提升，或解除封锁释放设备。</p>
+<button id="retry" disabled>重试上次操作</button></div>
+<div class="layout"><section class="card">
+<div class="row"><h2>安排资源</h2><label class="upload">导入上门排程<input type="file" id="import" accept=".json"></label></div>
+<label>上门时段模板<select id="template"></select></label>
+<form id="form"><div class="pair"><label>操作<select id="type"><option value="reserve">联合预约</option><option value="block">临时封锁</option></select></label>
+<label id="ticketLabel">匿名工单编号<input id="ticket" type="number" min="1" max="999999" value="206"></label></div>
+<div class="pair"><label>开始<input type="time" id="start" value="10:00" required></label>
+<label>结束<input type="time" id="end" value="11:00" required></label></div>
+<div id="choices"></div>
+<p>联合预约至少选择一个工位和一台设备。封锁仅限空闲资源。</p>
+<p class="note" id="conflict" role="status"></p>
+<button id="create" class="solid" type="submit" disabled>确认模拟预约</button></form></section>
+<div id="lists"><section class="card"><h2>候补队列</h2><p>按登记顺序提升资源全部可用的工单。候补期间不占用任何资源。</p>
+<div id="pending"></div><h3>释放资源预演</h3>
+<p>选择一笔占用，查看会转为确认及仍有冲突的工单。预演不会占用资源。</p>
+<label>取消或解封对象<select id="whatIf"></select></label>
+<div id="impact" role="status"></div>
+<button type="button" id="release">按预演释放</button></section>
+<section class="card"><h2>已确认与封锁</h2><div id="active"></div></section></div></div>
+<details class="card"><summary>操作历史 / Latest 20</summary><pre id="historyRows" style="white-space:pre-wrap"></pre></details><footer>仅供匿名模拟。不会发送消息、操作设备或创建真实预约。</footer>
+</main></div><noscript>请启用 JavaScript。</noscript>
+<script type="module">
+// One technician, directed route times. Service may finish after the arrival window.
+export const exactLimit = 8
+const width = 128
+function requireVisit(ok, why) { if (!ok) throw Error(why) }
+function shape(value, keys) {
+  requireVisit(value && typeof value==='object' && !Array.isArray(value) &&
+    Object.keys(value).length===keys.length && keys.every(k=>Object.hasOwn(value,k)), '字段不完整或包含非匿名字段')
+}
+function integer(value,low,high) {
+  return Number.isInteger(value) && value>=low && value<=high
+}
+function minutes(clock) {
+  requireVisit(typeof clock==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(clock),'时间须为当天 HH:MM')
+  return Number(clock.slice(0,2))*60+Number(clock.slice(3))
+}
+function clockText(n) {
+  return [Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')
+}
+export function validatePlan(plan) {
+  shape(plan,['format','start','end','now','buffer','jobs','matrix','fixed'])
+  const {jobs,matrix,fixed}=plan
+  requireVisit(plan.format==='benchside-visits/1' && Array.isArray(jobs) && jobs.length<=32,'格式不符或超过 32 单')
+  const start=minutes(plan.start),end=minutes(plan.end),now=minutes(plan.now)
+  requireVisit(start<end && now>=start && now<=end,'班次或重排时刻无效')
+  requireVisit(integer(plan.buffer,0,240),'每段缓冲须为 0–240 分钟')
+  const used=new Set()
+  for (const job of jobs) {
+    shape(job,['id','open','close','service','cancelled'])
+    requireVisit(integer(job.id,1,999999) && !used.has(job.id),'工单号须为 1–999999 的不重复整数')
+    used.add(job.id)
+    requireVisit(minutes(job.open)<=minutes(job.close),'到达窗口起止倒置')
+    requireVisit(integer(job.service,1,10080) && typeof job.cancelled==='boolean','服务分钟或取消状态无效')
+  }
+  const n=jobs.length+1
+  requireVisit(Array.isArray(matrix) && matrix.length===n && matrix.every((row,i)=>
+    Array.isArray(row) && row.length===n && row.every((v,j)=> i===j?v===0:v===null||integer(v,0,1440))),
+    '矩阵须含起点与全部工单，主对角为 0，其他为 0–1440 分钟或 null')
+  requireVisit(Array.isArray(fixed) && fixed.length<=jobs.length,'锁定列表无效')
+  for(const f of fixed) {
+    shape(f,['id','arrival'])
+    requireVisit(used.delete(f.id) && !jobs.find(j=>j.id===f.id).cancelled,'锁定工单重复、不存在或已取消')
+    minutes(f.arrival)
+  }
+  return plan
+}
+
+function compareRoute(a,b) {
+  const diff=b.path.length-a.path.length || a.finish-b.finish || a.travel-b.travel
+  if(diff) return diff
+  for(let i=0;i<a.path.length;i++){
+    const idDiff=a.path[i].job.id-b.path[i].job.id
+    if(idDiff)return idDiff
+  }
+  return 0
+}
+
+export function schedule(plan) {
+  validatePlan(plan)
+  const {matrix,buffer,fixed}=plan
+  const start=minutes(plan.start),end=minutes(plan.end),now=minutes(plan.now)
+  const jobs=plan.jobs.map((j,k)=>({...j,i:k+1,lo:minutes(j.open),hi:minutes(j.close)}))
+  const leg=(i,j)=>matrix[i][j]===null?Infinity:matrix[i][j]+buffer
+  function extend(state,job,lockedTime) {
+    const journey=leg(state.last,job.i)
+    const ready=state.time+journey
+    const arrival=lockedTime??Math.max(ready,job.lo)
+    if(arrival<ready || arrival<job.lo || arrival>job.hi || arrival+job.service>end) return null
+    return {last:job.i,time:arrival+job.service,travel:state.travel+journey-buffer,
+      path:[...state.path,{job,arrival,ready,drive:journey-buffer}]}
+  }
+  let root={last:0,time:start,travel:0,path:[]}
+  for(const f of fixed) {
+    root=extend(root,jobs.find(j=>j.id===f.id),minutes(f.arrival))
+    requireVisit(root,'锁定行程与当前窗口、交通或班次冲突')
+  }
+  root.time=Math.max(now,root.time)
+  const free=jobs.filter(j=>!j.cancelled && !fixed.some(f=>f.id===j.id))
+  const exact=free.length<=exactLimit
+  let best=null,examined=0
+  const seen=new Set()
+  function evaluate(s) {
+    examined++
+    const finish=s.time+(s.last?leg(s.last,0):0)
+    if(finish>end)return
+    const candidate={...s,finish,travel:s.travel+matrix[s.last][0]}
+    for(const p of s.path)seen.add(p.job.id)
+    if(!best||compareRoute(candidate,best)<0)best=candidate
+  }
+  // An infeasible direct return never prunes a prefix. A later stop may enable a return.
+  function visit(s,remaining) {
+    evaluate(s)
+    for(const j of remaining) {
+      const next=extend(s,j)
+      if(next)visit(next,remaining.filter(k=>k!==j))
+    }
+  }
+  if(exact)visit(root,free)
+  else {
+    evaluate(root)
+    let frontier=[{s:root,remaining:free}]
+    while(frontier.length) {
+      const next=[]
+      for(const {s,remaining} of frontier)for(const j of remaining) {
+        const t=extend(s,j)
+        if(!t)continue
+        evaluate(t)
+        next.push({s:t,remaining:remaining.filter(k=>k!==j),rank:t.time+j.hi/8+t.travel/4})
+      }
+      next.sort((a,b)=>a.rank-b.rank||a.s.last-b.s.last)
+      frontier=next.slice(0,width)
+    }
+  }
+  requireVisit(best,exact?'锁定行程无法在班次内返程':'启发式未找到可返程方案，请检查锁定路线')
+  let due=end,nextIndex=0
+  const stops=[]
+  for(let k=best.path.length-1;k>=0;k--) {
+    const {job,arrival,ready,drive}=best.path[k]
+    const locked=k<fixed.length
+    const latest=locked?arrival:Math.min(job.hi,due-leg(job.i,nextIndex)-job.service)
+    const serviceEnd=arrival+job.service
+    stops.unshift({id:job.id,earliest:clockText(arrival),latest:clockText(latest),slack:latest-arrival,
+      drive,buffer,wait:arrival-ready,service:job.service,leave:clockText(serviceEnd),locked})
+    due=latest
+    nextIndex=job.i
+  }
+  function reason(j) {
+    if(j.cancelled)return 'cancelled'
+
+    if(exact && seen.has(j.id))return 'competing_windows'
+    const peers=[...free.filter(k=>k!==j).map(k=>k.i)]
+    const into=Math.min(...[root.last,...peers].map(i=>leg(i,j.i)))
+    const out=Math.min(...[0,...peers].map(i=>leg(j.i,i)))
+    if(!Number.isFinite(into))return 'no_inbound'
+    if(!Number.isFinite(out))return 'no_outbound'
+    if(root.time+into>j.hi)return 'window_closed'
+    if(Math.max(root.time+into,j.lo)+j.service+out>end)return 'shift_too_short'
+    return exact?'no_feasible_chain':'heuristic_miss'
+  }
+  const skipped=jobs.filter(j=>!stops.some(s=>s.id===j.id)).map(j=>({id:j.id,reason:reason(j)}))
+  return {format:'benchside-itinerary/1',method:exact?'exhaustive':'beam-128',optimal:exact,
+    examined,start:plan.start,end:plan.end,now:plan.now,stops,skipped,travelMinutes:best.travel,
+    returnDrive:matrix[best.last][0],returnBuffer:best.last?buffer:0,returned:clockText(best.finish)}
+}
+
+export function replan(plan,id,lockedCount=plan.fixed.length,now=plan.now) {
+  const old=schedule(plan)
+  requireVisit(integer(lockedCount,plan.fixed.length,old.stops.length),'锁定段长度无效')
+  requireVisit(minutes(now)>=minutes(plan.now),'重排时间不能倒退')
+  const fixed=old.stops.slice(0,lockedCount).map(s=>({id:s.id,arrival:s.earliest}))
+  requireVisit(plan.jobs.some(j=>j.id===id && !j.cancelled) && !fixed.some(f=>f.id===id),'不能取消锁定、已取消或不存在的工单')
+  const updated={...plan,fixed,now,jobs:plan.jobs.map(j=>j.id===id?{...j,cancelled:true}:j)}
+  return {plan:updated,result:schedule(updated)}
+}
+// Resource ownership is derived only from confirmed reservations and active blocks.
+export const resources = Object.freeze({
+  B1:'维修台 1', B2:'维修台 2', B3:'维修台 3',
+  E1:'检测仪', E2:'硬盘底座', E3:'热风台'
+})
+export const initialState = () => ({version:0,entries:[],operations:[]})
+export const occupies = row => row.status==='confirmed'||row.status==='blocked'
+function verify(ok,reason) {
+  if(!ok) throw Error(reason)
+}
+export function asMinutes(t) {
+  verify(typeof t==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t),'请选择当天有效时刻 HH:MM')
+  return Number(t.slice(0,2))*60+Number(t.slice(3))
+}
+function checkDay(day) {
+  verify(typeof day==='string' && /^20\d\d-\d\d-\d\d$/.test(day) &&
+    Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0,10)===day,'日期无效')
+}
+function normalize(cmd) {
+  verify(cmd && typeof cmd==='object' && !Array.isArray(cmd),'需要一个操作对象')
+  const {type,key}=cmd
+  verify(typeof key==='string' && /^op-[a-f0-9]{1,40}$/.test(key),'请求号须为 op- 加 1 至 40 位小写十六进制字符')
+  const canonical={type,key}
+  if(type==='reserve'||type==='block') {
+    const {day,start,end,resources:units,ticket}=cmd
+    checkDay(day)
+    verify(asMinutes(start)<asMinutes(end),'结束时间必须晚于开始时间，不能跨日')
+    verify(Array.isArray(units)&&units.length>0&&units.every(u=>typeof u==='string'&&Object.hasOwn(resources,u)) &&
+      new Set(units).size===units.length,'请选择有效且不重复的资源')
+    Object.assign(canonical,{day,start,end,resources:[...units].sort()})
+    if(type==='reserve') {
+      verify(Number.isInteger(ticket)&&ticket>0&&ticket<=999999,'工单号须为 1 至 999999 的整数')
+      verify(units.some(u=>u.startsWith('B'))&&units.some(u=>u.startsWith('E')),'联合预约至少需要一个工位和一台设备')
+      canonical.ticket=ticket
+    }
+  } else {
+    verify(type==='cancel'||type==='unblock','未知操作')
+    verify(Number.isSafeInteger(cmd.target)&&cmd.target>0,'目标编号无效')
+    canonical.target=cmd.target
+  }
+  verify(Object.keys(cmd).length===Object.keys(canonical).length &&
+    Object.keys(cmd).every(k=>Object.hasOwn(canonical,k)),'不接受未声明字段或个人信息')
+  return canonical
+}
+
+function overlap(entries,slot) {
+  const hits=[]
+  for(const other of entries) {
+    if(!occupies(other)||other.day!==slot.day||other.end<=slot.start||slot.end<=other.start)continue
+    const shared=slot.resources.filter(u=>other.resources.includes(u))
+    if(shared.length) hits.push({id:other.id,status:other.status,resources:shared})
+  }
+  return hits
+}
+function sameSlot(row,cmd) {
+  return row.day===cmd.day&&row.start===cmd.start&&row.end===cmd.end&&
+    row.resources.join()===cmd.resources.join()
+}
+export function preview(state,request) {
+  const cmd=normalize(request)
+  verify(['reserve','block'].includes(cmd.type),'只能预检预约或封锁')
+  return overlap(state.entries,cmd)
+}
+
+// One transition is the unit of storage. No pending row ever owns a subset of its resources.
+export function applyCommand(state,request) {
+  const cmd=normalize(request)
+  const old=state.operations.find(op=>op.cmd.key===cmd.key)
+  if(old) {
+    verify(JSON.stringify(old.cmd)===JSON.stringify(cmd),'请求号已用于不同操作，拒绝重放')
+    return {state,receipt:old.receipt,replayed:true}
+  }
+  const version=state.version+1
+  const entries=state.entries.slice()
+  const promoted=[]
+  let row,hits=[]
+  if(cmd.type==='reserve'||cmd.type==='block') {
+    const booking=cmd.type==='reserve'
+    const prior=entries.find(r=>booking
+      ? r.ticket===cmd.ticket && r.day===cmd.day && r.status!=='cancelled'
+      : r.status==='blocked'&&sameSlot(r,cmd))
+    if(prior) {
+      verify(sameSlot(prior,cmd),'该工单当天已有不同预约或候补，请先取消原记录')
+      row=prior
+    } else {
+      hits=overlap(entries,cmd)
+      verify(booking||!hits.length,'封锁与已占用时段冲突，未更改班表')
+      row={id:version,day:cmd.day,start:cmd.start,end:cmd.end,resources:cmd.resources,
+        status:booking?(hits.length?'waiting':'confirmed'):'blocked'}
+      if(booking)row.ticket=cmd.ticket
+      entries.push(row)
+    }
+  } else {
+    const idx=entries.findIndex(r=>r.id===cmd.target)
+    verify(idx!==-1,'未找到指定记录')
+    row=entries[idx]
+    const cancel=cmd.type==='cancel'
+    verify(cancel===Object.hasOwn(row,'ticket'),'操作类型与记录不匹配')
+    const status=cancel?'cancelled':'released'
+    if(row.status!==status) {
+      row=entries[idx]={...row,status}
+      // FIFO among feasible requests. A blocked head cannot stall independent resources.
+      for(let i=0;i<entries.length;i++) {
+        const pending=entries[i]
+        if(pending.day!==row.day||pending.status!=='waiting'||overlap(entries,pending).length)continue
+        entries[i]={...pending,status:'confirmed'}
+        promoted.push(pending.id)
+      }
+    }
+  }
+  const receipt={version,id:row.id,status:row.status,promoted,conflicts:hits}
+  return {state:{version,entries,operations:[...state.operations,{cmd,receipt}]},receipt,replayed:false}
+}
+
+export function roster(state,day) {
+  checkDay(day)
+  const rows=state.entries.filter(r=>r.day===day)
+  return {format:'benchside-roster/1',day,version:state.version,
+    slots:rows.filter(occupies).sort((a,b)=>a.start.localeCompare(b.start)||a.id-b.id)
+      .map(({id,ticket,status,start,end,resources:units})=>({id,...(ticket?{ticket}:{}),status,start,end,resources:[...units]})),
+    waiting:rows.filter(r=>r.status==='waiting').map((r,i)=>({
+      id:r.id,ticket:r.ticket,position:i+1,start:r.start,end:r.end,resources:[...r.resources],
+      conflicts:overlap(rows,r)}))}
+}
+
+
+
+// Shared strict file parser from the stock reconciliation module.
+const need=(v,m)=>{if(!v)throw Error(m)}
+const exact=(v,n)=>need(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join('|')===n.split(' ').sort().join('|'),'字段缺失或多余')
+const bytes=s=>new TextEncoder().encode(s).length
+export function strict(text,limit=5000000){
+  need(typeof text==='string'&&bytes(text)<=limit,'文本无效或超过限制')
+  const stack=[]
+  for(const [token] of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}\[\]]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)){
+    if(token==='{'||token==='['){stack.push(new Set());need(stack.length<32,'嵌套过深')}
+    else if(token==='}'||token===']')stack.pop()
+    else if(token.endsWith(':')){
+      const key=JSON.parse(token.slice(0,-1))
+      need(stack.length&&!stack.at(-1).has(key)&&!['__proto__','prototype','constructor'].includes(key),'重复字段或非法属性')
+      stack.at(-1).add(key)
+    }else if(!token.startsWith('"'))need(/^-?\d{1,16}(\.\d{1,2})?$/.test(token)&&Math.abs(+token)<=Number.MAX_SAFE_INTEGER,'数值精度或范围无效')
+  }
+  try{return JSON.parse(text)}catch{throw Error('JSON 格式无效')}
+}
+
+export function checkInput(ok,message='数据格式不符或含未声明字段') {
+  if(!ok) throw Error(message)
+}
+function schema(obj,keys) {
+  const list=keys.split(' ')
+  checkInput(obj && typeof obj==='object' && !Array.isArray(obj) &&
+    Object.keys(obj).length===list.length && list.every(k=>Object.hasOwn(obj,k)))
+}
+const countOK=v=>Number.isSafeInteger(v)&&v>=0
+const validTicket=v=>countOK(v)&&v>0&&v<=999999
+export function readRoster(data) {
+  schema(data,'format day version slots waiting')
+  const {day,version,slots,waiting}=data
+  checkInput(data.format==='benchside-roster/1' && countOK(version) && Array.isArray(slots) &&
+    Array.isArray(waiting)&&slots.length+waiting.length<=500,'请提供不超过 500 条的匿名班表')
+  const entries=[],seen=new Set(),tickets=new Set()
+  for(const r of slots) {
+    checkInput(['confirmed','blocked'].includes(r.status))
+    schema(r,r.status==='blocked'?'id status start end resources':'id ticket status start end resources')
+    entries.push({...r,day})
+  }
+  for(const [i,r] of waiting.entries()) {
+    schema(r,'id ticket start end resources position conflicts')
+    checkInput(r.position===i+1 && Array.isArray(r.conflicts) && (i===0||r.id>waiting[i-1].id),'候补顺序无效')
+    entries.push({id:r.id,ticket:r.ticket,start:r.start,end:r.end,resources:r.resources,status:'waiting',day})
+  }
+  for(const r of entries) {
+    checkInput(countOK(r.id)&&r.id>0&&r.id<=version&&!seen.has(r.id),'班表记录号重复或越界')
+    seen.add(r.id)
+    const cmd={key:'op-1',type:'block',day,start:r.start,end:r.end,resources:r.resources}
+    if(r.status!=='blocked') {
+      checkInput(validTicket(r.ticket)&&!tickets.has(r.ticket),'班表工单号重复或非法')
+      tickets.add(r.ticket)
+      Object.assign(cmd,{type:'reserve',ticket:r.ticket})
+    }
+    preview({entries:[]},cmd)
+  }
+  // The original module regenerates queue conflicts. Never trust imported display labels.
+  entries.sort((a,b)=>a.id-b.id)
+  const clean=roster({version,entries},day)
+  for(const [i,r] of clean.waiting.entries()){
+    const raw=waiting[i].conflicts
+    checkInput(r.conflicts.length>0 && raw.length===r.conflicts.length,'候补冲突与班表不一致')
+    for(const [k,hit] of r.conflicts.entries()){
+      schema(raw[k],'id status resources')
+      checkInput(hit.id===raw[k].id && hit.status===raw[k].status &&
+        JSON.stringify(hit.resources)===JSON.stringify(raw[k].resources),'候补冲突与班表不一致')
+    }
+  }
+  return clean
+}
+
+
+// Keep imported roster IDs and conflict ordering, then replay later operations only.
+function baseState(base){
+  if(base===null)return initialState()
+  const r=readRoster(base)
+  if(r.version>1000000)throw Error('历史版本超限')
+  const entries=r.slots.map(s=>({...s,day:r.day}))
+  for(const [i,row] of entries.entries()){
+    if(overlap(entries.slice(0,i),row).length)throw Error('原班表存在资源重叠')
+  }
+  for(const {id,ticket,start,end,resources} of r.waiting)
+    entries.push({id,ticket,start,end,resources,status:'waiting',day:r.day})
+  entries.sort((a,b)=>a.id-b.id)
+  return {version:r.version,entries,operations:[]}
+}
+async function benchDigest(body){
+  const bytes=new TextEncoder().encode(JSON.stringify(body))
+  const digest=await crypto.subtle.digest('SHA-256',bytes)
+  return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
+}
+export async function benchFile(state,day,base=null){
+  const body={format:'repair-bench/1',day,base,commands:state.operations.map(x=>x.cmd),current:roster(state,day)}
+  const text=JSON.stringify({...body,check:await benchDigest(body)})
+  if(body.commands.length>2000||new TextEncoder().encode(text).length>2000000)throw Error('完整档案限 2000 笔、2 MB')
+  return text
+}
+export async function readBench(text){
+  const input=strict(text,2000000)
+  if(input?.format==='benchside-roster/1'){
+    const base=readRoster(input)
+    return {state:baseState(base),day:base.day,base}
+  }
+  if(input?.format!=='repair-bench/1'||!Array.isArray(input.commands)||input.commands.length>2000)throw Error('需要匿名班表或工位档案')
+  let state=baseState(input.base)
+  for(const cmd of input.commands){
+    const next=applyCommand(state,cmd)
+    if(next.replayed)throw Error('重复请求号')
+    state=next.state
+  }
+  if(await benchFile(state,input.day,input.base)!==JSON.stringify(input))throw Error('班表与重放不一致，未替换')
+  return {day:input.day,state,base:input.base}
+}
+
+// Take only anonymous ticket IDs and the early service intervals. No allocations happen here.
+export function routeSlots(input) {
+  const route=input?.format==='benchside-visits/1'?schedule(input):input
+  if(route?.format!=='benchside-itinerary/1'||!Array.isArray(route.stops)||route.stops.length>32)
+    throw Error('请使用上门排程导出的方案或匿名行程')
+  const seen=new Set()
+  let last=-1
+  return route.stops.map(({id,earliest,leave,service})=>{
+    const begin=asMinutes(earliest),end=asMinutes(leave)
+    if(!Number.isInteger(id)||id<1||id>999999||seen.has(id)||begin<last||end<=begin||end-begin!==service)
+      throw Error('行程编号、时间或时长不一致')
+    seen.add(id)
+    last=end
+    return {ticket:id,start:earliest,end:leave}
+  })
+}
+
+export const demoDay='2026-12-15'
+export function demoCommands(plan) {
+  const first=routeSlots(plan)[0]
+  if(!first)throw Error('样例无可用站点')
+  const base={type:'reserve',day:demoDay,...first}
+  return [
+    {...base,key:'op-a1',resources:['B1','E1','E2']},
+    {...base,key:'op-a2',ticket:201,resources:['B1','E1']},
+    {...base,key:'op-a3',ticket:202,resources:['B2','E1']},
+    {...base,key:'op-a4',ticket:203,resources:['B2','E3']},
+    {type:'block',key:'op-a5',day:demoDay,start:'11:00',end:'12:00',resources:['E2']},
+    {type:'reserve',key:'op-a6',day:demoDay,ticket:204,start:'11:30',end:'12:30',resources:['B3','E2']},
+    {type:'reserve',key:'op-a7',day:demoDay,ticket:205,start:'13:00',end:'14:30',resources:['B1','E3']}
+  ]
+}
+export function scenario(plan) {
+  return demoCommands(plan).reduce((s,cmd)=>applyCommand(s,cmd).state,initialState())
+}
+
+
+export function temporaryStore(initial) {
+  let current=initial
+  return {
+    async read(){return current},
+    async apply(cmd){
+      const result=applyCommand(current,cmd)
+      current=result.state
+      return result
+    }
+  }
+}
+
+export function browserStore(factory,initial) {
+  return new Promise((resolve,reject)=>{
+    const request=factory.open('benchside-hours-v1',1)
+    request.onupgradeneeded=()=>request.result.createObjectStore('calendar')
+    request.onerror=request.onblocked=()=>reject(Error('本地数据库无法打开'))
+    request.onsuccess=()=>{
+      const db=request.result
+      db.onversionchange=()=>db.close()
+      function transaction(cmd) {
+        return new Promise((done,fail)=>{
+          // Read, recheck, promote and persist inside the same serialized transaction.
+          const tx=db.transaction('calendar',cmd?'readwrite':'readonly')
+          const table=tx.objectStore('calendar')
+          const get=table.get('calendar-v1')
+          let output,error
+          get.onsuccess=()=>{
+            try {
+              const current=get.result??initial
+              output=cmd?applyCommand(current,cmd):current
+              if(cmd&&!output.replayed)table.put(output.state,'calendar-v1')
+            } catch(e){error=e;tx.abort()}
+          }
+          tx.onabort=()=>fail(error??Error('事务失败，班表未写入'))
+          tx.oncomplete=()=>done(output)
+        })
+      }
+      resolve({read:()=>transaction(null),apply:cmd=>transaction(cmd)})
+    }
+  })
+}
+
+
+
+
+const stateText={waiting:'已加入候补',confirmed:'已确认',blocked:'已封锁',cancelled:'已取消',released:'已解除'}
+const labelFor=r=>r.status==='blocked'?'临时封锁':'IRV-'+r.ticket
+const resourceNames=units=>units.map(u=>resources[u]).join('、')
+const conflictsText=hits=>hits.map(h=>'#'+h.id+' · '+resourceNames(h.resources)).join('，')
+const spanText=row=>row.start+' – '+row.end
+function rowView(r) {
+  const action=r.status==='blocked'?'unblock':'cancel'
+  const title=r.status==='blocked'?'解除封锁':r.status==='waiting'?'退出候补':'取消预约'
+  return `<div class="record"><div><b>${r.position?'候补 '+r.position+' · ':''}${labelFor(r)}</b>
+    <small>#${r.id}　${spanText(r)}</small><p>${resourceNames(r.resources)}</p>
+    ${r.conflicts?`<p class="warn">冲突　${conflictsText(r.conflicts)}</p>`:''}</div>
+    <button data-action="${action}" data-id="${r.id}">${title}</button></div>`
+}
+
+export function board(data) {
+  const {slots,waiting}=data
+  const start=Math.min(8,...slots.map(r=>Math.floor(asMinutes(r.start)/60)))
+  const end=Math.max(18,...slots.map(r=>Math.ceil(asMinutes(r.end)/60)))
+  const ticks=Array.from({length:end-start},(_,i)=>`<span>${String(start+i).padStart(2,'0')}:00</span>`).join('')
+  const resourcesView=Object.entries(resources).map(([code,name])=>{
+    const bars=slots.filter(r=>r.resources.includes(code)).map(r=>{
+      const x=(asMinutes(r.start)/60-start)*100/(end-start)
+      const w=(asMinutes(r.end)-asMinutes(r.start))*100/(60*(end-start))
+      return `<div class="strip ${r.status}" style="left:${x}%;width:${w}%" title="${labelFor(r)} · ${spanText(r)}">${r.ticket??'封锁'}</div>`
+    }).join('')
+    return `<div class="track"><b>${name}</b><div class="rail">${bars}</div></div>`
+  }).join('')
+  return `<div class="chart" style="--hours:${end-start};min-width:${100+(end-start)*62}px">
+  <div class="track"><b>资源</b><div class="ticks">${ticks}</div></div>${resourcesView}</div>`
+}
+
+function keyForAction() {
+  return 'op-'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')
+}
+export function forecast(state,day,id,key){
+  const slot=roster(state,day).slots.find(r=>r.id===id)
+  verify(slot,'请选择有效占用')
+  const command={key,type:slot.status==='blocked'?'unblock':'cancel',target:id}
+  const {state:next,receipt,replayed}=applyCommand(state,command)
+  verify(!replayed,'请求号已用')
+  const after=roster(next,day)
+  return {version:state.version,command,day,promoted:receipt.promoted.map(x=>next.entries.find(r=>r.id===x).ticket),waiting:after.waiting}
+}
+export async function mount(doc,plan) {
+  const get=id=>doc.getElementById(id)
+  const root=get('app'), normal=scenario(plan)
+  let store,original,storeMode,state,templates,busy=false,lastCommand=null,currentKey=keyForAction()
+  const message=text=>{get('notice').textContent=text}
+  function setTemplates(list) {
+    templates=list
+    get('template').innerHTML='<option value="">手动填写</option>'+templates.map((slot,i)=>
+      `<option value="${i}">IRV-${slot.ticket} · ${spanText(slot)}</option>`).join('')
+  }
+  function proposalInput() {
+    const type=get('type').value
+    const request={type,key:currentKey,day:get('day').value,start:get('start').value,end:get('end').value,
+      resources:Array.from(get('choices').querySelectorAll('input:checked'),node=>node.value)}
+    if(type==='reserve')request.ticket=get('ticket').valueAsNumber
+    return request
+  }
+  function check() {
+    const block=get('type').value==='block'
+    get('ticketLabel').hidden=block
+    get('ticket').disabled=block
+    get('create').disabled=true
+    get('create').textContent=block?'确认模拟封锁':'确认模拟预约'
+    try{
+      const cmd=proposalInput()
+      const hit=preview(state,cmd)
+      const existing=!block&&state.entries.find(r=>r.ticket===cmd.ticket&&r.day===cmd.day&&r.status!=='cancelled')
+      if(existing) {
+        get('conflict').textContent='该工单已有记录 #'+existing.id+' · '+stateText[existing.status]+'。如需改期，请先取消。'
+        return
+      }
+      get('conflict').textContent=hit.length?'冲突 '+conflictsText(hit):'所选资源当前可用。提交时将再次核对。'
+      if(!block&&hit.length)get('create').textContent='登记候补'
+      get('create').disabled=block&&hit.length>0
+    } catch(e){get('conflict').textContent=e.message}
+  }
+  let projected
+  function predict(){
+    const id=Number(get('whatIf').value)
+    projected=id?forecast(state,get('day').value,id,keyForAction()):null
+    get('release').disabled=!projected
+    get('impact').textContent=projected?
+      '将提升 '+(projected.promoted.map(n=>'IRV-'+n).join('、')||'无')+' · 仍候补 '+(projected.waiting.map(r=>'IRV-'+r.ticket+'（'+conflictsText(r.conflicts)+'）').join('、')||'无'):'当日无占用'
+  }
+  get('whatIf').onchange=predict
+  get('release').onclick=()=>run(async()=>{
+    if(!projected||projected.version!==state.version||projected.day!==get('day').value||projected.command.target!==Number(get('whatIf').value))throw Error('预演已过期')
+    await commit(projected.command)
+  })
+  function draw() {
+    const date=get('day').value
+    const data=roster(state,date)
+    get('whatIf').innerHTML=data.slots.map(r=>'<option value="'+r.id+'">#'+r.id+' · '+labelFor(r)+' · '+spanText(r)+'</option>').join('')
+    predict()
+    get('graph').innerHTML=board(data)
+    get('mode').textContent=(store===original?storeMode:'独立试跑')+' · V'+state.version
+    get('sandbox').textContent=store===original?'独立试跑样例':'返回原班表'
+    get('active').innerHTML=data.slots.map(rowView).join('')||'<p>当日尚无占用。</p>'
+    get('pending').innerHTML=data.waiting.map(rowView).join('')||'<p>暂无候补。</p>'
+    get('summary').textContent=data.slots.filter(s=>s.status==='confirmed').length+' 单确认　'+
+      data.waiting.length+' 单候补　'+data.slots.filter(s=>s.status==='blocked').length+' 项封锁'
+    get('retry').disabled=!lastCommand
+    check()
+    get("historyRows").textContent=state.operations.slice(-20).reverse().map(x=>"V"+x.receipt.version+" · "+x.cmd.type+" #"+x.receipt.id+" → "+x.receipt.status+(x.receipt.promoted.length?" · ↑ "+x.receipt.promoted.join(", "):"")).join("\n")
+  }
+  async function run(task) {
+    if(busy)return
+    busy=true
+    root.inert=true
+    try{await task()} catch(e){
+      message(e.message)
+      try{state=await store.read();draw()}catch{}
+    } finally {busy=false;root.inert=false}
+  }
+  async function commit(cmd) {
+    const candidate=applyCommand(state,cmd)
+    await benchFile(candidate.state,get('day').value,store===original?importedBase:null)
+    const result=await store.apply(cmd)
+    const {receipt,replayed}=result
+    lastCommand=cmd
+    if(cmd.type==='cancel'||cmd.type==='unblock')currentKey=keyForAction()
+    state=result.state
+    draw()
+    const ids=receipt.promoted.map(id=>'IRV-'+state.entries.find(r=>r.id===id).ticket)
+    message(replayed?'重复请求，已复用 #'+receipt.id+' 的原回执，当前班表未变。':
+      '#'+receipt.id+' '+stateText[receipt.status]+(ids.length?'。已提升候补 '+ids.join('、'):'。'))
+  }
+  function download(data) {
+    const a=doc.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+    a.download='roster-'+data.day+'.json'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  }
+
+  get('choices').innerHTML=Object.entries(resources).map(([code,name])=>
+    `<label><input type="checkbox" value="${code}" ${['B3','E3'].includes(code)?'checked':''}>${name}</label>`).join('')
+  get('day').value=demoDay
+  setTemplates(routeSlots(plan))
+  try {
+    original=temporaryStore(normal)
+    state=await original.read()
+    storeMode='临时模拟 · 刷新重置'
+  } catch {
+    state=normal
+    original=temporaryStore(normal)
+    storeMode='临时模式 · 刷新重置'
+  }
+  store=original
+  let importedBase=null
+  get('benchSave').onclick=()=>run(async()=>{
+    const text=await benchFile(state,get('day').value,store===original?importedBase:null)
+    const a=doc.createElement('a')
+    a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+    a.download='bench-history.json'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    message('已导出工位档案 / History saved')
+  })
+  get('benchOpen').onchange=e=>run(async()=>{
+    get("benchPreview").replaceChildren()
+    const file=e.target.files[0]
+    e.target.value=''
+    if(!file)return
+    if(file.size>2000000)throw Error('档案超过 2 MB')
+    const next=await readBench(await file.text())
+    const before=state
+    const active=store
+    const info=get('benchPreview')
+    info.textContent=next.day+' · v'+next.state.version+' · '+next.state.operations.length+' 笔流水。确认将替换当前班表。'
+    const accept=doc.createElement('button')
+    accept.id='benchApply'
+    accept.textContent='确认替换 / Replace'
+    accept.onclick=()=>run(async()=>{
+      info.replaceChildren()
+      if(state!==before||active!==store)throw Error('预览已过期，请重新选择文件')
+      importedBase=next.base
+      original=store=temporaryStore(next.state)
+      storeMode='已重开 / Restored'
+      state=next.state
+      lastCommand=null
+      currentKey=keyForAction()
+      get('day').value=next.day
+      draw()
+      message('已核验班表 / Reopened')
+    })
+    info.append(accept)
+  })
+
+  get('form').oninput=()=>{currentKey=keyForAction();check()}
+  get('form').onsubmit=e=>{e.preventDefault();run(()=>commit(proposalInput()))}
+  get('day').onchange=()=>run(async()=>{
+    if(!get('day').value || !get('day').validity.valid)get('day').value=demoDay
+    currentKey=keyForAction()
+    lastCommand=null
+    state=await store.read()
+    draw()
+    message('已切换演示日期。')
+  })
+  get('template').onchange=()=>{
+    const option=get('template').value
+    if(option==='')return
+    const slot=templates[Number(option)]
+    get('type').value='reserve'
+    get('start').value=slot.start
+    get('end').value=slot.end
+    get('ticket').value=slot.ticket
+    currentKey=keyForAction()
+    check()
+  }
+  get('import').onchange=e=>run(async()=>{
+    const file=e.target.files[0]
+    e.target.value=''
+    if(!file)return
+    if(file.size>2000000)throw Error('文件超过 2 MB')
+    let data
+    try{data=JSON.parse(await file.text())}catch{throw Error('请导入有效的 JSON')}
+    const slots=routeSlots(data)
+    setTemplates(slots)
+    message('已载入 '+slots.length+' 个时段模板，未更改班表。')
+  })
+  get('retry').onclick=()=>run(()=>commit(lastCommand))
+  get('refresh').onclick=()=>run(async()=>{state=await store.read();draw();message('已重新读取当前班表。')})
+  get('export').onclick=()=>run(async()=>{
+    state=await store.read()
+    draw()
+    download(roster(state,get('day').value))
+    message('已请求导出匿名班表。')
+  })
+  get('sandbox').onclick=()=>run(async()=>{
+    store=store===original?temporaryStore(normal):original
+    state=await store.read()
+    lastCommand=null
+    currentKey=keyForAction()
+    get('day').value=demoDay
+    draw()
+    message(store===original?'已返回原班表。':'独立试跑不会更改原班表。返回时结束本次试跑。')
+  })
+  get('lists').onclick=e=>{
+    const b=e.target.closest('button')
+    if(b?.dataset.action)run(()=>commit({type:b.dataset.action,target:Number(b.dataset.id),key:keyForAction()}))
+  }
+  draw()
+  root.inert=false
+}
+mount(document,{"format":"benchside-visits/1","start":"08:30","end":"17:30","now":"08:30","buffer":5,"jobs":[{"id":101,"open":"09:00","close":"09:30","service":60,"cancelled":false},{"id":102,"open":"10:00","close":"10:30","service":90,"cancelled":false},{"id":103,"open":"09:15","close":"09:35","service":45,"cancelled":false},{"id":104,"open":"12:30","close":"13:15","service":60,"cancelled":false},{"id":105,"open":"14:00","close":"15:00","service":75,"cancelled":false},{"id":106,"open":"16:00","close":"16:30","service":30,"cancelled":false}],"matrix":[[0,15,24,21,30,18,26],[18,0,12,18,20,25,12],[20,14,0,17,24,21,25],[23,19,13,0,28,21,13],[28,22,25,30,0,14,17],[20,26,20,17,13,0,17],[19,15,22,17,18,18,0]],"fixed":[]})
+</script></body></html>

@@ -1,0 +1,149 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>帧时间与 SSD 联合验机</title><link rel="icon" href="./mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css">
+</head><body data-pagefind-body>
+<header><nav><div><b>▥　验机实验室</b><span> / 性能诊断</span></div><div><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></div></nav></header>
+<main>
+<div class="line hero"><div><h1>帧时间与 SSD 联合验机</h1><p id="origin"></p></div>
+<div class="tools controls"><button id="reset">载入样例</button><button id="import">导入 CSV / JSON</button><input hidden type="file" accept=".csv,.json" id="file">
+<button id="save" class="primary">保存本地复读</button><button id="print">打印</button></div></div>
+<nav id="modes" class="controls" aria-label="分析模式"><button id="jointTab" aria-pressed="false">联合复算</button><button id="singleTab" aria-pressed="true">单次回放</button><button id="reviewTab" aria-pressed="false">原版双窗</button><button id="phaseTab" aria-pressed="false">相位实验</button><button id="pairTab" aria-pressed="false">路线配对</button></nav>
+<div role="status" id="success"></div><div role="alert" id="notice"></div>
+<section id="jointLab" hidden>
+<h2>从一条轨迹复核六批运行</h2>
+<p>下载 <a href="./joint.json" download>联合轨迹 JSON</a>，用顶部「导入 CSV / JSON」打开。可用同结构合成文件替换。轨迹的 1900 帧须逐帧等于 R01 第一次 A 运行。相位实验独立生成对照，不参与设备判断。</p>
+<div hidden id="jointData">
+<form id="jointForm" class="controls">
+<div class="tools">
+<label>A 起点 s<input id="ja" required type="number" step="0.000001" min="0"></label><label>A 终点 s<input id="jaz" required type="number" step="0.000001" min="0"></label>
+<label>B 起点 s<input id="jb" required type="number" step="0.000001" min="0"></label><label>B 终点 s<input id="jbz" required type="number" step="0.000001" min="0"></label>
+<label>双窗时钟<select id="jm"><option value="aligned">校正</option><option value="raw">原始</option></select></label>
+<label>配对半窗 s<input id="jl" required type="number" min="0" max="3600"></label>
+<label>实验周期 s<input id="jp" required type="number" min="1" max="120"></label>
+<label>实验半窗 s<input id="jw" required type="number" min="0" max="120"></label>
+<button class="primary">整组复算</button></div></form>
+<div class="summary"><h2 id="jtitle"></h2><p id="jverdict"></p></div>
+<h3>01　最慢帧与双时钟</h3><p id="jfocus"></p>
+<div id="jclock"></div><p>以 A 窗最慢帧为零点，前后各 5 秒。峰值时差为正表示更晚。校时和双窗都含预热，仅配对预算排除前 100 帧。原始时钟只用于检查偏移。</p>
+<details id="jedit"><summary>修改磁盘忙碌率锚点并复算整组</summary>
+<label>每行一对 ISO 时间。左侧传感器，右侧参考，英文逗号分隔。<textarea id="janchors" rows="6" wrap="off"></textarea></label>
+<button id="jrefit">应用锚点并复算</button> <button id="jundo">撤回未应用编辑</button>
+<p>采用已提交的窗口和实验参数。少于三个锚点或中间残差超过 25 ms 时暂停该路校正。应用后随联合复读一起保存。</p></details>
+<button id="jdetail">在单次回放编辑四路锚点</button><p>单次回放会打开当前轨迹的独立副本，编辑结果单独保存。联合报告只包含本页已复算的设置。</p>
+<h3>02　GPU 分段与逐帧对照</h3><p id="jref"></p><div id="jgpu"></div>
+<p>250 ms 分格。参考来自 4–8 秒内至少 8 个稳定高负载格。只有低频、高负载且伴随高温或高功耗的同类信号持续至少 750 ms，才提示可能受限。时钟回退、读数缺失或时差超限均保留未知。点击区段起点可将该段设为 A 窗。</p>
+<h3>03　计数边界与合成真值</h3><p id="jscope"></p><div id="jtrace"></div><p id="jphase"></p>
+<h3>04　配对预算 · B − A</h3><p id="jbatch"></p><div id="jbudget"></div>
+<p>预热单列。正式段每批先平均，再对完整批次重采样 2000 次。少于六批不给区间。双窗差值方向相反。相关性和时间候选都不能确定硬件根因。</p>
+<div class="tools controls"><button id="jphaseOpen">展开相位矩阵</button><button id="jpairOpen">查看逐批排除原因</button><button class="primary" id="jexport">导出联合复读 JSON</button></div>
+<p>详细页为独立副本。回到「联合复算」可继续操作原组。文件包含帧序列、合成采样、源行和批次，只用于本地复读。导入时忽略缓存结论。</p>
+</div></section>
+<section hidden id="phaseLab"><h2>已知真值 · 采样盲区</h2>
+<p>每个相位分别生成一个关联正例和一个独立负例。计数在 240 秒后第 1 至 P 秒依次增长。每个片段只有一次增长和一次复位。匹配器看不到真值。</p>
+<form class="tools controls" id="phaseForm">
+<label>周期 P · s<input id="period" type="number" min="1" max="120" required value="30"></label>
+<label>缺口阈值 · s<input id="scanGap" type="number" min="1" max="3600" required value="60"></label>
+<label>半窗 W · s<input id="width" type="number" min="0" max="120" required value="15"></label>
+<label>正例提前 s<input id="positive" type="number" min="0" max="120" required value="12"></label>
+<label>负例提前 s<input id="negative" type="number" min="0" max="120" required value="45"></label>
+<button id="sweep" class="primary">重扫全部相位</button></form>
+<div class="summary"><h2 id="rates"></h2><p id="blockedPhase"></p></div>
+<h3>半窗敏感性</h3><div id="matrix"></div><p>青色为正例检出，橙色为负例误配。半窗以秒计，与帧附近的毫秒窗口相互独立。扫描仅描述本合成实验。</p>
+<h3>切换真值片段</h3><div class="tools controls"><select id="phaseIndex" aria-label="真值片段"></select><button id="inspectCase">在单次回放中检查</button><button id="caseFile">下载事件 JSON</button></div><p id="caseDesc"></p>
+<p>相位实验复用原匹配规则。转到单次回放后还会检查搜索窗是否超出观测边界。保存本地复读可保留当前参数和真值列表，导入时重新扫描。</p></section>
+<section hidden id="pairLab"><h2>同路线配对 · B − A</h2><p>下载合成工况后用顶部导入按钮打开。也可载入自己的合成 ring-v1 文件。每批按重复编号配对，缺失不补零。</p>
+<p class="downloads"><a href="./warm.json" download>仅预热加快</a> · <a href="./mixed.json" download>批次反转</a> · <a href="./broken.json" download>丢帧与错配</a></p>
+<p>固定路线前 100 帧仅用于预热。正式段含入口、街区、出口各 600 帧。卡顿以不短于 1/30 秒为界，跨区段重置连续时长。这里的差值方向与单次双窗相反。</p>
+<div id="pairData" hidden><label>比较范围<select id="scope"><option value="route">正式全程</option><option value="warmup">仅预热</option><option value="entry">入口</option><option value="market">街区</option><option value="exit">出口</option></select></label>
+<div class="summary"><h2 id="verdict"></h2><p id="pairCounts"></p></div>
+<div id="pairStats"></div><p>同批先平均，批次等权。至少 6 个有效批次才给 2,000 次整批重采样的 95% 区间。排除项存在时结果仅针对可用配对。预热单列，不参与正式判定。</p>
+<h3>逐批差值</h3><div id="batchRows"></div><h3>排除明细</h3><div id="excludedPairs"></div></div></section>
+<section id="reviewLab" hidden><h2>原版事件双窗</h2>
+<p>固定合成记录 · 1900 帧。FIELD、CSV、FRAME 各自按本源分配盘号，不能仅凭同名代号跨源配对。复读文件只保存版本、时钟模式、双窗和游标，不改变单次回放的设置。</p>
+<form id="reviewBounds" class="tools controls">
+<label>A 起点 s<input id="ra0" required></label><label>A 终点 s<input id="ra1" required></label>
+<label>B 起点 s<input id="rb0" required></label><label>B 终点 s<input id="rb1" required></label>
+<label>时钟<select id="rmode"><option value="aligned">校正</option><option value="raw">原始</option></select></label><button id="rapply" class="primary">复算双窗</button>
+</form>
+<div class="summary"><h2 id="rdelta"></h2><p id="rflags"></p></div>
+<div id="rscores"></div><label>A 窗游标<input id="rcursor" type="range" step="1"></label>
+<p id="rread"></p><div class="tools controls"><button id="selectionSave">导出双窗选区 CSV</button><button id="rdefault">恢复选区</button></div>
+<h3>窗口内事件 · 点击秒数定位</h3><div id="revents"></div><p>选择 B 窗事件会交换两个窗口。事件采用参考 UTC。峰值时差以各窗口最慢帧为零点，原始时钟仅用于检查偏移。</p></section>
+<div id="singleLab">
+<details id="guide" class="controls"><summary>复算文件与原版选区</summary>
+<p><a href="./observations.csv" download>多盘别名 CSV</a> · <a href="./wrap.json" download>回绕边界 JSON</a> · <a href="./selection.csv" download>原版双窗选区</a></p>
+<p>多盘样例导入后填写缺口 60 秒和模数 256，再将观察终点设为 2032-06-01T00:04:00Z。代号仅在本文件内有效。选区 CSV 只适用于原版双窗的对应版本，不含帧和预热参数。</p>
+</details>
+<div class="line bridge"><div><strong>匿名验机交接</strong><p id="transferStatus"></p></div>
+<div class="tools controls"><button id="loadBatch">试用双盘样例</button><button id="batchSave" class="primary">导出匿名验机批次</button></div></div>
+<div id="diskReadings"></div>
+<p class="controls">容量为 0.000001–10000000 GB，健康度为 0–100%，通电为 0–10000000 h，最多六位小数。匿名批次最多 1 MiB，按数字原文校验，等值尾零和指数可用。超限、重复键或数字字符串将拒收整批。健康度直接按百分数填写，低于 80% 建议复测。0% 和 0 h 表示已知的零，未知用 JSON null 或 CSV 空值。</p>
+<p class="controls">仅合成演练。批次以轮次替代真实时间，剔除原表、设备代号与备注。接收器会重算磁盘总容量和低健康度提示，不读取帧统计扩展。缺测保留为空。小数交接需使用支持六位小数的接收版本。</p>
+
+
+<details id="source" class="controls"><summary>编辑投影与导入说明</summary>
+<p>仅用合成数据演练，一次一条已校时采集。请先移除身份、设备标识和真实日志内容。表格在此浏览器中处理。本地复读文件含投影与绝对时间，不适合转发。<a href="./example.csv" download>下载合成 CSV</a> · <a href="./example.json" download>下载样例报告</a> · <a href="./dual.csv" download>双盘输入</a> · <a href="./anonymous-batch.json" download>匿名交接样例</a></p>
+<p>每行八列。版本 trace1，来源 synthetic 或 anonymous，设备仅 SYS、HOST 或 D 加两位数字。seq 为全表采集顺序，时间为 2000–2099 年带 Z 或数字偏移的 ISO 时间，精确到微秒。trace1 使用固定列，不混合来源。CSV 最多 2 MiB、2 万行，单次至多 24 小时，短于 50 ms 只扩展显示范围。报告 JSON 最多 8 MiB。</p>
+<p>整机 SYS 的 frame_us 为帧呈现时长（整数微秒）。其余 SYS 可用 disk_busy_pct、read_latency_ms、background_cpu_pct、vram_pct、util_pct、power_w、temp_c、core_mhz，单位为百分数、毫秒、瓦、摄氏度或 MHz。设备 sample 的 value 为计数，仅明确回绕一次时填 wrap=1。controller_reset、io_retry、io_warning、surprise_removal 两个末列留空。HOST 只记无归属事件。</p>
+<p>也可导入合成 SSD events JSON、trace.v1 时间线 JSON / CSV、脱敏 Windows 事件表和单机 inspection-batch/1。未知附加列不继承。回放上游时间线时按观测重算，不采信原有结论。仅两份内置 CSV 样例预置 12 秒与 256。外部表、未声明参数的时间线及无法确认参数来源的旧复读包，请按原记录补入。单机批次只核对盘位，时间为虚拟轮次。</p>
+<p>trace1 另支持 capacity_gb、health_percent、power_on_hours，分别使用 GB、百分数和小时，最多六位小数。计数和帧微秒仍限整数。相同 UTC 的盘读数组成同一轮，最多 12 轮、16 块盘。计数缺测时 value 留空。冲突或缺测会阻断两侧差值。下方显示标准化投影，手动应用后将按新输入重新评估，原始隔离行不能从投影还原。</p>
+<textarea id="csv" aria-label="匿名事件 CSV" rows="7" wrap="off" spellcheck="false"></textarea>
+<div class="tools"><button id="apply" class="primary">应用 CSV</button><button id="cancel">撤回编辑</button><small>改动事件后需重新应用。自有数据不会套用样例 GPU 分类。</small></div></details>
+<section id="clockLab"><p role="note" id="clock-scope">校时窗口包含预热段，帧预算统计剔除设定的预热段。仅接收单机匿名磁盘批次，不接收公开交接。</p>
+<div class="line"><h2>双时钟校正</h2><a href="./clock.json" id="clockDownload" download>下载合成锚点样例</a></div>
+<p>用上方“导入 CSV / JSON”载入锚点样例。帧与事件使用参考时钟，四路传感器分别拟合。原始读数仅作对照。</p>
+<div id="clockTools" hidden>
+<div class="tools controls"><label>传感器<select id="clockTrack"></select></label><button id="clockEdit" aria-expanded="false">编辑锚点</button></div>
+<div id="clockEditor" hidden><label>每行一对时间，左为传感器，右为参考。用英文逗号分隔，保留时区。
+<textarea rows="6" id="anchors" wrap="off" spellcheck="false"></textarea></label>
+<div class="tools"><button class="primary" id="fit">应用并重新拟合</button><button id="undoFit">撤回编辑</button></div></div>
+<p id="fitStatus" role="status"></p><div id="fitReport"></div>
+<div id="comparison"></div><svg id="overlay" viewBox="0 0 600 146" role="img" aria-label="目标帧前后五秒，橙色原始与蓝绿色校正读数"></svg>
+<p id="fitHint"></p>
+<details><summary>误差、配对与逐点校验</summary>
+<p>首尾锚点线性映射，偏移为原始减参考。至少三个锚点，中间检查点的最大绝对残差须不超过 25 ms。残差不是误差上界。缺锚、回退、冲突、超限时停用该路校正，不外推。每格 250 ms，以最长帧和传感器均值配对。至少五格且双方有变化才计算 Pearson r。共现不能确认原因。</p><div id="residuals"></div></details>
+</div></section>
+<form id="options" class="tools">
+<label>设备<select id="device"></select></label>
+<label>目标 FPS<input id="fps" type="number" min="15" max="360" required></label>
+<label>预热口径<select id="warmUnit"><option value="seconds">按秒</option><option value="frames">按帧</option></select></label><label>预热量<input id="warmup" type="number" min="0" max="86400" required></label>
+<label>缺口阈值 s<input id="gap" type="number" min="1" max="3600" placeholder="未知"></label>
+<label>事件 ±ms<input id="window" type="number" min="0" max="5000" required></label>
+<label>计数模数<input id="modulus" type="number" min="2" max="4294967296" placeholder="未知"></label>
+<button id="calc" class="primary">重新计算</button>
+</form>
+<p id="certainty" role="status"></p><div class="summary"><h2 id="decision"></h2><div id="headline"></div></div>
+<section><div class="line"><h2>同步时间轴</h2><div class="tools controls"><select id="peak" aria-label="选择尖峰"></select><button id="pickA">A 焦点</button><button id="pickB">B 基线</button></div></div>
+<div class="tools controls"><button id="fold" aria-controls="viewport" aria-expanded="true">折叠图表</button><button id="zoom" aria-pressed="false">放大 A 窗</button><small id="extent"></small></div>
+<div id="viewport"><svg id="plot" role="img" aria-label="帧时间、磁盘忙碌、核心频率、SSD 事件与缺口时间轴"></svg>
+<p id="legend"></p></div>
+<div class="tools controls"><label class="range">游标<input id="cursor" type="range" min="0" max="1" value="0" step="1"></label><button id="loop">循环 A</button><button id="focus">回到最慢帧</button></div>
+<output id="reading"></output>
+<form id="bounds" class="tools controls">
+<label class="ac">A 起点 s<input id="a0" inputmode="decimal" required></label><label>A 终点 s<input id="a1" inputmode="decimal" required></label>
+<label class="bc">B 起点 s<input id="b0" inputmode="decimal" required></label><label>B 终点 s<input id="b1" inputmode="decimal" required></label><button>应用双窗</button></form>
+</section>
+<section><h2>预热与正式段</h2><p id="warmNote"></p><div id="warmStats"></div></section><section><div class="line"><h2>帧预算对照</h2><strong id="delta"></strong></div>
+<div id="metrics"></div></section>
+<section><h2>瓶颈线索与复测建议</h2><div id="finding"></div><p id="linkage"></p><p id="warning"></p>
+<p>仅表示同窗或附近观测，根因未知。设备选择仅筛选存储事件，整机传感器不能归到单块盘。</p>
+<div class="split"><div><h3>A 窗最慢帧附近</h3><div id="readings"></div></div><div><h3>存储事件 · 点击定位</h3><div id="events"></div></div></div></section>
+<section><div class="line"><h2>逐盘证据质量</h2><small id="sourceAudit"></small></div>
+<div id="devices"></div><details id="issues"><summary id="issueCount"></summary><div id="issueRows"></div></details>
+<p>冲突与缺测按受影响的源记录计。未知区间不计作零增长。来源行异常或顺序不可靠时只停止该设备的区间关联。选中设备只改变事件筛选。</p></section>
+<section id="traceLab"><h2>设备证据与复位配对</h2>
+<p>配对在连续观测段内寻找 (起点 − W，终点 + W] 的复位。只允许增量为 1 且双方互为唯一候选。缺口、未知或多次增长阻断搜索。超出观测段的窗口不作唯一配对。</p>
+<form id="limits" class="controls"><div class="tools" id="crop"><label>观察起点 · ISO<input id="beginUTC" size="29"></label><label>观察终点 · ISO<input id="endUTC" size="29"></label><button id="allTime" type="button">恢复全部</button></div>
+<div class="tools"><label>配对半窗 W · s<input id="traceWindow" type="number" min="0" max="3600" value="0" required></label><button class="primary" id="relink">重算观察窗</button></div></form>
+<p id="cropped"></p><div id="strictRows"></div>
+<h3>别名与来源</h3><p id="aliasChanges"></p><div id="originRows"></div>
+<p>只用采样时刻的别名观察变化。仅稳定盘号用于配对，HOST 不分配给磁盘。L 表示原始物理行，多行引号字段用起止行标记。投影另列输入行或项号。仅凭输入声明的源行不能核实源文件。</p></section>
+<section><h2>计数变化与采样盲区</h2><p id="coverage"></p><div id="spans"></div><h3>阈值敏感性</h3><div id="sensitivity"></div></section>
+<details id="help"><summary>操作、判据与复核边界</summary>
+<p>先确认目标帧率并重算，再选一个慢帧。点 A 或 B 后在图上拖动刷选，或输入起止秒数。时间窗左开右闭，零起点包含零。读数为最多相隔一个采样周期的最近值。保存本地 inspection/1 或 inspection/2 JSON 以复读，重新导入会校验输入并重算。打印可保存当前验机记录。</p>
+<p>正式段去除预热，P95 与 P99 取升序最近秩。全程 P99 超过 1000 / FPS 即超出预算。少于 100 帧或帧间差与时长相差超过 1 ms 时要求补测。卡顿时长累加所有不短于 1000/30 ms 的帧，另列超过目标预算的帧及累计时长。单次双窗比较不能证明跨批次优化。</p>
+<p>仅在选中 A 窗最慢帧超预算时提示复测方向。磁盘忙碌率至少 80% 且读取延迟至少 15 ms，后台 CPU 至少 75%，显存占用至少 90%，自有表 GPU 利用率至少 90%。内置合成样例沿用多时钟校正和持续低频判据。阈值仅供筛查。输入时间按声明使用，无法证明源时钟同步。</p>
+<p>模数缺失时不估算回绕增量。缺口阈值缺失时保留可直接相减的端点差，关联一律未知。上游明确标出的缺口不能用更宽阈值消除。计数仅按同设备相邻有效采样求差，间隔严格超过阈值时阻断关联。未声明回绕的下降保持未知，时间窗口加宽不会补回缺失证据。增量不等于复位次数。建议在相同路线、相同预热与电源配置下重复对照，再决定是否验收。</p></details>
+</div><footer>离线计算 · 数据仅驻留当前页面 · 不连接设备</footer></main>
+<script src="./demo.js"></script><script src="./windows.js"></script><script src="./engine.js"></script><script src="./formats.js"></script><script src="./quality.js"></script><script src="./transfer.js"></script><script src="./readings.js"></script><script src="./clocks.js"></script><script src="./trace.js"></script><script src="./paired.js"></script><script src="./review-data.js"></script><script src="./selection.js"></script><script src="./joint.js"></script><script src="./ui.js"></script></body></html>

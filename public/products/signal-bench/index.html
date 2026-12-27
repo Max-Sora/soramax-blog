@@ -1,0 +1,334 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none'">
+<title>相关性、偏差与盲检 · EE Intelligence</title>
+<style>
+*{box-sizing:border-box}body{background:#eef3f4;color:#142c3f;margin:0;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1160px;margin:auto;padding:20px}h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-1px}h2{font-size:18px}p,.minor,summary{color:#465f73;font-size:14px}button,input,select{font:inherit;color:inherit;padding:8px 12px;border-radius:7px;border:1px solid #c0ced6;background:white;max-width:100%}button,select,summary{cursor:pointer}button:hover,button:focus-visible,input:focus{outline:2px solid #26a493}button.primary,button[aria-pressed=true]{background:#076960;color:white;border-color:#076960}.row,.tools,.sets{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.row{justify-content:space-between}.tools label{display:grid;gap:4px;font-size:13px}section{background:#fff;margin-top:16px;padding:18px 22px;border-radius:13px;border:1px solid #d4dfe3}.intro{margin:5px 0 14px}.summary{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.summary div{flex:1;min-width:120px;border-left:3px solid #78bbae;padding-left:12px}.summary b{font:700 24px/1.5 Consolas,monospace;display:block}.summary span{color:#446071;font-size:13px}.warn,#err,[data-bad=true]{color:#ae4317}.green{color:#007165}.split{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:start}svg{display:block;width:100%}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:6px 4px;border-bottom:1px solid #deeaed;text-align:right}th:first-child,td:first-child{text-align:left}th{font-size:12px;color:#506678}td input{width:110px;padding:6px 5px;text-align:right}#pairs input{width:128px}.scroll{overflow:auto;max-height:350px}.call{background:#e4f3ef;padding:10px 12px;border-radius:7px;font-size:14px;margin-top:12px}details{margin-top:12px}summary{font-weight:600}#flowmsg{padding-top:10px}#err{font-weight:600}#err:not(:empty){position:sticky;top:0;padding:10px;background:#ffead9;z-index:3}.intro p{max-width:750px}#replay input{width:110px}.mini{font:600 12px Consolas,monospace;letter-spacing:1px;color:#126863}#coeff{font:14px Consolas,monospace}#edit{padding-top:12px}#blind{background:#eff5ff}.note{padding:10px 0}button:disabled{opacity:.5}
+@media(max-width:850px){.split{grid-template-columns:1fr}main{padding:12px}section{padding:14px}.summary b{font-size:20px}}
+@media(max-width:520px){h1{font-size:23px}main{padding:10px}section{padding:12px}.sets{gap:5px}button{padding:7px 10px;min-height:42px}input{min-height:40px}td input,#pairs input{width:78px;font-size:13px}th,td{padding:6px 2px;font-size:12px}#cal td input{width:74px}#coeff{font-size:12px}#replay input{width:86px}.summary div{min-width:118px}.scroll{max-width:100%}.split>div{min-width:0}.row{gap:8px}}
+</style><style>
+  .cross{background:#102e3a;color:#f6ffff;padding:9px 14px 12px;font:14px/1.5 system-ui}
+  .lineup{max-width:1120px;display:flex;flex-wrap:wrap;align-items:center;margin:auto;gap:5px 12px}
+  .lineup a,.lineup label,.lineup button{cursor:pointer;display:inline-flex;align-items:center;padding:4px 7px;min-height:36px;font:inherit;font-weight:600;color:white;text-decoration:none;border-radius:6px}
+  .lineup label,.lineup button{border:1px solid #5b7883;background:#1c4252}.lineup a[aria-current]{background:#bcf2df;color:#093b32}
+  .lineup span{font-size:12px;color:#b7dadd}.lineup [data-bad=true]{color:#ffc799}.lineup a:hover,.lineup label:hover{outline:1px solid #a7efe0}
+  @media(max-width:550px){.cross{padding:7px 9px;font-size:13px}.lineup{gap:4px 5px}.lineup a,.lineup button,.lineup label{min-height:40px;padding:4px 6px}}
+  @media(prefers-color-scheme:dark){body{background:#112631;color:#e2edf1}section,.side,.analyzer,.data,#detail,.call,.note,.msg,#blind,details:not(.side details){background:#1a3542;color:#e1f5f2}p,small,summary,.mini,.minor,.muted,.foot,.tag,.stage,.caption,.msg p,#goal,#tunnel,#status,#hintText,.summary span,.stats small,th,.names,#eventInfo,.chart button b{color:#b6d4df}
+  button:not(.signal,.pin,.out,.primary,[aria-pressed=true]),input,select,.cell i{background:#244454;color:#effbf8;border-color:#547282}
+  .stats strong,.green,.ok,#depthValue,.path code{color:#80e5c3}.stats strong.warn,.warn,.bad,#err{color:#ffb382}
+  .cell i.on,.msg.win{background:#165448;color:#c3ffee}.cell i.wrong,.msg.fail,#err:not(:empty){background:#693727;color:white}
+  .barrow[aria-pressed=true],.chart button[aria-pressed=true]{background:#153e46;color:#dcfff6}
+  tr.fault{background:#583121;color:#ffdfad}#result svg text,#residual svg text{fill:#bad2d8}}
+  </style></head><body data-pagefind-body><div class="cross"><div class="lineup"><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a>
+  <a href="./index.html" data-no-swup aria-current="page">测量与盲检</a><a href="./depth/index.html" data-no-swup >容量与复位</a><a href="./timing/index.html" data-no-swup >波形与裕量</a><a href="./logic/index.html" data-no-swup >逻辑闯关</a></div>
+  <div class="lineup"><label tabindex="0" id="ee-label">导入工程 / CSV<input hidden id="ee-file" type="file" accept=".json,.csv"></label><button id="ee-save">导出工程</button><button id="ee-reset">新建</button><span>ee-project/1 · 仅匿名数据</span><span id="ee-msg" role="status"></span></div></div>
+<main><div class="row intro"><div><span class="mini">EE INTELLIGENCE / MEASUREMENT</span><h1>相关系数为 1，为什么还差 12 mV？</h1><p>对照合成读数，区分固定偏差与随机误差。校准使用另一条独立通道，盲检值不参与拟合。</p></div><button id="sample">恢复合成样例</button></div>
+<div id="err" role="alert"></div>
+<section><div class="row"><h2>01　配对读数 · ADC − DMM</h2><div class="sets" id="groups"></div></div>
+<div id="result"></div>
+<details id="editor"><summary>逐点修改当前组的 15 对读数 · V</summary>
+<div id="edit" class="tools"><label>统一设定差值 mV<input id="delta" type="number" step="any" value="12"></label><button id="applyDelta">按 DMM 设置 ADC</button><button class="primary" id="applyPairs">应用读数</button></div>
+<div class="scroll"><table id="pairs"></table></div></details></section>
+<section><div class="row"><h2>02　两点训练与独立盲检</h2><span id="coeff"></span></div>
+<p class="note">训练给出 示值 = g × 参考值 + b。校正值 = (示值 − b) / g。只改蓝色行，观察盲检残差和训练系数。</p>
+<div class="split"><div><div class="scroll"><table id="cal"></table></div><div class="row note"><button class="primary" id="applyCal">重新校准</button><button id="perturb">盲检示值 +1 mV</button></div></div>
+<div><div id="residual"></div><div class="call" id="blindMsg"></div></div></div>
+</section>
+<section id="replay"><div class="row"><h2>03　虚拟 DMM · 第三次读数超时</h2><span class="minor">离线 SCPI，无仪表连接</span></div>
+<p class="note">身份查询不计次。设重试为 0 可触发缺测，再补采同一槽位。ADC 记录一直保留。配对分析随有效记录重算。</p>
+<div class="tools"><label>延时 ms<input id="delay" type="number"></label><label>时限 ms<input id="timeout" type="number"></label><label>重试 0–10<input id="retries" type="number"></label><button id="run" class="primary">重放</button><button id="retry">补采缺项</button></div>
+<div id="flowmsg" role="status"></div>
+<details><summary>查看测量事件和读数</summary><div class="scroll"><table id="log"></table></div></details>
+<div class="tools note"><button id="readings">读数 CSV</button><button id="events">事件 CSV</button><button id="calCSV">校准 CSV</button></div></section>
+<details><summary>操作、原理与文件格式</summary>
+<p>顶部导入原格式合成 CSV 或 ee-project/1。每次应用后才更新工程。导出 JSON 保存所有组、校准输入和超时设置，回读时重新计算。跨工具依次导入上一页导出的文件，保留其他模块记录。新建会解除文件关联。只用匿名工程编号，勿导入姓名、路径、设备号等敏感内容。</p>
+<p>120 行读数按样品、轮次、负载、序号和时标配对。盲检参考电压必须落在两训练点之间。可下载读数和校准 CSV 作为编辑模板，使用无引号的原字段，UTF-8，单文件 ≤ 1 MiB。事件表与缺测表仅供检查，不可作为完整读数导入。所有电压为 V，差值为 mV，时标为相对秒。数字按双精度重算，显示最多六位小数。</p>
+<p>相关性中心化后会抵消常量偏移。一致性界限用配对差均值 ± 1.96 倍样本标准差，按负载检查绝对均差是否超过 5 mV。界限和单个盲检点均不能证明仪器精度或生产合格。</p></details>
+</main><script>
+// Explicit, atomic file exchange. No background persistence.
+function ensure(ok,msg){if(!ok)throw Error(msg)}
+const size=v=>new TextEncoder().encode(v).length
+function checkProject(p){
+  const safe=s=>typeof s==='string'&&s.trim().length>0&&!/[\\\x00-\x1f@]|(?:^|[.:/])\/|(?:serial|device)[-_ ]?id/i.test(s)
+  ensure(p?.schema==='ee-project/1'&&safe(p.projectId)&&Array.isArray(p.records)&&p.records.length<=5000,'工程格式或数量错误')
+  const ids=new Set()
+  for(const r of p.records){
+    ensure(r&&[r.id,r.unit,r.source,r.kind].every(safe)&&Number.isFinite(r.value)&&!r.source.includes('/'),'记录缺字段、单位、有限值或含路径标识')
+    ensure(!ids.has(r.id),'记录 ID 重复')
+    ids.add(r.id)
+  }
+  ensure(size(JSON.stringify(p))<=1048576,'工程超过 1 MiB')
+  return p
+}
+function exchange(prefix,describe,apply){
+  let base={schema:'ee-project/1',projectId:'bench-demo',records:[]},locked=false
+  const record=(k,v,u)=>({id:prefix+'.'+k,kind:k,unit:u,source:prefix,value:v})
+  function decode(p){
+    const spec=describe(), own=p.records.filter(r=>r.id.startsWith(prefix+'.'))
+    if(!own.length)return null
+    ensure(own.length===Object.keys(spec).length,'当前模块的记录不完整')
+    const values=Object.create(null)
+    for(const r of own){
+      const k=r.id.slice(prefix.length+1)
+      ensure(Object.hasOwn(spec,k)&&r.kind===k&&r.unit===spec[k][1]&&r.source===prefix,'模块记录冲突或单位不符')
+      values[k]=r.value
+    }
+    return values
+  }
+  return {
+    read(text){
+      ensure(size(text)<=1048576,'工程超过 1 MiB')
+      const p=checkProject(JSON.parse(text))
+      ensure(!locked||p.projectId===base.projectId,'工程不同，请先明确新建')
+      const values=decode(p)
+      if(values)apply(values)
+      base=p;locked=true
+      return values?'已回读并重算':'已载入其他模块记录，保留本页参数'
+    },
+    write(){
+      const records=base.records.filter(r=>!r.id.startsWith(prefix+'.'))
+      for(const [k,[v,u]] of Object.entries(describe()))records.push(record(k,v,u))
+      const out=checkProject({...base,records})
+      locked=true
+      return JSON.stringify(out)
+    },
+    reset(){locked=false;base={schema:'ee-project/1',projectId:'bench-demo',records:[]}}
+  }
+}
+function saveText(name,value,type='application/json'){
+  const url=URL.createObjectURL(new Blob([value],{type}))
+  const a=document.createElement('a')
+  a.href=url;a.download=name;a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1500)
+}
+function connect(io,custom){
+  const id=k=>document.getElementById(k), status=(s,bad=false)=>{id('ee-msg').textContent=s;id('ee-msg').dataset.bad=bad}
+  id('ee-file').onchange=async e=>{
+    try{
+      const f=e.target.files[0]
+      if(!f)return
+      ensure(f.size<=1048576,'文件超过 1 MiB')
+      const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())
+      status(custom&&/\.csv$/i.test(f.name)?custom(text):io.read(text))
+    }catch(err){status('拒绝导入，保留原状态。'+err.message,true)}
+    finally{e.target.value=''}
+  }
+  id('ee-save').onclick=()=>{
+    try{saveText('ee-project.json',io.write());status('已导出工程。请只分享匿名样例。')}
+    catch(err){status(err.message,true)}
+  }
+  id('ee-reset').onclick=()=>{io.reset();status('新建工程，已解除之前的文件关联，保留本页参数。')}
+}
+
+// Numeric selectors are exported instead of private paths or a device identity.
+function bindControls(prefix,fields,validate,restore){
+  const describe=()=>Object.fromEntries(Object.entries(fields).map(([id,fn])=>[id,[fn(),id==='mhz'?'MHz':'1']]))
+  connect(exchange(prefix,describe,v=>{
+    ensure(Object.values(v).every(n=>Number.isInteger(n*2))&&Object.entries(v).every(([k,n])=>k==='mhz'||Number.isInteger(n)),'选择值需为有效档位')
+    validate(v)
+    restore(v)
+  }))
+}
+
+document.getElementById('ee-label').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('ee-file').click()}}
+// Pure measurements, typed project records and offline replay.
+const groups=['A-1','B-1','B-2','C-1'], loads=[0.1,0.5,1]
+const columns='run_id sample_id vin_V vout_V iout_A time_s source dut method attempt instrument range_V point unit calibration status'.split(' ')
+function need(condition,msg){if(!condition)throw Error(msg)}
+function number(s){
+  need((typeof s==='number'||typeof s==='string'&&/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s.trim()))&&Number.isFinite(+s),'请输入有限数值，不能留空')
+  return +s
+}
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length
+const delta=(a,b)=>+((a-b)*1000).toFixed(9)
+function calibrate(cal){
+  need(cal.length===6&&cal.every(x=>Number.isFinite(x)&&Math.abs(x)<=10),'校准电压须在 ±10 V 内')
+  const [x,y,u,v,h,k]=cal
+  need(x<h&&h<u&&y<v,'需要递增的两点训练值，盲检参考须在两点之间')
+  const gain=(v-y)/(u-x),offset=y-gain*x
+  need(Number.isFinite(gain)&&gain>0&&Number.isFinite(offset),'训练点退化')
+  const points=[0,2,4].map(i=>{
+    const ref=cal[i],raw=cal[i+1],corrected=(raw-offset)/gain
+    need(Number.isFinite(corrected*1000),'校正溢出')
+    return {ref,raw,corrected,before:delta(raw,ref),after:delta(corrected,ref)}
+  })
+  return {gain,offset,points}
+}
+function agreement(pairs){
+  need(pairs.length>=2,'缺少配对')
+  const diffs=pairs.map(p=>delta(p.adc,p.dmm)),bias=mean(diffs)
+  const sd=Math.sqrt(diffs.reduce((s,v)=>s+(v-bias)**2,0)/(diffs.length-1))
+  const centered=k=>{
+    const a=pairs.map(p=>p[k]),m=mean(a)
+    return a.map(x=>x===a[0]&&a.every(v=>v===x)?0:x-m)
+  }
+  const x=centered('dmm'),y=centered('adc')
+  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0)
+  const den=Math.sqrt(dot(x,x)*dot(y,y))
+  return {diffs,bias,low:bias-1.96*sd,high:bias+1.96*sd,r:den?Math.min(1,Math.max(-1,dot(x,y)/den)):null,flag:Math.abs(bias)>5}
+}
+function readCSV(text){
+  const [head,...rows]=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/)
+  if(head==='source,instrument,role,reference_V,indicated_V'){
+    const parts=rows.map(r=>r.split(','))
+    need(parts.length===3&&parts.every(a=>a.length===5&&a[0]==='synthetic'&&a[1]==='MOCK-CAL')&&parts.map(a=>a[2]).sort().join()==='fit,fit,holdout','校准角色或格式不符')
+    const cal=parts.sort((a,b)=>a[2]===b[2]?number(a[3])-number(b[3]):a[2]==='fit'?-1:1).flatMap(a=>a.slice(3).map(number))
+    calibrate(cal)
+    return {cal}
+  }
+  need(head===columns.join(',')&&rows.length===120,'需要 120 行原格式合成读数，或 3 行校准表')
+  const seen=new Map()
+  for(const row of rows){
+    const a=row.split(',')
+    const [run,id,vin,val,amp,time,src,dut,method,attempt,instr,range,point,unit,trim,status]=a
+    const g=dut+'-'+attempt,j=loads.indexOf(number(amp)),k=run+'-'+id+'-'+method
+    need(a.length===16&&groups.includes(g)&&j!==-1&&run===g+'-'+(j+1)&&/^[1-5]$/.test(id)&&
+      number(vin)===12&&number(range)===10&&src==='synthetic'&&['ADC','DMM'].includes(method)&&instr==='MOCK-'+method&&
+      point==='LOAD'&&unit==='V'&&trim==='UNTRIMMED'&&status==='OK'&&!seen.has(k),'重复、单位或样本标识错误')
+    seen.set(k,{v:number(val),t:number(time)})
+  }
+  const pairs=[]
+  for(const g of groups)for(let j=1;j<=3;j++)for(let i=1;i<=5;i++){
+    const k=g+'-'+j+'-'+i
+    const a=seen.get(k+'-ADC'),d=seen.get(k+'-DMM')
+    need(a&&d&&a.t===d.t,'缺少同一时标的配对')
+    pairs.push({time:a.t,dmm:d.v,adc:a.v})
+  }
+  validatePairs(pairs)
+  return {pairs}
+}
+function validatePairs(pairs){
+  need(pairs.length===60,'需 60 对')
+  pairs.forEach(({time,dmm,adc},i)=>{
+    need(Number.isFinite(time)&&time>=30&&(i%5===0||time>pairs[i-1].time),'时标须从 30 秒起，组内严格递增')
+    need([dmm,adc].every(x=>Number.isFinite(x)&&Math.abs(x)<=10),'电压超出 ±10 V 量程')
+  })
+  need(Math.min(...pairs.slice(30,45).map(p=>p.time))>Math.max(...pairs.slice(15,30).map(p=>p.time)),'B 复测时序错误')
+}
+function simulate(s){
+  const voltage=x=>Number.isInteger(x)?x.toFixed(1):String(x)
+  validatePairs(s.pairs)
+  const fit=calibrate(s.cal)
+  const {timeout,retries,delay,group}=s
+  need(Number.isInteger(group)&&groups[group]&&Number.isInteger(timeout)&&timeout>=1&&timeout<=10000&&
+    Number.isInteger(delay)&&delay>=0&&delay<=10000&&Number.isInteger(retries)&&retries>=0&&retries<=10,'组、时限、延时或重试次数越界')
+  const events=[],readings=[],missing=[]
+  s.pairs.forEach(({time,dmm,adc},i)=>{
+    const [dut,attempt]=groups[Math.floor(i/15)].split('-'),j=Math.floor(i/5)%3
+    const run=dut+'-'+attempt+'-'+(j+1),sid=i%5+1
+    let ok=false
+    for(let k=1;k<=retries+1;k++){
+      const n=events.length+1
+      ok=(n===3?delay:1)<=timeout
+      events.push([n,run,sid,'DMM',attempt,k,'MEAS:VOLT:DC?',timeout,ok?'OK':'TIMEOUT',ok?voltage(dmm):''])
+      if(ok)break
+    }
+    if(!ok)missing.push(i)
+    for(const method of ok?['DMM','ADC']:['ADC']){
+      readings.push([run,sid,'12.0',voltage(method==='DMM'?dmm:adc),loads[j].toFixed(1),time,'synthetic',dut,method,attempt,'MOCK-'+method,'10.0','LOAD','V','UNTRIMMED','OK'])
+    }
+  })
+  need([0,1].includes(s.resume),'补采标志错误')
+  if(s.resume){
+    need(missing.length===1,'没有可补采的槽位')
+    const i=missing.pop(),prev=events[2],v=voltage(s.pairs[i].dmm)
+    events.push([events.length+1,...prev.slice(1,5),1,...prev.slice(6,8),'OK',v])
+    const row=readings[2*i].slice()
+    row[3]=v;row[8]='DMM';row[10]='MOCK-DMM'
+    readings.splice(2*i,0,row)
+  }
+  const panels=groups.map((_,i)=>{
+    if(missing.some(n=>Math.floor(n/15)===i))return null
+    const rows=s.pairs.slice(i*15,i*15+15)
+    return {...agreement(rows),byLoad:loads.map((_,j)=>agreement(rows.slice(j*5,j*5+5)))}
+  })
+  return {fit,panels,events,missing,readings}
+}
+function settings(s){
+  const fields={group:[s.group,'1'],timeout:[s.timeout,'ms'],retries:[s.retries,'1'],delay:[s.delay,'ms'],resume:[s.resume,'1']}
+  s.cal.forEach((v,i)=>fields['cal.'+i]=[v,'V'])
+  s.pairs.forEach((p,i)=>{for(const k of ['time','adc','dmm'])fields[k+'.'+i]=[p[k],k==='time'?'s':'V']})
+  return fields
+}
+function hydrate(base,fields){
+  const s=structuredClone(base)
+  for(const [k,v] of Object.entries(fields)){
+    const [key,i]=k.split('.')
+    if(i===undefined)s[key]=v
+    else if(key==='cal')s.cal[i]=v
+    else s.pairs[i][key]=v
+  }
+  simulate(s)
+  return s
+}
+
+function bench(sample){
+  const $=id=>document.getElementById(id), sign=(n,k=4)=>(n>0?'+':'')+n.toFixed(k)
+  const input=(id,v)=>`<input type="number" step="any" aria-label="${id}" id="${id}" value="${v}">`
+  let state,result
+  function draw(values,lines,labels,xvalues=null){
+    const bottom=Math.min(0,...values,...lines)-.6,top=Math.max(0,...values,...lines)+.6
+    const y=v=>152-125*(v-bottom)/(top-bottom)
+    const a=xvalues||values.map((_,i)=>i),min=Math.min(...a),max=Math.max(...a)
+    const x=i=>70+(a[i]-min)/(max-min||1)*341
+    let svg='<svg viewBox="0 0 456 187" role="img" aria-label="差值 mV"><rect x="54" y="16" width="386" height="143" rx="6" fill="#edf4f6"/>'
+    for(const [i,v] of [0,...lines].entries()){
+      const color=['#708895','#b35425','#b35425','#008578'][i]
+      svg+=`<path d="M54 ${y(v)}H440" stroke="${color}" stroke-width="1.5" stroke-dasharray="${i===1||i===2?'5 4':'none'}"/>`
+    }
+    svg+=`<g fill="currentColor" font-size="12"><text x="3" y="14">mV</text><text x="2" y="29">${top.toFixed(1)}</text><text x="2" y="153">${bottom.toFixed(1)}</text>`
+    values.forEach((v,i)=>{
+      svg+=`<circle cx="${x(i)}" cy="${y(v)}" r="4.3" fill="${i%2&&!xvalues?'#09846d':'#27558e'}" opacity=".86"><title>${i+1} · ${sign(v)} mV</title></circle>`
+    })
+    labels.forEach((l,i)=>svg+=`<text text-anchor="middle" x="${76+i*330/(labels.length-1)}" y="178">${l}</text>`)
+    return svg+'</g></svg>'
+  }
+  function display(){
+    const {fit,panels,missing,events,readings}=result
+    const p=panels[state.group],start=15*state.group,rows=state.pairs.slice(start,start+15)
+    $('groups').innerHTML=groups.map((g,i)=>`<button data-i="${i}" aria-pressed="${i===state.group}">${g}</button>`).join('')
+    if(!p)$('result').innerHTML='<div class="call warn">缺少 DMM 配对，暂停本组分析。请在第 03 步补采。</div>'
+    else{
+      const xs=rows.map(r=>(r.dmm+r.adc)/2)
+      const stats=[['相关系数 r',p.r===null?'未定义':p.r.toFixed(6)],['平均偏差 mV',sign(p.bias)],['下界 mV',sign(p.low)],['上界 mV',sign(p.high)]]
+      $('result').innerHTML=`<div class="summary">${stats.map(([n,v])=>'<div><span>'+n+'</span><b>'+v+'</b></div>').join('')}</div><div class="split"><div>${draw(p.diffs,[p.low,p.high,p.bias],[Math.min(...xs).toFixed(4),'配对均值 V',Math.max(...xs).toFixed(4)],xs)}<p class="minor">蓝点为逐对差值，绿线为均差，橙线为一致性界限。重合点可在读数表中查看。</p></div><div><table><tr><th>负载 A</th><th>均差 mV</th><th>±5 mV 排查线</th></tr>${p.byLoad.map((m,j)=>`<tr><td>${loads[j]}</td><td>${sign(m.bias)}</td><td class="${m.flag?'warn':'green'}">${m.flag?'超出':'范围内'}</td></tr>`).join('')}</table><div class="call">${p.byLoad.filter(x=>x.flag).length} / 3 档超出排查线。固定偏差会在相关计算时抵消，请检查各档差值及离群点。</div></div></div>`
+    }
+    $('pairs').innerHTML='<tr><th>A / 序</th><th>DMM 计划</th><th>ADC</th><th>差 mV</th></tr>'+rows.map((r,i)=>`<tr><td>${loads[Math.floor(i/5)]} / ${i%5+1}</td><td>${input('d'+i,r.dmm)}</td><td>${input('a'+i,r.adc)}</td><td>${missing.includes(start+i)?'缺测':sign(delta(r.adc,r.dmm),3)}</td></tr>`).join('')
+    $('coeff').textContent=`g = ${fit.gain.toFixed(6)}　b = ${sign(fit.offset*1000)} mV`
+    $('cal').innerHTML='<tr><th>用途</th><th>参考 V</th><th>示值 V</th><th>校正 V</th></tr>'+fit.points.map((p,i)=>`<tr id="${i===2?'blind':'fit'+i}"><td>${i===2?'盲检':'训练 '+(i+1)}</td><td>${input('c'+2*i,p.ref)}</td><td>${input('c'+(2*i+1),p.raw)}</td><td>${p.corrected.toFixed(6)}</td></tr>`).join('')
+    $('residual').innerHTML=draw(fit.points.flatMap(p=>[p.before,p.after]),[],['训一前','后','训二前','后','盲检前','后'])
+    $('blindMsg').textContent=`盲检偏差　${sign(fit.points[2].before)} → ${sign(fit.points[2].after)} mV`
+    for(const k of ['timeout','delay','retries'])$(k).value=state[k]
+    $('retry').disabled=!missing.length
+    $('flowmsg').textContent=`${readings.length} / 120 行 · 超时 ${events.filter(e=>e[8]==='TIMEOUT').length} 次 · 缺测 ${missing.length}　第三次查询 ${events[2][8]}`
+    $('log').innerHTML='<tr><th>读次</th><th>组 / 样本</th><th>尝试</th><th>状态</th><th>V</th></tr>'+events.map(e=>`<tr><td>${e[0]}</td><td>${e[1]} / ${e[2]}</td><td>${e[5]}</td><td>${e[8]}</td><td>${e[9]}</td></tr>`).join('')
+  }
+  function commit(s){
+    const next=simulate(s)
+    state=s;result=next;display();$('err').textContent=''
+  }
+  function action(k,fn){
+    $(k).onclick=e=>{
+      try{const s=structuredClone(state);fn(s,e);commit(s)}
+      catch(err){$('err').textContent=err.message+'。保留上次有效结果。'}
+    }
+  }
+  action('groups',(s,e)=>{if(e.target.dataset.i!==undefined)s.group=+e.target.dataset.i})
+  action('sample',s=>Object.assign(s,structuredClone(sample)))
+  action('applyPairs',s=>{for(let j=0;j<15;j++)Object.assign(s.pairs[s.group*15+j],{dmm:number($('d'+j).value),adc:number($('a'+j).value)})})
+  action('applyDelta',s=>{for(const p of s.pairs.slice(s.group*15,s.group*15+15))p.adc=+(p.dmm+number($('delta').value)/1000).toFixed(12)})
+  action('applyCal',s=>s.cal=s.cal.map((v,i)=>number($('c'+i).value)))
+  action('perturb',s=>s.cal[5]=+(s.cal[5]+.001).toFixed(12))
+  action('run',s=>{s.resume=0;for(const k of ['delay','timeout','retries'])s[k]=number($(k).value)})
+  action('retry',s=>s.resume=1)
+  const csv=(name,a)=>saveText(name+'.csv',a.map(r=>r.join(',')).join('\n')+'\n','text/csv')
+  $('events').onclick=()=>csv('events',[['read_no','run_id','sample_id','method','attempt','try_no','command','timeout_ms','status','vout_V'],...result.events])
+  $('readings').onclick=()=>csv('readings',[columns,...result.readings])
+  $('calCSV').onclick=()=>csv('calibration',[['source','instrument','role','reference_V','indicated_V'],...result.fit.points.map((p,i)=>['synthetic','MOCK-CAL',i===2?'holdout':'fit',p.ref,p.raw])])
+  commit(structuredClone(sample))
+  connect(exchange('paired',()=>settings(state),values=>commit(hydrate(state,values))),text=>{
+    commit({...state,...readCSV(text)})
+    return 'CSV 已核验并重算'
+  })
+}
+
+bench({"group":0,"timeout":150,"retries":1,"delay":200,"resume":0,"pairs":[{"time":31,"dmm":5.0316,"adc":5.0436},{"time":32,"dmm":5.0325,"adc":5.0445},{"time":33,"dmm":5.0319,"adc":5.0439},{"time":34,"dmm":5.0324,"adc":5.0444},{"time":35,"dmm":5.0329,"adc":5.0449},{"time":51,"dmm":5.0001,"adc":5.0121},{"time":52,"dmm":4.9995,"adc":5.0115},{"time":53,"dmm":4.9991,"adc":5.0111},{"time":54,"dmm":5.0004,"adc":5.0124},{"time":55,"dmm":4.9994,"adc":5.0114},{"time":71,"dmm":4.9604,"adc":4.9724},{"time":72,"dmm":4.9603,"adc":4.9723},{"time":73,"dmm":4.9596,"adc":4.9716},{"time":74,"dmm":4.9599,"adc":4.9719},{"time":75,"dmm":4.9596,"adc":4.9716},{"time":31,"dmm":5.0322,"adc":5.033},{"time":32,"dmm":5.0322,"adc":5.0329},{"time":33,"dmm":5.0329,"adc":5.0333},{"time":34,"dmm":5.0322,"adc":5.0326},{"time":35,"dmm":5.0328,"adc":5.0334},{"time":51,"dmm":5.0006,"adc":5.001},{"time":52,"dmm":4.9999,"adc":5.0002},{"time":53,"dmm":4.9998,"adc":5.0004},{"time":54,"dmm":5.0004,"adc":5.0012},{"time":55,"dmm":4.9994,"adc":5.0001},{"time":71,"dmm":4.9608,"adc":4.9616},{"time":72,"dmm":4.96,"adc":4.9608},{"time":73,"dmm":4.96,"adc":4.81},{"time":74,"dmm":4.9597,"adc":4.9602},{"time":75,"dmm":4.9598,"adc":4.9599},{"time":131,"dmm":5.0323,"adc":5.0327},{"time":132,"dmm":5.0312,"adc":5.0317},{"time":133,"dmm":5.0317,"adc":5.0325},{"time":134,"dmm":5.032,"adc":5.0326},{"time":135,"dmm":5.0312,"adc":5.0318},{"time":151,"dmm":4.9987,"adc":4.9992},{"time":152,"dmm":5.0009,"adc":5.001},{"time":153,"dmm":4.9999,"adc":5.0002},{"time":154,"dmm":4.9997,"adc":5.0004},{"time":155,"dmm":4.9995,"adc":5.0001},{"time":171,"dmm":4.9608,"adc":4.9613},{"time":172,"dmm":4.96,"adc":4.9606},{"time":173,"dmm":4.9599,"adc":4.9606},{"time":174,"dmm":4.9599,"adc":4.9604},{"time":175,"dmm":4.9589,"adc":4.9595},{"time":31,"dmm":5.032,"adc":5.0322},{"time":32,"dmm":5.0316,"adc":5.0321},{"time":33,"dmm":5.0326,"adc":5.0331},{"time":34,"dmm":5.032,"adc":5.0326},{"time":35,"dmm":5.0328,"adc":5.0333},{"time":51,"dmm":5.0001,"adc":5.0006},{"time":52,"dmm":5,"adc":5.0004},{"time":53,"dmm":4.9992,"adc":4.9996},{"time":54,"dmm":5.0006,"adc":5.0014},{"time":55,"dmm":4.999,"adc":4.9993},{"time":71,"dmm":4.851,"adc":4.8516},{"time":72,"dmm":4.851,"adc":4.8513},{"time":73,"dmm":4.851,"adc":4.8514},{"time":74,"dmm":4.851,"adc":4.8514},{"time":75,"dmm":4.851,"adc":4.8517}],"cal":[4.8,4.8116,5.2,5.2124,5,5.0122]})</script></body></html>

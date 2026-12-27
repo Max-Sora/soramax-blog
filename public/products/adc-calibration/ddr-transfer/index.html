@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>DDR3L · Timing comparison</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="../ddr-workbench/core.js"></script>
+  <script defer src="../ddr-workbench/fixtures.js"></script>
+  <script defer src="./gate.js"></script>
+  <script defer src="./examples.js"></script>
+  <script defer src="./viewer.js"></script>
+<link rel="stylesheet" href="../common.css"><link rel="stylesheet" href="./editor.css"><script defer src="./model.js"></script><script defer src="./editor.js"></script></head>
+<body data-pagefind-body><div class="cross"><a href="../index.html" data-no-swup>← ADC calibration</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></div>
+  <header><div class="wrap flex"><b>EE Portfolio / DDR3L</b><span>LOW BYTE · OFFLINE</span></div></header>
+  <main class="wrap">
+    <div class="lead">
+<div><h1>DDR timing comparison</h1>
+<p>Trace a length change to the setup or hold limit at 800 MT/s.</p></div>
+<nav class="tabs" aria-label="Analysis mode"><button id="editTab" aria-pressed="true">Compare A / B</button><button id="verifyTab" aria-pressed="false">Verify files</button></nav></div>
+<div id="editor">
+<div class="toolbar"><button id="save" class="primary">Save comparison ↓</button><button id="open">Reopen JSON</button><input hidden type="file" id="read" accept=".json"><button id="csv">Paths CSV ↓</button><button id="sample">Load example</button></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<div class="desk">
+<div class="panel">
+<div class="cap"><h2>Path budget</h2><div class="tabs"><button id="selA" aria-pressed="false">A</button><button id="selB" aria-pressed="true">B</button></div></div>
+<div class="toolbar"><label>Revision <input type="number" id="rev" min="0" step="1"></label><button id="clone">Copy A to B</button><button id="swap">Swap</button></div>
+<p class="hint">Select a net to trace it. Lengths in mm, trim in ps.</p>
+<table class="paths"><thead><tr><th>Net</th><th>Front</th><th>Back</th><th>Vias</th><th>Trim</th></tr></thead><tbody id="rows"></tbody></table>
+<details id="settings"><summary>Timing &amp; jitter budget</summary><div id="params"></div></details>
+<details id="exchange"><summary>Import or export this version</summary>
+<p>Use a Workbench route or a checked review. Edited copies always use a synthetic identity.</p>
+<div class="toolbar"><button id="loadSide">Import JSON</button><input hidden id="sideFile" type="file" accept=".json"><button id="route">Route ↓</button><button id="outBudget">Budget ↓</button><button id="outWindow">Window ↓</button></div><p>Open Verify files to check a budget and window together.</p></details>
+</div>
+<div class="readout">
+<div class="scope"><div class="cap"><h2>Timing eye</h2><select id="group" aria-label="Timing group"><option value="byte">DQ + DM</option><option value="dq_only">DQ only</option></select></div>
+<p>Analytical intervals · 1 UI = 1,250 ps</p><div id="eye"></div></div>
+<div class="panel"><div class="cap"><h2>Difference · B − A</h2><select id="rule" aria-label="Geometry rule"><option value="via">With vias</option><option value="planar">Planar</option><option value="proxy">Delay proxy</option></select></div>
+<div id="delta"></div></div>
+</div>
+</div>
+<details class="guide"><summary>How to interpret this comparison</summary>
+<p>Choose A or B and edit any length, via count or timing assumption. A and B are synthetic low-byte scenarios. The two versions may share a revision number. The exported study binds the complete inputs and results. Reopen it to recompute both versions.</p>
+<p>Propagation delay = (front + back) × 5.592968 ps/mm + vias × 1.511 mm × 6.836 ps/mm. Geometry compares every pair. Limits are 25 mil for data and data-to-strobe, 5 mil for the strobe pair and 54.6 mm for absolute length except in delay mode.</p>
+<p>The jitter guard is k times the standard deviation of the data–strobe difference, including correlation. Each bit opens after its adjusted delay minus the earlier strobe plus setup and guard. It closes one UI later relative to the later strobe, less hold and guard. The byte uses the latest opening and earliest closing. Signed width below zero is a gap. An open eye can still miss 625 ps.</p>
+<p>The plot shows valid phase intersections clipped to one UI. It contains no voltage or sampled waveforms. Only use anonymous data. Refresh clears edits unless saved.</p></details>
+</div>
+<div id="verifier" hidden><h2>Verify a timing transfer</h2><p>Choose a registered example or select both files from one synthetic revision. A synthetic match checks internal consistency only. Use A or B to copy a checked route into the editor.</p>
+
+    <p>Check the route revision and run settings before using a timing margin.</p>
+    <nav class="flex" aria-label="Example pair">
+      <button data-case="nominal">Nominal pair</button>
+      <button data-case="shifted">Shifted pair</button>
+      <button data-case="mixed">Try mixed inputs</button>
+    </nav>
+    <div class="pair">
+      <section><h2>01 / Route budget</h2><p id="budgetLabel"></p><label>Import budget JSON<input id="budget" type="file" accept=".json"></label></section>
+      <section><h2>02 / Timing result</h2><p id="windowLabel"></p><label>Import window JSON<input id="window" type="file" accept=".json"></label></section>
+    </div>
+    <div id="status" role="status" aria-live="polite">Waiting for the local Workbench scripts and Web Crypto.</div>
+    <div id="result"></div>
+    <div class="flex actions">
+      <button id="export" disabled>Save Workbench route ↓</button>
+      <button id="audit" disabled>Save verified review ↓</button>
+      <button id="useA" disabled>Use as A</button><button id="useB" disabled>Use as B</button><a href="../ddr-workbench/index.html" rel="noopener">Open Workbench ↗</a>
+    </div>
+    <details><summary>What a match means</summary>
+      <p>Registered pairs require a matching anonymous family, low byte, geometry and run profile. Synthetic pairs require matching editor settings, geometry, revision and all calculated witnesses. The verifier checks nine data paths, reconstructs the two strobe arrivals from each bit and repeats the window calculation with the original Workbench.</p>
+      <p>The identity is an engineering snapshot. The original tools do not supply a physical board serial number. Matching is separate from passing a geometry rule or meeting the fixed sampling phase.</p>
+      <p>Save the route and choose Import A or Import B in Workbench. Import only the two sanitized transfer files here. <a href="../index.html#method">Study guide</a></p>
+    </details>
+    </div><footer>Analytical board delay and synthetic jitter. No measured eye, device qualification, BER or timing sign-off.</footer>
+  </main>
+</body>
+</html>

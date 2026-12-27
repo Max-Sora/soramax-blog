@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'">
+<title>热设计工作台 · Thermal Bench</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css">
+<script defer src="./packet.js"></script><script defer src="./field-model.js"></script><script defer src="./playback.js"></script>
+<script defer src="./sensor-model.js"></script><script defer src="./panel.js"></script>
+<script defer src="./blind-data.js"></script><script defer src="./blind.js"></script>
+<script type="module" src="./app.mjs"></script><link rel="stylesheet" href="./review.css"><script type="module" src="./review.mjs"></script></head>
+<body data-pagefind-body><header><div class="wrap bar"><strong><svg width="31" height="26" viewBox="0 0 31 26" aria-hidden="true"><path d="M0 16H6L11 4L17 22L22 10H31" fill="none" stroke="currentColor" stroke-width="3"/></svg> THERMAL BENCH</strong><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></div></header>
+<main class="wrap">
+<nav><a href="#fit">曲线拟合</a><a href="#field">热场剖面</a><a href="#mesh">网格收敛</a><a href="#sensor">测点重建</a><a href="#placement">布点优化</a><a href="#blind">独立盲测</a><a href="#review">四层复核</a></nav>
+<div role="alert" id="alert" hidden></div>
+<section id="fit">
+<div class="line"><div><h1>热设计工作台</h1><div id="source" class="muted"></div></div>
+<div class="tools"><button id="reset">载入合成示例</button><button id="input" class="primary">导入曲线 / 工程</button><button id="export">保存研究 ↓</button></div></div>
+<details id="editor"><summary>输入与边界条件　·　CSV / JSON / EE</summary>
+<p>使用脱敏文件。曲线首行从 0 s 开始，功率指注入板内的损耗，环境和功率作用于截至本行的整个区间。先填至少 7 行 train，再接至少 3 行 test。首行仅用于初始化。训练区间需有非零损耗与可辨识的温度变化。最多 2000 行，文件上限 1 MiB。</p>
+<div class="tools"><button id="open">打开曲线 CSV 或研究 JSON</button><button id="csv">当前曲线 CSV ↓</button><button id="importEE">绑定 EE 工程</button><button id="exportEE">导出 EE 工程 ↓</button><button id="unbind">解除绑定</button></div>
+<div id="ee" class="muted"></div>
+<textarea id="raw" rows="6" spellcheck="false" aria-label="曲线 CSV"></textarea>
+<div class="tools"><label>曲线来源<select id="origin"><option value="user">自有曲线 · 未核实</option><option value="measured">实测 · 仅文件声明</option><option value="synthetic">合成仿真</option></select></label>
+<label>总热容 J/K<input id="capacity" type="number" step="any"></label><label>散热面积 m²<input id="area" type="number" step="any"></label><label>局部功率比例<input id="fraction" type="number" step="any"></label><button class="primary" id="run">重新拟合</button></div>
+<p>CSV 文件先进入编辑区，确认来源与边界后重新拟合。研究 JSON 恢复时自动重算。EE 文件只交换工程记录和参数，导出前请核实当前曲线属于该工程。更换工程先解除绑定。</p>
+</details>
+<div class="layout">
+<article>
+<div class="line"><h2>温度响应 <span>°C</span></h2><select id="channel" aria-label="温度通道"><option value="h">局部热源</option><option value="b">板面平均</option><option value="e">局部残差 / K</option></select></div>
+<div id="legend"></div><svg id="plot" aria-label="温度随时间变化，右侧阴影为留出段" role="img"></svg>
+<input id="cursor" type="range" min="0" value="0" aria-label="选取时间"><output id="readout"></output>
+</article>
+<aside><h2>组合散热方案</h2><div class="result"><strong id="drop"></strong> K <small>峰温降幅</small></div>
+<div class="tune">
+<label>换热系数倍率<input type="number" id="air" step="0.1" min=".2" max="10"></label>
+<label>局部热阻倍率<input type="number" id="spread" step="0.05" min=".1" max="2"></label>
+<label>附加热导 W/K<input type="number" id="extra" step="0.005" min="0" max="1"></label>
+</div>
+<button id="adjust" class="primary">比较方案</button>
+<p>局部节点的瞬态峰值相对基线变化。负值表示升温。换热倍率同时作用于顶面、底面和边缘。</p></aside></div>
+<p id="changed" role="status" hidden></p><div id="coeff"></div>
+<div class="duo">
+<div><h2>留出验证 <span>误差 / K</span></h2><div id="errors"></div><p>偏差为预测减输入。首行只初始化，不计入误差。留出段从训练末态连续推演。</p></div>
+<div><h2>散热对照 <span>局部 / °C</span></h2><div id="plans"></div><p>稳态列假设最大功率与最高环境温度同时持续。所有方案共用第一行初温。组合方案才计入附加热导。</p></div></div>
+<div class="tools"><button id="report">逐时预测 CSV ↓</button><a href="#field">查看参考板温度分布 →</a></div>
+<details open><summary>工程误差与适用条件</summary><p id="benchmark"></p>
+<p>拟合的 h 吸收了简化模型的误差。短时、弱激励和传感器滞后可能使参数无法唯一辨识。留出结果只检验当前时间段，不能保证改板、改变气流或移位后仍适用。后五个实验固定使用参考板，不随曲线更新。</p></details>
+<details><summary>操作与计算原理</summary><p>先校对边界和热源比例，再用训练段的两个通道等权最小二乘拟合 R、C 和 h。三个起点做有界对数坐标搜索。R 在 0.05–1000 K/W，局部热容占总量 0.01%–80%，h 在 0.5–500 W/(m²·K)。仅用训练段检查参数敏感度。恒温或局部数值秩不足时停止拟合，保留上一次有效结果。通过检查仍可能存在弱辨识。根据留出误差判断方案间的差距是否值得进一步验证。</p>
+<p>C dT₁/dt = fP − (T₁−T₂)/R<br>(C总−C) dT₂/dt = (1−f)P + (T₁−T₂)/R − (hA+G)(T₂−T环境)</p>
+<p>每段用两阶线性系统的矩阵指数推进。内置曲线来自 59 × 38 mm 四层有限体积板，U1 加权均温与顶面平均作为两通道，初始低负载稳态。以高负载 U1 损耗占比固定 f。热容量和换热面积取自参考板，替换曲线需自行校正。</p>
+<p>EE 输入类型 thermal.air、thermal.spread、thermal.fraction 用 1，thermal.extra 用 W/K，thermal.capacity 用 J/K，thermal.area 用 m2。缺项沿用当前参数。导出保留原始输入，并用 thermal.used_air 等六项专属记录保存实际参数，回读时优先使用整组实际参数。请先载入同一曲线。输出更新专属的热参数、留出误差与峰温降幅。通用工程文件不包含曲线。</p></details>
+</section>
+<section id="field" hidden><div class="tools"><button id="replaySave">保存回放 ↓</button><button id="replayLoad">导入回放</button><a href="#mesh">复核网格 →</a></div><thermal-playback></thermal-playback></section>
+<section id="mesh" hidden><h1>网格与时间步复核</h1>
+<p>参考板 1 A · 局部热源按面积积分，稳态参考为 L3。更改容差会重新筛选已计算的候选。</p>
+<div class="tools"><label>峰值差 %<input type="number" id="pct" value="1" step=".1"></label><label>焊盘与区域 K<input type="number" id="tol" value=".15" step=".01"></label><label>时间误差 K<input type="number" id="dt" value=".1" step=".01"></label><button id="meshRun" class="primary">筛选网格</button><button id="roi">查看误差场</button></div>
+<div id="resolution"></div><div id="grids"></div><p>须同时满足与下一级、最细网格的差异阈值，辨识六个焊盘及独立 EN，并通过独立检查。加密时间复核在 L2 上插值到 0.0078125 s 参考时间轴，比较整段最大差。最细解也含离散误差。</p></section>
+<section id="sensor" hidden><sensor-map></sensor-map></section>
+<section id="placement" hidden><h1>最坏漏峰与布点预算</h1><p>仅用 11 个训练场穷举，最小化峰温与最高采样温度之差的最大值。相同最坏值依次按总误差和编号排序。8 个留出场和 1 个压力场单独评分。</p>
+<div class="tools"><label>预算<select id="budget"><option>6</option><option>4</option></select></label><label>禁用候选点<select id="omit"></select></label><button class="primary" id="search">重新优化</button><label>导出布局<select id="which"><option value="2">重新优化</option><option value="0">原规则</option><option value="1">原贪心</option></select></label></div>
+<div id="score"></div><p>禁用只作用于重新优化。原规则和原贪心用于固定对照。漏峰单位 K，阈值 3 K。导出的 time_s 为工况编号 0–19。反复查看留出后调整禁用点会损害验证独立性。</p>
+<div class="tools"><button id="layoutCSV">导出点位 CSV ↓</button><button id="transfer">送至测点重建</button><a href="#blind">查看预先冻结布局的独立盲测 →</a></div><div id="positions"></div></section>
+<section id="blind" hidden><div class="tools"><button id="blindTransfer">将完整布局送至测点重建</button><small>独立样本仅评估预先锁定方案</small></div><thermal-blind-study></thermal-blind-study></section>
+<section id="review" hidden></section>
+<footer>本地计算　/　参考实验均为合成仿真　/　无实物精度、结温、制造或安全放行结论</footer>
+<input hidden id="file" type="file"></main></body></html>

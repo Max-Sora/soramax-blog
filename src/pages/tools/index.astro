@@ -1,16 +1,80 @@
 ---
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 
+const labs = [
+	["ADC calibration", "/products/adc-calibration/"],
+	["Battery studio", "/products/battery-studio/"],
+	["Inspection bench", "/products/benchline/"],
+	["Repair estimates & service", "/products/benchside-repair/"],
+	["Bus & signal lab", "/products/bus-workbench/"],
+	["Chapter studio", "/products/chapter-studio/"],
+	["Circuit & RF bench", "/products/circuit-bench/"],
+	["Drawing geometry review", "/products/drawing-review/"],
+	["Diagnostic exercises", "/products/ee-diagnosis/"],
+	["EE project workspace", "/products/ee-intelligence-workbench/"],
+	["Fan fault simulator", "/products/fan-bridge/"],
+	["Frame inspector", "/products/frame-inspector/"],
+	["Measurement review", "/products/measurement-review/"],
+	["Offline agenda", "/products/offline-agenda/"],
+	["Pulse fit", "/products/pulse-fit/"],
+	["Pump schedule replay", "/products/pump-schedule-replay/"],
+	["Reedbank Camp", "/products/reedbank-camp/"],
+	["RentScope", "/products/rentscope/"],
+	["Stockroom simulator", "/products/repair-stockroom/"],
+	["Serial & DMA scope", "/products/serial-scope/"],
+	["Seven-day market", "/products/seven-day-market/"],
+	["Digital signal bench", "/products/signal-bench/"],
+	["Spin Court", "/products/spin-court/"],
+	["Subtitle timing", "/products/subtitle-timing/"],
+	["Thermal bench", "/products/thermal-bench/"],
+	["Rent & move planner", "/tools/rent-move/"],
+];
 const tools = [
-	["EE Intelligence", "/tools/ee-intelligence/", "Trace a PC fault through example cases, a hardware atlas and diagnostic steps."],
-	["Waveform bench", "/products/waveform-bench/", "Load voltage traces, compare probes and measure ringing or clock drift."],
-	["Repair dispatch", "/products/benchside-repair/dispatch/", "Recalculate a synthetic service schedule and export a revised roster. Larger jobs use a heuristic."],
-	["Library & gear loans", "/products/bookisle-catalog/borrow/", "Try reservations, returns and missing parts with demo readers and equipment."],
-	["Catalog merge", "/products/bookisle-catalog/", "Check two book lists for conflicts before merging them into one CSV."],
-	["Camp replay", "/products/reedbank-camp/timeline/", "Step through a simulated disconnect and replay a saved checkpoint. No live multiplayer."],
-	["Career Navigator", "/tools/career-navigator/", "Turn a job description into skills to practice and a project plan."],
-	["Hardware Projects", "/hardware/", "Inspect seven engineering studies and their design decisions."],
-	["HomePath Site Scout", "/tools/homepath/", "Start a parcel search with an address or parcel number."],
+	[
+		"EE Intelligence",
+		"/tools/ee-intelligence/",
+		"Trace a PC fault through example cases, a hardware atlas and diagnostic steps.",
+	],
+	[
+		"Waveform bench",
+		"/products/waveform-bench/",
+		"Load voltage traces, compare probes and measure ringing or clock drift.",
+	],
+	[
+		"Repair dispatch",
+		"/products/benchside-repair/dispatch/",
+		"Recalculate a synthetic service schedule and export a revised roster. Larger jobs use a heuristic.",
+	],
+	[
+		"Library & gear loans",
+		"/products/bookisle-catalog/borrow/",
+		"Try reservations, returns and missing parts with demo readers and equipment.",
+	],
+	[
+		"Catalog merge",
+		"/products/bookisle-catalog/",
+		"Check two book lists for conflicts before merging them into one CSV.",
+	],
+	[
+		"Camp replay",
+		"/products/reedbank-camp/timeline/",
+		"Step through a simulated disconnect and replay a saved checkpoint. No live multiplayer.",
+	],
+	[
+		"Career Navigator",
+		"/tools/career-navigator/",
+		"Turn a job description into skills to practice and a project plan.",
+	],
+	[
+		"Hardware Projects",
+		"/hardware/",
+		"Inspect seven engineering studies and their design decisions.",
+	],
+	[
+		"HomePath Site Scout",
+		"/tools/homepath/",
+		"Start a parcel search with an address or parcel number.",
+	],
 ];
 ---
 
@@ -19,6 +83,7 @@ const tools = [
 		<a href="/projects/" class="text-sm font-bold">Back to projects</a>
 		<h2 class="mt-2 text-3xl font-bold">Tools</h2>
 		<p class="mt-2 text-sm text-[var(--content-meta)]">Try the built-in examples first. Use anonymized files and save your work before leaving a tool.</p>
+		<p class="mt-3 font-bold"><a href="#labs">Browse more labs ↓</a> · <a href="/games/" data-no-swup>Games &amp; simulations →</a></p>
 	</header>
 	<nav class="grid gap-4 sm:grid-cols-2" aria-label="Tools">
 		{tools.map(([name, href, summary]) => (
@@ -28,4 +93,13 @@ const tools = [
 			</a>
 		))}
 	</nav>
+	<section id="labs" class="card-base mt-5 scroll-mt-24 p-6">
+		<h2 class="text-2xl font-bold">More labs</h2>
+		<p class="my-3 text-sm text-[var(--content-meta)]">Browser tools and synthetic scenarios. Local scripts, hardware and live services are not included.</p>
+		<nav aria-label="More labs" class="grid gap-2 sm:grid-cols-2">
+			{labs.map(([name, href]) => (
+				<a class="rounded-lg border border-[var(--line-divider)] p-3 font-semibold hover:text-[var(--primary)]" href={href} data-no-swup>{name} →</a>
+			))}
+		</nav>
+	</section>
 </MainGridLayout>

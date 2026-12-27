@@ -1,0 +1,55 @@
+{
+  "format": "benchside-settlement/1",
+  "id": 101,
+  "version": 4,
+  "consentSeq": 17,
+  "initial": [
+    18500,
+    25500
+  ],
+  "base": [
+    19500,
+    26500
+  ],
+  "allowed": [
+    23500,
+    30500
+  ],
+  "baseChange": [
+    1000,
+    1000
+  ],
+  "changes": {
+    "diagnostic": [
+      0,
+      0
+    ],
+    "travel": [
+      0,
+      0
+    ],
+    "labor": [
+      0,
+      0
+    ],
+    "parts": [
+      1000,
+      1000
+    ]
+  },
+  "hours100": 125,
+  "hourly": 8000,
+  "lines": {
+    "diagnostic": 2500,
+    "travel": 2500,
+    "labor": 10000,
+    "parts": 8000,
+    "extra": 4000
+  },
+  "calculated": 27000,
+  "claimed": 27000,
+  "fromLimits": [
+    3500,
+    -3500
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "schema": "cell-curves/1",
+  "units": {
+    "temperature": "degC",
+    "capacity": "mAh",
+    "voltage": "V",
+    "soc": "1",
+    "resistance": "ohm",
+    "tau": "s",
+    "time": "ms",
+    "current": "mA",
+    "noise": "mV"
+  },
+  "profiles": [
+    {
+      "settings": {
+        "capacity_mah": 183,
+        "cutoff_v": 2.68,
+        "ocv": [
+          [
+            0,
+            2.314
+          ],
+          [
+            0.08,
+            2.60208
+          ],
+          [
+            0.22,
+            2.76872
+          ],
+          [
+            0.55,
+            2.9408
+          ],
+          [
+            0.9,
+            3.0524
+          ],
+          [
+            1,
+            3.14
+          ]
+        ],
+        "temperature_c": 10,
+        "temperature_tolerance_c": 0.5,
+        "tau_bounds_ms": [
+          0.1,
+          500
+        ],
+        "noise_floor_mv": 0.2,
+        "max_rmse_mv": 2.0
+      },
+      "rc": {
+        "r0_ohm": 15,
+        "r1_ohm": 9,
+        "tau_s": 0.011
+      },
+      "max_ma": 30
+    },
+    {
+      "settings": {
+        "capacity_mah": 246,
+        "cutoff_v": 2.68,
+        "ocv": [
+          [
+            0,
+            2.398
+          ],
+          [
+            0.08,
+            2.69056
+          ],
+          [
+            0.22,
+            2.86504
+          ],
+          [
+            0.55,
+            3.0556
+          ],
+          [
+            0.9,
+            3.1868
+          ],
+          [
+            1,
+            3.28
+          ]
+        ],
+        "temperature_c": 30,
+        "temperature_tolerance_c": 0.5,
+        "tau_bounds_ms": [
+          0.1,
+          500
+        ],
+        "noise_floor_mv": 0.2,
+        "max_rmse_mv": 2.0
+      },
+      "rc": {
+        "r0_ohm": 11,
+        "r1_ohm": 6,
+        "tau_s": 0.006
+      },
+      "max_ma": 30
+    }
+  ]
+}

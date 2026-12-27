@@ -1,0 +1,90 @@
+{
+  "schema": "ee-project/1",
+  "projectId": "demo",
+  "records": [
+    {
+      "id": "retained.pcb",
+      "kind": "board-revision",
+      "value": 2,
+      "unit": "1",
+      "source": "synthetic-pcb"
+    },
+    {
+      "id": "run1.measurement",
+      "kind": "voltage-difference",
+      "value": 11.999999999999567,
+      "unit": "mV",
+      "source": "analytical-synthetic"
+    },
+    {
+      "id": "run1.power",
+      "kind": "ripple-bound",
+      "value": 4.890873015873017,
+      "unit": "mV",
+      "source": "analytical-synthetic"
+    },
+    {
+      "id": "run1.candidates",
+      "kind": "hypothesis-count",
+      "value": 2,
+      "unit": "1",
+      "source": "diagnosis-simulation"
+    },
+    {
+      "id": "run1.cost",
+      "kind": "virtual-time",
+      "value": 2,
+      "unit": "min",
+      "source": "diagnosis-simulation"
+    },
+    {
+      "id": "run1.recurrence",
+      "kind": "synthetic-recurrence",
+      "value": 0.5,
+      "unit": "1",
+      "source": "history-simulation"
+    },
+    {
+      "id": "dma.irq.processed",
+      "kind": "sample-count",
+      "value": 9,
+      "unit": "1",
+      "source": "dma-simulation"
+    },
+    {
+      "id": "dma.irq.lost",
+      "kind": "sample-count",
+      "value": 3,
+      "unit": "1",
+      "source": "dma-simulation"
+    },
+    {
+      "id": "dma.poll.processed",
+      "kind": "sample-count",
+      "value": 8,
+      "unit": "1",
+      "source": "dma-simulation"
+    },
+    {
+      "id": "dma.poll.lost",
+      "kind": "sample-count",
+      "value": 4,
+      "unit": "1",
+      "source": "dma-simulation"
+    },
+    {
+      "id": "pcb.resistance",
+      "kind": "resistance",
+      "value": 0.009852,
+      "unit": "ohm",
+      "source": "copper-calculation"
+    },
+    {
+      "id": "pcb.drop",
+      "kind": "voltage",
+      "value": 0.009852,
+      "unit": "V",
+      "source": "copper-calculation"
+    }
+  ]
+}

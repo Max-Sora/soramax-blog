@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Benchline · 验机与维修交接</title><link rel="stylesheet" href="./style.css"><link rel="icon" href="./mark.svg">
+<script defer src="./rules.js"></script><script defer src="./patterns.js"></script><script defer src="./precision.js"></script><script defer src="./core.js"></script><script defer src="./demo.js"></script><script defer src="./evidence.js"></script><script defer src="./graph.js"></script><script defer src="./tools.js"></script><script defer src="./transfer.js"></script><script defer src="./delivery.js"></script><script defer src="./work.js"></script><link rel="stylesheet" href="./evidence.css"><link rel="stylesheet" href="./delivery.css"></head>
+<body data-pagefind-body><header><nav><strong><img src="./mark.svg" alt="" width="30" height="30">Benchline</strong><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><button id="help">使用说明</button></nav></header>
+<main>
+<div class="headline"><div><h1>验机与维修交接</h1><p>在本机核对每轮变化，按确认的问题生成匿名报价。</p></div>
+<div class="actions"><button id="reset">载入示例</button><button id="save">匿名批次</button><button id="to10">磁盘批次 · 10 组</button><button id="load" class="primary">↑ 导入 JSON / CSV</button></div></div>
+<input hidden multiple type="file" accept=".json,application/json,.csv,text/csv" id="files">
+<details id="bounds"><summary>匿名批次范围 · 最多六位小数，缺项或 null 表示未测</summary>
+<p id="limits"></p><p>上下界均可取。非法读数会拒收整批，原记录保留。10 组接收单机、每轮 1–16 块盘，仅传容量、健康度及通电时间。无盘请先核对材料。</p></details>
+<p id="privateLock" role="status" hidden></p>
+<div id="notice" role="status"></div>
+<section id="transferBar" aria-label="公开与本机交接"></section><div class="desk">
+<aside><div class="row"><h2>设备清单 <small id="count"></small></h2><button id="add">＋ 新增</button></div>
+<select aria-label="选择设备" id="picker"></select><div id="devices"></div>
+<div class="legend"><b id="source"></b><p>按批次顺序匿名编号。刷新后恢复示例，请先导出。</p></div></aside>
+<section class="bench"><div id="device"></div>
+<div id="tabs" class="tabs"></div>
+<div id="actions" class="actions"></div><div id="panel"></div></section></div>
+<footer>Benchline　 /　仅本地计算　 ·　合成数据演练　 ·　不检测真实设备</footer>
+</main><section id="sheet"></section>
+<dialog id="dialog" aria-labelledby="title"><div class="row"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><div id="content"></div><p id="problem" role="alert"></p><button id="apply" class="primary">应用并重算</button></dialog>
+</body></html>

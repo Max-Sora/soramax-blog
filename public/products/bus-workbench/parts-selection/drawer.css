@@ -1,0 +1,38 @@
+#counts,#statsPlan{margin-right:auto}
+#source,#detail,#args,.note{overflow-wrap:anywhere}
+form{padding:16px;align-items:flex-end}
+label{display:grid;gap:5px;font-size:12px}
+input:not([type=file]),select{border:1px solid #c9d6de;border-radius:6px;padding:7px 9px;font:14px "Segoe UI",sans-serif;width:100%;background:white}
+#goal{width:140px}#budget,#max{width:92px}
+#query .primary{margin-left:auto;min-width:125px}
+.lower{grid-template-columns:minmax(0,1.2fr) minmax(370px,1fr)}
+#alert,.plan{margin:14px 0}
+.note{font-size:12px;color:#536b7f;padding:12px 16px}
+.candidates{max-height:394px}
+td:last-child{font-weight:bold}
+#results td:last-child{color:#00685b}
+#results td:first-child{display:flex;gap:7px;align-items:center}
+#circuit{padding:8px 0;overflow:auto;min-height:148px;display:grid;align-items:center}
+#circuit svg{display:block;margin:auto;max-height:370px}
+#detail{padding:0 17px 16px;line-height:1.8;color:#bacfe0}
+#detail b{display:block;color:#71e7c5;font-size:17px}
+#detail code{color:white}
+#pin{background:#196555;color:white}
+#slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:12px 16px;gap:10px;border-bottom:1px solid var(--line)}
+#slots article{padding:10px;background:#f4f7f8;border-radius:7px;overflow-wrap:anywhere}
+#slots .pinned{background:#e1f5ee;color:#075f54}
+#slots small{display:block;margin:6px 0}
+#slots button{padding:4px 7px;font-size:12px;margin:2px}
+#args{margin-right:auto;font:14px var(--mono)}
+summary{cursor:pointer;font-weight:600;padding:15px}
+textarea{width:calc(100% - 30px);margin:15px 15px 0;border:1px solid #cddae1;border-radius:6px;padding:9px;font:13px/1.5 var(--mono);resize:vertical;white-space:pre}
+#items tr{cursor:default}
+#items td{font-weight:400}
+.practice .bar{justify-content:space-between}
+#resistor{height:89px;text-align:center}
+#resistor svg{max-height:100%;width:100%}
+#bands{width:142px}#guess{width:90px}
+#practice{padding-top:2px;padding-bottom:0}
+#answer{font-size:14px;color:var(--teal)}
+@media(max-width:960px){.lower{grid-template-columns:minmax(0,1fr)}#slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#query .primary{margin-left:0}td,th{padding:8px}#goal{width:115px}}

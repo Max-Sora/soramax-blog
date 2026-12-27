@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><title>七日集市 · 经济沙盘</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./engine.js"></script>
+<script defer src="./ledger.js"></script>
+<script defer src="./ui.js"></script>
+</head>
+<body data-pagefind-body>
+<header><div class="brand"><b>◈　七日集市</b><span>经济沙盘　/　离线仿真</span></div>
+<nav class="tools"><a href="/projects/" data-no-swup>项目</a><a href="/tools/" data-no-swup>工具</a><button id="load">导入 JSON / TXT</button><input type="file" hidden id="file" accept=".json,.txt,application/json,text/plain"><button id="save" disabled>导出回放 ↓</button></nav></header>
+<main>
+<section class="intro"><h1>七天里，点数流向了谁？</h1>
+<p>比较两套政策，或输入自己的虚拟账本。逐笔追踪每一次铸币、交易与回收。</p></section>
+<noscript>请启用本地 JavaScript。</noscript>
+<nav aria-label="工作区" class="switch">
+  <button id="simTab" aria-pressed="true">政策对照</button>
+  <button id="bookTab" aria-pressed="false">自定义流水</button>
+  <a href="#player">逐笔回放 ↓</a>
+</nav>
+<p id="feedback" role="status"></p>
+<section hidden id="book">
+  <div class="bookgrid">
+    <div>
+      <div class="row"><h2>录入七日流水</h2><button id="demoBook">载入示例</button></div>
+      <p class="small">每行用逗号分隔。角色从 1 起，依次分配给采集者、工匠、探索者。每人期初 420 点，无库存。</p>
+      <textarea id="records" rows="14" spellcheck="false" aria-label="自定义流水"></textarea>
+      <div class="row"><button id="verify">复验并应用</button><button id="exportText">导出流水文本</button></div>
+      <details open><summary>录入规则</summary>
+        <p>人数,采集人数,工匠人数,探索人数</p>
+        <p>日,入账,角色,铸币,维护费,自产件数</p>
+        <p>日,交易,买家,卖家,成交价,交易费</p>
+        <p>日,核对,总点数,方片,圆环,棱晶</p>
+        <p>每笔交易消费卖家的一件自产物品。核对行可选，必须放在该日最后。只接受第 1 至 7 日的整数记录，空白日期结转。最多 2000 行，不填姓名或账号。</p>
+      </details>
+    </div>
+    <div>
+      <h2>日终守恒复验</h2>
+      <p class="small">逐笔检查余额与库存，再用回放引擎独立重算每天的总点数与三种存货。核对行可检验外部声明。</p>
+      <p id="proof" role="status"></p>
+      <div id="daily" class="scroll"></div>
+      <div id="inventory" class="scroll"></div>
+      <p class="small">期末 = 期初 + 铸币 − 维护 − 交易费。库存 = 上日库存 + 生产 − 成交。缺少申报时只核对内部一致性，不能证明数据来源。自填记录按录入顺序结算，不推测挂单、需求或限价。</p>
+      <button id="toPlayer">查看当前流水回放 ↓</button>
+    </div>
+  </div>
+</section>
+<div class="layout" id="simulation">
+<form id="controls">
+<div class="row"><h2>实验条件</h2><button type="button" id="reset">恢复示例</button></div>
+<label class="row">起始种子<input id="seed" required type="number" min="1" max="999999999"></label>
+<div id="population"></div>
+<table class="params"><thead><tr><th>每日参数</th><th class="a">原方案</th><th class="b">修正版</th></tr></thead><tbody id="params"></tbody></table>
+<p class="small">产量以百分数填写，135 表示平均每天生产 1.35 件。低余额补贴从当日铸币中分配。</p>
+<button id="run" type="submit">运行七日对照</button>
+<p id="notice" role="status"></p>
+<details><summary>操作说明与模型原理</summary><p>编辑整数参数后运行对照，查看总量曲线和随机波动。点数分账下方可将方案转入流水复验，或直接录入自造流水。顶部可回读 JSON（1 MiB）或流水 TXT（128 KiB）。</p><p>三组各 1–16 人。铸币和维护费 0–200 点，交易费 0–40%，补贴 0–100%，产量 0–600%。每日奖励在基数的 70%–130% 浮动，补贴优先补足低余额。每人对另两种物品各需一件，各有 25% 概率多要一件。</p><p>基尼越高表示余额越集中。价格偏离是成交均价相对锚价的绝对偏差均值。配对实验共用随机条件，结果只反映模型假设。</p>
+<p>每天随机生产和报价。每种需求独立预留一半钱包，卖出收入次日可用。按买价从高到低依次撮合最低卖价，取两者中点向下取整。成交后立即消耗，余货结转。</p>
+<p>参考价由成交均价和供需压力调整。物品锚价依次为 40、60、80 点。没有真实玩家、囤货策略、退出或线下交易。模拟不能预测正式服结果。</p></details>
+</form>
+<div class="results">
+<section class="panel overview">
+<div class="row"><h2 id="title">七日对照</h2><div class="legend"><span class="a">● 原方案</span>　<span class="b">◆ 修正版</span></div></div>
+<div id="metrics" class="scroll"></div>
+<div class="row"><h3>日终走势</h3><select id="chartType" aria-label="图表指标"><option value="money">流通总额 · 点</option><option value="gini">余额基尼系数</option><option value="0">方片均价</option><option value="1">圆环均价</option><option value="2">棱晶均价</option></select></div>
+<div id="chart"></div><p class="small" id="chartNote"></p>
+</section>
+<section class="panel"><h2>随机波动 · 24 组配对</h2><p class="small" id="seeds"></p>
+<div id="bands" class="scroll"></div>
+<p class="small">括号内为第 10 至 90 百分位。增幅按绝对值更接近零计改善，其余按更低计。只比较双方都有观测的种子。</p></section>
+<section class="panel"><h2>点数分账与分布</h2><div id="money" class="scroll"></div>
+<p class="small">成交额仅在钱包间转移。期末 = 期初 + 铸币 − 维护费 − 交易费。补贴已含在铸币内。</p>
+<div id="distribution" class="scroll"></div><div class="row"><select id="copyMode" aria-label="选取要复验的方案"><option value="base">原方案</option><option value="revision">修正版</option></select><button id="copyRun">转入自定义流水复验</button></div><p class="small">复制所选方案七天的入账、交易和日终声明，替换流水草稿。仿真参数保留。</p></section>
+<section class="panel"><div class="row"><h2>市场收盘</h2><select id="day" aria-label="选择收盘日"></select></div>
+<div id="markets" class="scroll"></div>
+<p class="small">缺货只统计需求超过供给的部分。其余未成交由预算或报价限制引起。无成交日的价格记为未知。</p></section>
+</div></div><section class="panel player" id="player">
+<div class="row"><h2 id="playerTitle">账本回放</h2><select id="mode" aria-label="选择回放方案"><option value="base">原方案</option><option value="revision">修正版</option></select></div>
+<div class="row playback"><button id="prev">上一步</button><button id="play">播放</button><button id="next">下一步</button><select id="jump" aria-label="跳到指定日"></select><span id="counter"></span></div>
+<input id="cursor" type="range" min="0" value="0" aria-label="事件进度">
+<div id="event"></div><p id="ledger"></p><div id="actors" class="scroll"></div></section>
+<footer>所有角色、点数和物品均为自造。仅在本页计算，关闭页面后需通过导出记录恢复。</footer>
+</main>
+</body></html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>BUS LAB · 数字采集导入</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="capture.css">
+<script defer src="../bus.js"></script>
+<script defer src="../wave.js"></script>
+<script defer src="../samples.js"></script>
+<script defer src="capture.js"></script>
+<script defer src="demo.js"></script>
+<script defer src="app.js"></script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../product.css"><script defer src="../ee.js"></script><script defer src="../bridge.js"></script></head>
+<body data-pagefind-body data-lab="capture-import"><div class="topline"><nav><b>离线仿真 / 工程实验</b><a data-no-swup href="../">波形检查</a><a data-no-swup aria-current="page" href="../capture-import/">采集导入</a><a data-no-swup href="../virtual-i2c/">虚拟主从</a><a data-no-swup href="../can-lab/">CAN 仲裁</a><a data-no-swup href="../parts-selection/">元件组合</a><a data-no-swup href="../signal-spectrum/">频谱相位</a><a href="/projects/" data-no-swup class="global">Projects</a><a href="/tools/" data-no-swup class="global">Tools</a></nav></div>
+<header>
+  <div class="brand"><strong>BUS LAB</strong><h1>数字采集导入</h1></div>
+  <span class="offline">离线处理</span>
+  <button id="csvDemo">混合单位 CSV</button><button id="vcdDemo">VCD 示例</button>
+  <button class="primary" id="open">↑ 导入采集文件</button><input hidden id="file" type="file" accept=".csv,.tsv,.vcd,.txt">
+</header>
+<div class="utility"><details><summary>操作与原理</summary><p>打开数字 CSV 或 VCD，指定 SCL 与 SDA，解码后切换原始与滤波结果。将未过滤 CSV 交给波形检查，超过 25 万点请先分段。</p><p>按时基换算至整数 ns。短脉冲两侧边沿均出现时才消除。原始行码指向物理变化，超时回溯到低电平起点。</p><p>时间按最接近的整数 ns 取整，恰好半纳秒时向远离零的方向舍入。例如 −0.5 ns 取 −1，+0.5 ns 取 1。取整后时间必须严格递增，冲突时提示原始行号。</p></details><details id="eeBox"><summary>EE 工程 · 导入与追加</summary><p>先导入已有工程，或为新工程填写代号。仅使用无身份信息的记录。每次导出追加本次计算的数值，跨页请显式导入导出的文件。1 MiB、5000 条以内。</p><div class="eeTools"><label>工程代号 <input id="projectKey" value="demo" maxlength="64"></label><button id="eeOpen">导入工程</button><input type="file" id="eeFile" hidden accept=".json"><button id="eeSave">追加并导出</button></div><p id="projectStatus" role="status"></p><pre id="projectRows"></pre></details></div><main>
+  <section class="panel">
+    <div class="bar"><span id="type">仿真</span><b id="filename"></b><small id="meta"></small></div>
+    <form id="mapping">
+      <label>SCL <select id="scl" required></select></label>
+      <label>SDA <select id="sda" required></select></label>
+      <label>缺省时基 <select id="unit"><option value="">逐行指定</option><option>s</option><option>ms</option><option>us</option><option>ns</option><option>ps</option><option>fs</option></select></label>
+      <label>毛刺 &lt; <input type="number" min="1" step="1" id="glitch" value="200" required> ns</label>
+      <button id="decode" class="primary">解码并对照</button>
+    </form>
+  </section>
+  <p id="state" role="status"></p>
+  <p id="alert" role="alert" hidden></p>
+  <div id="result" hidden>
+    <div class="summary">
+      <button id="original"><b>未过滤</b><span id="rawCount"></span></button>
+      <button id="clean"><b>去毛刺</b><span id="filteredCount"></span></button>
+    </div>
+    <section class="instrument">
+      <div class="tools"><h2 id="title">波形</h2><span id="scale"></span>
+        <label><input type="checkbox" id="enabled" checked>去毛刺</label>
+        <button id="out" aria-label="缩小">−</button><button id="in" aria-label="放大">＋</button>
+        <button id="fit">全览</button><button id="first">↦ 首个错误</button>
+      </div>
+      <div id="wave"></div>
+      <div class="nav"><span id="left"></span><input id="pan" type="range" min="0" max="10000" aria-label="平移时间窗"><span id="right"></span></div>
+      <div class="legend"><span id="point"></span><span>点波形查行 · 滚轮缩放 · 滑块平移</span></div>
+    </section>
+    <div class="lower">
+      <section class="panel">
+        <div class="bar"><h2>诊断定位</h2><small id="stats"></small></div>
+        <div id="events"></div>
+      </section>
+      <section class="panel">
+        <div class="bar"><h2>原始文件</h2><small id="line"></small></div>
+        <div id="context"></div><p id="reason"></p>
+      </section>
+    </div>
+    <p id="exportInfo"></p>
+    <footer><span>导出到本机</span>
+      <button id="rawCSV">未过滤 CSV</button><button id="cleanCSV">去毛刺 CSV</button>
+      <button id="bytes">当前字节 CSV</button><button id="both">双份诊断 JSON</button>
+    </footer>
+  </div>
+</main>
+</body>
+</html>

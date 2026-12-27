@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en" data-game="last-light" data-standalone><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="description" content="Keep a repair shop running through a blackout. Split the last kilowatt-hour between four devices."><title>Last Light / 最后一度电 / 三夜守店 | SoraMax Games</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/play/last-light/style.css"><link rel="stylesheet" href="/play/last-light/campaign/campaign.css"><link rel="stylesheet" href="/play/player.css"><script defer src="/play/player.js"></script><script defer src="/play/last-light/search.js"></script><script defer src="/play/last-light/engine.js"></script><script defer src="/play/last-light/art.js"></script><script defer src="/play/last-light/level-studio/studio.js"></script><script defer src="/play/last-light/campaign/campaign.js"></script><script defer src="/play/last-light/campaign/ui.js"></script></head><body lang="zh-CN" data-pagefind-body data-no-swup><div id="sm-bar" role="navigation" aria-label="SoraMax 游戏导航"><a href="/games/" id="sm-back"><i aria-hidden="true"></i><span>SoraMax</span> 游戏厅</a><a href="/projects/" id="sm-projects">项目</a><a href="/search/" id="sm-search">搜索</a><strong lang="en">Last Light</strong><button type="button" id="sm-info" aria-controls="sm-guide" aria-expanded="false">说明 / 下载</button><button type="button" id="sm-screen" aria-pressed="false">全屏</button></div><section id="sm-guide" hidden aria-label="游戏说明"><h2 data-pagefind-meta="title">Last Light / 最后一度电 / 三夜守店</h2><p lang="en">Keep a repair shop running through a blackout. Split the last kilowatt-hour between four devices.</p><p>用 1 至 4 或设备按钮分配电力，Q 保留故障，E 修复，Enter 进入下一小时。单夜可导入 640 Wh 示例并单步回放。</p><p>手动存档：单夜用「排班与日志」，三夜用「进度」，工作台用「导出 JSON」。离开前请先导出。</p><div class="sm-download"><a href="/offline-kits/X-GRID-RC1-menu-fix.zip" download="X-GRID-RC1-menu-fix.zip">下载离线版 RC1（菜单修订）</a><a href="/play/last-light/examples/level.json" download="level.json">640 Wh 示例关卡</a><a href="/games/last-light/">选择模式</a><small>SHA-256 <code>699452b0cb3e8579af23bdf5023e8f40bb0c14140f023d925b67dde13a6364a3</code></small><small>完整解压后打开 index.html。单夜与关卡文件最多 128 KiB，三夜存档最多 64 KiB。</small></div></section><header><div class="wrap mast">
+  <h1><a class="home-link" aria-label="返回主菜单" title="返回主菜单 · 离开前记得导出" href="/games/last-light/"><svg viewBox="0 0 32 36" aria-hidden="true"><path fill="#d47b37" d="M12 3h16l-8 13h10L10 36l4-14H3z"/><path fill="#ffda67" d="M10 1h16l-8 12h10L8 34l4-15H1z"/></svg>最后一度电</a></h1>
+  <span class="sub">三夜守店</span>
+  <nav>
+    <button id="tapes">回放</button><button id="files">进度</button>
+    <button id="manual"><i>?</i> 玩法</button>
+    <button id="restart"><i>↻</i> 重开</button>
+  </nav>
+</div></header>
+<section id="strip" class="wrap">
+  <div id="nights"></div>
+  <button id="books" title="查看设备损耗和营业明细">营业款 <b id="cash"></b> 元</button>
+</section>
+<div id="brief" class="wrap"></div>
+<div id="player" hidden class="wrap">
+  <div id="transport"><select id="source" aria-label="回放来源"><option value="mine">我的记录</option><option value="steady">通关路线</option><option value="reserve">留件路线</option><option value="greedy">贪心反例</option></select>
+    <button id="back">上步</button><button id="auto">播放</button><button id="forward">下步</button>
+    <input type="range" id="scrub" min="0" value="0" aria-label="回放时间">
+    <button id="return">退出回放</button></div>
+  <p id="caption"></p>
+</div>
+<main class="wrap">
+  <section class="left">
+    <div class="panel scene">
+      <div class="picture">
+        <canvas id="room" width="400" height="232" aria-label="雨夜的维修店，冰柜、电台、检测台和灯光环绕着维修师傅和小猫"></canvas>
+        <div class="clock"><div><span class="moon"></span><b id="time"></b></div>
+          <div class="timeline"></div><span id="hour"></span></div>
+        <div id="tags"></div>
+        <button id="history" title="查看值班日志与导出记录"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 2h12v14H3zM6 2v14M8 6h5m-5 3h4"/></svg> 排班与日志</button>
+      </div>
+      <div class="request">
+        <span class="wave" aria-hidden="true">▂▅▇▃▆▂</span>
+        <div><small>街坊请求</small><strong id="request"></strong>
+        <p id="need"></p></div>
+        <div class="favors"><small>已响应</small><b id="favors"></b></div>
+      </div>
+    </div>
+    <section class="panel event">
+      <div class="event-title"><span class="alert">!</span><strong id="fault"></strong><small id="story"></small><span class="parts" id="parts"></span></div>
+      <div class="choices"><button id="skip" aria-pressed="true"></button><button id="fix" aria-pressed="false"></button></div>
+    </section>
+  </section>
+  <section class="panel controls">
+    <div class="power">
+      <div class="barhead"><span class="battery"></span><h2>剩余电量</h2><b id="energy"></b><span> / 1000 Wh</span></div>
+      <div id="meter"></div>
+      <div class="usage"><span>本时耗电 <b id="cost"></b></span><span>预计剩余 <b id="remaining"></b></span></div>
+    </div>
+    <div class="allocation"><h2>分配电力</h2><small>每档 40 Wh</small><span id="limit"></span></div>
+    <div id="devices"></div>
+    <p id="notice" aria-live="polite"></p>
+    <button id="next"><span>▶</span> 进入下一小时 <kbd>Enter</kbd></button>
+  </section>
+</main>
+<footer class="wrap"><span>每投 1 档增加 1 损耗 · 次夜开局达到 8 触发惩罚</span><span class="shortcuts">1–4 切换档位　 Q / E 处理故障　 ? 玩法</span></footer>
+<dialog id="modal" aria-labelledby="title">
+  <div class="modhead"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div>
+  <div id="content"></div>
+</dialog>
+<input type="file" id="load" hidden accept=".json,application/json">
+<noscript>本地游戏需要启用 JavaScript。<a href="/games/">返回游戏厅</a></noscript></body></html>

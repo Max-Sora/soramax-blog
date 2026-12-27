@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>时序校准台 · Pulse Fit</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script></head>
+<body data-pagefind-body>
+<header><nav><strong><svg viewBox="0 0 40 30" width="38" height="28" aria-hidden="true"><path d="M1 17H9L15 4L23 26L29 12L32 17H39" fill="none" stroke="currentColor" stroke-width="4"/></svg> Pulse Fit</strong><a href="/projects/" data-no-swup>项目</a><a href="/tools/" data-no-swup>工具</a></nav></header>
+<main>
+<div class="row top"><div><h1>时序校准台</h1><p>先用已知偏移选方案，再看它在未参与拟合的样本上能得多少分。</p></div>
+<div class="buttons"><button id="openSearch">组合搜索</button><button id="demo">重载示例</button><button id="crossDemo">同步示例</button><button id="custom">编辑样本</button><label class="file">导入 JSON<input type="file" id="load" accept=".json"></label></div></div>
+<div id="status" role="status"></div>
+<div class="tabs" aria-label="实验流程"><button data-tab="fit">01　拟合</button><button data-tab="rank">02　稳定性</button><button data-tab="blind">03　盲测</button><button data-tab="lab">逐击复盘</button></div>
+<section id="fit">
+<div class="split">
+<div class="sheet"><div class="row"><h2>偏移观测</h2><span class="badge" id="size"></span></div>
+<div id="plot"></div><div id="legend" class="buttons"></div>
+<div class="metrics" id="metrics"></div>
+<p id="fitNote"></p></div>
+<form class="sheet" id="fitForm"><h2>拟合参数</h2>
+<label>偏移关系<select id="mode"><option value="independent">各步骤独立抖动</option><option value="shared">全程同步抖动</option></select></label><label>共同延迟估计<select id="method"><option value="median">中位数 · 减少极端值影响</option><option value="mean">均值 · 最小二乘</option><option value="zero">不校准 · 固定为零</option></select></label>
+<label>末尾留出行数<input type="number" id="hold" min="1" required></label>
+<label>额外抖动余量（ms）<input id="margin" type="number" min="0" max="100" required></label>
+<button class="primary wide">应用并重新拟合</button><button type="button" class="wide" id="saveInput">导出样本 JSON</button>
+</form></div>
+<div class="row bar"><p id="decision"></p><button class="primary" id="goRank">比较稳健方案 →</button></div>
+<details><summary>操作与原理</summary><p>每行是一次试验，每列是同一步骤的实测时刻减计划时刻，负值表示提前。按顺序保留最后几行，其余偏移合并拟合一个中心，四舍五入到整数毫秒。抖动半宽取最大绝对残差加余量。MAE 是平均绝对误差。阴影是训练覆盖范围，不是置信区间。</p>
+<p>编辑器可改样本和候选空间。每一槽选一项，加总三个整数参数。示例单位分为 10P + 6C + 12M。动作中每点依次为时刻、时移系数、权重。实际时刻加上系数乘 M 和步骤偏移，落在左闭右开窗口才计单位分乘权重。仅用于数值实验。</p></details>
+</section>
+<section id="rank" hidden>
+<div class="sheet"><div class="row"><h2>同偏移对照</h2><div class="buttons"><button id="leaders">两榜首位</button><button id="regret">最大反例</button></div></div>
+<div class="pair"><label>A · 名义榜<select id="a"></select></label><label>B · 保底榜<select id="b"></select></label></div>
+<div id="pairScore" class="metrics"></div>
+<div id="lanes"></div><p id="worst"></p>
+<div class="buttons"><button id="center">回到拟合中心</button><button id="bad">本组最差</button><button id="compare">逐击复盘 A 与 B</button></div></div>
+<div class="sheet"><div class="row"><h2>策略与回放</h2><span class="badge" id="timingLabel"></span></div>
+<p>滑块改变当前试演。将 B 设为盲测方案后，按当前偏移预测，A 作同观测对照。只移动滑块不会改动锁定值。</p>
+<div class="buttons"><button id="selectB" class="primary">采用当前 B 与偏移</button><button id="savePair">导出回放快照</button><label class="file">恢复回放<input id="loadPair" type="file"></label><button id="saveRank">导出完整排名</button></div>
+<details id="adjust"><summary>独立回放与抖动试算</summary>
+<p>可直接恢复其他候选空间的排名或快照。独立回放不改训练或已锁定预测，回到拟合方案后可参与盲测。</p>
+<label>偏移关系<select id="reMode"><option value="shared">全程同步</option><option value="independent">各步独立</option></select></label>
+<div class="pair"><label>延迟 ms<input id="reDelay" type="number" step="1"></label><label>半宽 ms<input id="reWidth" type="number" min="0" step="1"></label></div>
+<input id="sweep" aria-label="试算半宽" type="range" min="0">
+<div class="buttons"><button id="retime">按新时序重排</button><button id="resume">回到拟合方案</button></div></details>
+<p id="pairMsg" role="status"></p><details><summary>逐击分界与失效区间</summary><div id="crossings"></div><div id="thresholds"></div></details></div>
+<div class="sheet"><div class="row"><h2>组合排名</h2><label><input id="front" type="checkbox" checked> 只看非支配方案</label></div>
+<p id="rankNote"></p><button id="compareModes">复算两种抖动的保底差异</button><p id="modeSummary" role="status"></p><div id="modeTable"></div><div id="board"></div>
+<p>名义按零偏移得分排列，保底按最坏分、均分、名义分依次比较。前沿保留这三项未被另一组合全面压过的候选。均值界仅覆盖同一偏移空间中指定的分布偏差。</p>
+<details id="leaderDetails" open><summary>保底首位的入窗概率与敏感步骤</summary><div id="probs"></div><div id="sensitive"></div></details>
+<details id="staticDetails"><summary>静态搜索与安全剪枝复核</summary><p id="bench"></p><div id="top"></div></details></div>
+<details class="sheet" id="statPanel"><summary>组合搜索实验 · 四路交叉复核</summary>
+<p>比较静态单位分。每槽选一项，以总分降序、编号升序取前 K 名。独立计算，不会筛掉时序候选。</p>
+<div class="ss-grid">
+<label>种子 0–4294967295<input id="ssSeed" type="number" min="0" max="4294967295" value="1262709"></label>
+<label>每槽抽取 1–16 项<input id="ssWidth" type="number" min="1" max="16" value="7"></label>
+<button id="ssGenerate">按种子生成六槽</button><button id="fromFit">取当前拟合候选</button>
+</div>
+<div class="ss-grid">
+<label>目标函数<select id="ssObjective"><option value="linear">线性 · linear</option><option value="peak">峰值 · peak</option><option value="cycle">周期 · cycle</option></select></label>
+<label>中心 0–60000<input id="ssTarget" type="number" min="0" max="60000"></label>
+<label>前 K 名 1–1000<input id="ssK" type="number" min="1" max="1000"></label>
+<label>重复轮数 1–9<input id="ssRuns" type="number" min="1" max="9" value="1"></label>
+</div>
+<p id="ssSource"></p>
+<div class="row"><div class="buttons"><select id="ssSlot" aria-label="编辑槽位"></select><button id="ssAdd">添加一项</button></div><span id="ssSize" class="badge"></span></div>
+<p>每项填 0–10000 的整数。P 是攻击增量（基础 1000），C 是暴击率千分值，M 是精通值。下标从 0 开始。</p>
+<div id="ssRows"></div>
+<details id="ssRaw" open><summary>编辑完整样本 JSON · 1–6 槽，每槽 1–64 项，最多 2000 万组合</summary>
+<textarea id="problem" aria-label="静态搜索输入" rows="6" maxlength="65536"></textarea></details>
+<details><summary>评分与剪枝原理</summary>
+<p>linear = 10P + 6C + 12M，中心不参与。peak 再减 (C − 中心)²，M ≥ 100 且 C ≤ 中心 + 20 时另加 800。cycle 在 peak 基础上，若 P + 3C + M 为 17 的倍数，再加 4000。</p>
+<p>固定前几个槽位后，剩余 P、M 取可达最大值。线性目标取最大 C，峰值目标把中心 + 3 限定在 C 的剩余可达总区间内，并计入仍可能获得的奖励。各维极值不必同时可达，因而给出保守上界。收满 K 名且上界严格低于当前第 K 名才跳过，同分保留。cycle 无已证明上界，必须穷举。</p>
+<p>组合编号按末槽最快变化，从 0 开始。双线程按总数的一半向下取整切两块，各取前 K 再合并。重复轮次复用两个工作线程，耗时含消息往返和首轮启动，排除合榜与表格渲染。进程峰值内存请用本机 CLI 测量。</p></details>
+<div class="buttons"><button id="startBench" class="primary">运行复核</button><button id="stopBench" disabled>取消</button><button id="saveBench" disabled>导出计算记录</button><label class="file">回读并复算<input type="file" id="ssRead" accept=".json"></label></div>
+<p id="benchMsg" role="status"></p><div id="ssOutcome" hidden><h2 id="ssWinner"></h2><div id="benchmark"></div><p id="ssProof"></p><div id="ssBlocks"></div><div id="results"></div></div></details>
+
+<div class="bar row"><p id="frozen"></p><button class="primary" id="goBlind">进入留出盲测 →</button></div>
+</section>
+<section id="blind" hidden>
+<div class="sheet"><h2>留出验证</h2><p id="blindNote"></p><button id="reveal" class="primary">锁定预测并揭示留出行</button>
+<div id="review" hidden><div id="errors" class="metrics"></div><p id="gain"></p><div id="report"></div>
+<p>误差为观测值减预测值。覆盖要求各步均在拟合范围内，同步模式还要求整行偏移相同。不同步的观测仍按原值计分。点击行末按钮，对照拟合中心与该行的逐击计分。</p>
+<div class="buttons"><button class="primary" id="saveReview">导出误差报告 JSON</button><button id="backFit">回到拟合</button></div></div></div>
+</section>
+<section id="lab" hidden>
+<div class="sheet"><div class="row"><h2 id="labTitle">逐击复盘</h2><button id="return">返回上一步</button></div>
+<p id="labNote"></p><div id="labMetrics" class="metrics"></div><div id="timeline"></div>
+<label>按事件时刻步进<input type="range" id="seek" min="0" value="0"></label>
+<div class="row"><strong id="frame"></strong><div class="buttons"><button id="prev">上一刻</button><button id="next">下一刻</button><button id="first">首处分歧</button></div></div>
+<div id="events"></div><p id="why"></p>
+</div>
+<div class="sheet"><h2>窗口练习与动作分享</h2><p>以当前 A 为基准。可编辑 B 的动作课程，或粘贴匿名课程、分享码。预览通过后再确认，确认仅切换复盘对象。原生课程从 0 ms 开始，站内动作表为提前操作预留 4096 ms。旧文件和分享码不含原点，请核对预览中的窗口。</p>
+<div class="buttons"><button id="editB">编辑 B 动作</button><button id="encode">生成 B 分享码</button><button id="course">下载 B 课程</button><button id="portable">打包 B 离线练习 ZIP</button><label class="file">选择课程 / 码<input type="file" id="lesson"></label></div>
+<textarea id="body" aria-label="动作表或分享码" rows="5" placeholder="输入动作文档、课程 JSON 或 ZZR1 / ZZR2 分享码"></textarea>
+<label>导入时间原点<select id="clock"><option value="auto">按当前窗口识别</option><option value="native">原生课程 · 0 ms</option><option value="site">站内课程 · 4096 ms</option></select></label>
+<div class="buttons stage"><button id="preview">校验并预览</button><span id="currentClock"></span></div>
+<div id="delta" role="status"></div>
+<div class="buttons"><button id="confirm" disabled class="primary">确认切换</button><button id="undo" disabled>撤销</button></div>
+<details><summary>逐点格式</summary><p>每行用唯一整数 id。起手 start 加 hits 中每个相对毫秒为命中时刻。逐点格式为偏移:分值，空格分隔。星号仅排除恰在窗口起点的触发击，纯准备填 -。分享码校验复制错误，不保密。</p></details></div>
+<details class="sheet" id="sensitivity"><summary>时序稳定性 · 单独分析分享码</summary>
+<p>以分享码内逐击为基线叠加偏移。图上半部是整轴同步移动曲线，下半部按所选模式统计。星号触发击在左端点不计入。</p>
+<textarea id="sourceCode" rows="3" aria-label="稳定性分享码" placeholder="粘贴 ZZR1 或 ZZR2"></textarea>
+<div class="pair"><label>中心 ms<input id="delay" type="number" value="0" step="1"></label><label>半宽 ms<input id="jitter" type="number" value="5" min="0" step="1"></label></div>
+<label>关系<select id="kind"><option value="independent">各步骤独立</option><option value="shared">全程同步</option></select></label>
+<div class="buttons stage"><button id="take">取当前 B</button><button id="analyze" class="primary">分析</button><button id="params" disabled>导出参数</button><label class="file">复验参数<input type="file" id="readParams"></label><button id="svg" disabled>导出 SVG</button></div>
+<p id="analysisMsg" role="status"></p><div id="curve"></div><div id="distribution"></div><div id="margins"></div><div id="hitOdds"></div></details>
+<details class="sheet" id="numeric"><summary>扩展逐击 · 时间单位、倍率与归档</summary>
+<p>两侧须共用同一原点。支持数字回放 numeric-replay/1（s、ms、us 与 x、%、bp），也可比较同原点的课程和码。不同原点请用上方课程预览。</p>
+<div class="pair"><label>A 输入<textarea id="rawA" rows="6"></textarea></label><label>B 输入<textarea id="rawB" rows="6"></textarea></label></div>
+<div class="buttons"><button id="exampleAB">示例</button><button id="diffAB" class="primary">对齐与归因</button><button id="archive" disabled>导出归档</button><label class="file">校验归档<input type="file" id="readArchive"></label></div>
+<p id="diffMsg" role="status"></p><div id="diffStats"></div><div id="diffRows"></div><div id="eventSteps" hidden><strong id="point"></strong><input id="cursor" aria-label="归档帧" type="range" min="0"><div class="buttons"><button id="stepBack">前一刻</button><button id="stepNext">后一刻</button><button id="timeFirst">首次时间差</button><button id="rateFirst">首次倍率差</button><button id="gapFirst">首次分差</button></div></div><div id="diffTimes"></div></details>
+</section>
+<footer>本地计算 · 仅使用匿名数值　/　刷新会重置，保留结果请导出。全局导入接受样本与误差报告。</footer>
+</main>
+<dialog id="edit"><h2>编辑数值实验</h2><p>每行一次试验，按步骤输入整数毫秒，以逗号分隔。共 4–120 行，每项 ±1000 ms。编辑和导出会显示末尾留出值，请勿据此调参后仍视为独立验证。</p>
+<label>偏移矩阵<textarea id="rows" rows="9"></textarea></label>
+<label>末尾留出行数<input type="number" id="split" min="1"></label>
+<details><summary>自定义候选空间与计分窗口</summary><p>使用 JSON。每行偏移的列数需与 actions 步数相同。最多 6 步、32 击、256 组合。</p><textarea id="space" rows="10" aria-label="候选空间"></textarea></details>
+<p id="editError" role="alert"></p><div class="buttons"><button id="apply" class="primary">校验并拟合</button><button id="cancel">取消</button></div></dialog>
+</body></html>

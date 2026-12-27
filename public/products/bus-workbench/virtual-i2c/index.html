@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>I²C 虚拟主从实验台</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="lab.css">
+<script defer src="../bus.js"></script>
+<script defer src="../wave.js"></script>
+<script defer src="../capture-import/capture.js"></script>
+<script defer src="machine.js"></script>
+<script defer src="roundtrip.js"></script>
+<script defer src="app.js"></script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../product.css"><script defer src="../ee.js"></script><script defer src="../bridge.js"></script></head>
+<body data-pagefind-body data-lab="virtual-i2c"><div class="topline"><nav><b>离线仿真 / 工程实验</b><a data-no-swup href="../">波形检查</a><a data-no-swup href="../capture-import/">采集导入</a><a data-no-swup aria-current="page" href="../virtual-i2c/">虚拟主从</a><a data-no-swup href="../can-lab/">CAN 仲裁</a><a data-no-swup href="../parts-selection/">元件组合</a><a data-no-swup href="../signal-spectrum/">频谱相位</a><a href="/projects/" data-no-swup class="global">Projects</a><a href="/tools/" data-no-swup class="global">Tools</a></nav></div>
+<header>
+  <div class="brand"><strong>BUS LAB</strong><h1>I²C 虚拟主从实验台</h1></div>
+  <span class="offline">纯仿真</span>
+  <select id="preset" aria-label="实验预设">
+    <option value="read">寄存器回读 · 正常延展</option>
+    <option value="verify">写入后回读</option>
+    <option value="address">故障 A · 地址 NACK</option>
+    <option value="data">故障 B · 数据 NACK</option>
+    <option value="timeout">故障 C · 超时中止</option>
+    <option value="resume">超时后继续</option>
+  </select>
+  <button id="load">重载预设</button>
+</header>
+<div class="utility"><details><summary>操作与原理</summary><p>复位后发送下一位，或一键完成并下载 CSV。到波形检查页导入同一文件校验器件，亦可在此核对已导出文件。</p><p>两端任一拉低就读到 0。第九位由接收端应答，正常读尾 NACK 结束读取。单主单从，延展超时可选择中止或继续。</p></details><details id="eeBox"><summary>EE 工程 · 导入与追加</summary><p>先导入已有工程，或为新工程填写代号。仅使用无身份信息的记录。每次导出追加本次计算的数值，跨页请显式导入导出的文件。1 MiB、5000 条以内。</p><div class="eeTools"><label>工程代号 <input id="projectKey" value="demo" maxlength="64"></label><button id="eeOpen">导入工程</button><input type="file" id="eeFile" hidden accept=".json"><button id="eeSave">追加并导出</button></div><p id="projectStatus" role="status"></p><pre id="projectRows"></pre></details></div><main>
+  <section class="panel">
+    <form id="config">
+      <label>事务<select id="mode"><option value="read">指针寻址读</option><option value="write">写寄存器</option><option value="verify">写入再读</option></select></label>
+      <label>目标 HEX<input id="target" maxlength="4" required></label>
+      <label>从机 HEX<input id="slave" maxlength="4" required></label>
+      <label>寄存器 HEX<input id="register" maxlength="4" required></label>
+      <label>写入字节 HEX<input id="payload"></label>
+      <label>寄存器初值 HEX<input id="seed"></label>
+      <label>读取个数<input id="count" type="number" min="1" max="16" required></label>
+      <label>时钟 kHz<select id="khz"><option>100</option><option>400</option></select></label>
+      <label>写 NACK 序号<input id="nackAt" type="number" min="0" max="17" required></label>
+      <label>延展时钟 #<input id="stretchAt" type="number" min="9" max="342" required></label>
+      <label>额外延展 µs<input id="extra" type="number" min="0" max="1000" step="0.001" required></label>
+      <label>超时策略<select id="onTimeout"><option value="abort">中止采集</option><option value="resume">待释放后继续</option></select></label>
+      <button class="primary">应用并跑完</button>
+    </form>
+    <p class="hint">地址为 7 位。拒绝序号从寄存器指针 1 起算，0 关闭。延展时钟从首个地址位起算，含每个第九位。SCL 连续低电平超过 12 µs 标注延展，超过 35 µs 报超时。</p>
+  </section>
+  <p id="alert" role="alert" hidden></p>
+  <div class="source">
+    <div class="name">
+      <button id="reset">复位</button><button class="primary" id="step">发送下一位</button><button id="play">▶ 连续发送</button><button id="finish">运行到结束</button>
+      <small id="progress"></small>
+    </div>
+    <span id="status" class="status" aria-live="polite"></span>
+  </div>
+  <div class="work">
+    <section class="instrument">
+      <div class="tools">
+        <h2>总线回读</h2><span id="scale"></span>
+        <button id="zoomOut" aria-label="缩小">−</button><button id="zoomIn" aria-label="放大">＋</button>
+        <button id="fit">全览</button><button id="first">↦ 首个错误</button>
+      </div>
+      <div id="wave"></div>
+      <div class="nav"><span id="left"></span><input id="pan" type="range" min="0" max="10000" aria-label="平移波形"><span id="right"></span></div>
+      <div class="legend"><span id="cursor"></span><span>点波形回看 · 金色为延展 · 红色为错误</span></div>
+    </section>
+    <section class="panel" id="drivers">
+      <div class="bar"><h2 id="what">开漏驱动</h2><small id="at"></small></div>
+      <table><thead><tr><th>驱动端</th><th>SCL</th><th>SDA</th></tr></thead><tbody id="levels"></tbody></table>
+      <div id="bits"></div><p id="why"></p>
+    </section>
+  </div>
+  <section class="panel" id="transactions">
+    <div class="bar"><h2>事务解码</h2><span id="io"></span></div>
+    <div id="bytes"></div>
+    <div id="diagnostics"></div>
+  </section>
+  <section class="panel">
+    <div class="bar">
+      <h2>采集回读</h2><span class="status" id="verdict"></span>
+      <button id="csv">↓ CSV</button><button id="vcd">↓ VCD</button>
+      <button id="json">↓ 逐事件 JSON</button>
+      <button id="compare">核对已导出文件</button><input hidden id="file" type="file" accept=".csv,.vcd">
+      <button id="restore">重新自检</button>
+    </div>
+    <p id="checks"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>步骤</th><th>时刻 µs</th><th>段</th><th>虚拟主从事件</th><th>父解码器</th><th>CSV 行</th><th>CSV 双路</th><th>VCD 行</th><th>VCD 双路</th></tr></thead>
+      <tbody id="eventsTable"></tbody>
+    </table></div>
+  </section>
+  <footer>仅合成数据 · 文件在浏览器本地核对 · 逐位操作推进虚拟时间，播放速度与实际总线速率无关</footer>
+</main>
+</body></html>

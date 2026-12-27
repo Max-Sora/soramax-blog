@@ -1,0 +1,40 @@
+form{padding:13px 16px 6px;align-items:flex-end;gap:10px 15px}
+form label{display:grid;gap:4px;font-size:12px}
+form input,form input[type=number],form select{font:14px var(--mono);padding:7px 9px;border:1px solid #c9d5dd;border-radius:6px;width:86px}
+form select{width:auto;font:14px "Segoe UI",sans-serif;padding:4px 8px}
+form #payload,form #seed{width:142px}
+form .primary{margin-left:auto}
+.hint,#checks{padding:7px 16px 12px;font-size:12px;color:#526c7d}
+.source{margin:13px 0}
+#alert{margin-top:12px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 324px;gap:15px}
+.instrument{display:flex;flex-direction:column;justify-content:space-between}
+#wave{overflow:auto;touch-action:auto}
+#wave svg{min-width:630px}
+#cursor{color:#88e6d5}
+#drivers .bar,#transactions .bar{justify-content:space-between}
+#levels tr{cursor:default}
+#levels td{font:14px "Segoe UI",sans-serif;padding:7px 14px}
+#levels .low{color:#b25418}
+#levels tr:last-child{color:var(--teal);font-weight:bold;background:#f0faf7}
+#bits{display:flex;justify-content:center;gap:4px;padding:12px 8px 5px}
+#bits span{font:15px var(--mono);padding:5px 6px;border:1px solid var(--line);border-radius:4px;background:#eef4f7}
+#bits span:last-child{margin-left:6px}
+#bits .active{background:#087465;color:white;border-color:var(--teal)}
+#why{padding:7px 15px 14px;line-height:1.6;font-size:13px}
+#transactions{margin:15px 0}
+#io{font:13px var(--mono);color:#456071;overflow-wrap:anywhere}
+#bytes{padding-top:14px}
+#bytes button{font:13px var(--mono)}
+#bytes .read{background:#eaf3ff;color:#2a528a}
+#bytes .nack{background:#fff1e4;color:#934414}
+#diagnostics:not(:empty){display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 14px}
+#diagnostics button{font-size:13px}
+#verdict{margin-right:auto}
+#checks{overflow-wrap:anywhere;padding-top:12px}
+.scroll{max-height:340px}
+#eventsTable td{font:13px var(--mono)}
+#eventsTable .ok{color:var(--teal)}
+#eventsTable tr.active{background:#e3f4ef}
+@media(max-width:1050px){.work{grid-template-columns:minmax(0,1fr)}#drivers{display:grid;grid-template-columns:1fr 1fr;align-items:center}#drivers .bar{grid-column:1/-1}#drivers table{grid-row:2/4}}
+@media(max-width:650px){#drivers{display:block}.bar,.tools{padding:10px}.name{gap:6px}form{gap:8px}#bytes{gap:6px}}

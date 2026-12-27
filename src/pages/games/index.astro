@@ -1,0 +1,12 @@
+---
+import GameShelf from "@/components/workbench/GameShelf.svelte";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+---
+<MainGridLayout title="Games & simulations" description="Play four original browser games about power, logic, table tennis and server operations.">
+  <section class="card-base p-6">
+    <div class="flex flex-wrap justify-between gap-3 mb-4"><span class="font-bold">SoraMax / Play</span><a href="/projects/" data-no-swup>Back to Projects</a></div>
+    <h1>Games & simulations</h1>
+    <p>Keep a street lit, escape a circuit, land a return or run the night shift. Pick a game to start.</p>
+    <GameShelf />
+  </section>
+</MainGridLayout>

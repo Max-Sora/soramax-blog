@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en" data-game="last-light" data-standalone><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="description" content="Keep a repair shop running through a blackout. Split the last kilowatt-hour between four devices."><title>Last Light / 最后一度电 | SoraMax Games</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/play/last-light/home.css"><link rel="stylesheet" href="/play/player.css"><script defer src="/play/player.js"></script><script defer src="/play/last-light/art.js"></script><script defer src="/play/last-light/home.js"></script></head><body lang="zh-CN" data-pagefind-body data-no-swup><div id="sm-bar" role="navigation" aria-label="SoraMax 游戏导航"><a href="/games/" id="sm-back"><i aria-hidden="true"></i><span>SoraMax</span> 游戏厅</a><a href="/projects/" id="sm-projects">项目</a><a href="/search/" id="sm-search">搜索</a><strong lang="en">Last Light</strong><button type="button" id="sm-info" aria-controls="sm-guide" aria-expanded="false">说明 / 下载</button><button type="button" id="sm-screen" aria-pressed="false">全屏</button></div><section id="sm-guide" hidden aria-label="游戏说明"><h2 data-pagefind-meta="title">Last Light / 最后一度电</h2><p lang="en">Keep a repair shop running through a blackout. Split the last kilowatt-hour between four devices.</p><p>用 1 至 4 或设备按钮分配电力，Q 保留故障，E 修复，Enter 进入下一小时。单夜可导入 640 Wh 示例并单步回放。</p><p>手动存档：单夜用「排班与日志」，三夜用「进度」，工作台用「导出 JSON」。离开前请先导出。</p><div class="sm-download"><a href="/offline-kits/X-GRID-RC1-menu-fix.zip" download="X-GRID-RC1-menu-fix.zip">下载离线版 RC1（菜单修订）</a><a href="/play/last-light/examples/level.json" download="level.json">640 Wh 示例关卡</a><a href="/games/last-light/">选择模式</a><small>SHA-256 <code>699452b0cb3e8579af23bdf5023e8f40bb0c14140f023d925b67dde13a6364a3</code></small><small>完整解压后打开 index.html。单夜与关卡文件最多 128 KiB，三夜存档最多 64 KiB。</small></div></section><header>
+  <div class="brand"><span class="battery"></span>东港维修店</div>
+  <button id="help">存档说明</button>
+</header>
+<main>
+  <section class="title">
+    <p class="time"><i></i> 22:00　全城停电</p>
+    <h1>最后一度电</h1>
+    <p class="intro">冰柜要保冷，电台在呼叫。<br>用仅剩的一度电，守住这间小店。</p>
+  </section>
+  <figure>
+    <canvas id="scene" width="400" height="232" aria-label="雨夜亮着灯的东港维修店，修理工和一只橘猫在值班。"></canvas>
+  </figure>
+  <nav aria-label="选择玩法">
+    <a id="solo" href="/games/last-light/single/"><canvas width="24" height="24"></canvas><span><strong>单夜值班</strong><small>分配电力，撑过八小时</small></span><b>▶</b></a>
+    <a id="series" href="/games/last-light/campaign/"><canvas width="24" height="24"></canvas><span><strong>三夜守店</strong><small>跨夜经营，安排整修与进货</small></span><b>▶</b></a>
+    <a id="studio" href="/games/last-light/level-studio/"><canvas width="24" height="24"></canvas><span><strong>关卡工作台</strong><small>设计排班，验算后试玩</small></span><b>▶</b></a>
+  </nav>
+</main>
+<footer><span>离线单人版</span><span>进度保存在导出的 JSON 文件中</span></footer>
+<dialog id="guide" aria-labelledby="saves">
+  <form method="dialog"><button>关闭</button></form>
+  <h2 id="saves">继续上次的值班</h2>
+  <p>离开页面前请先导出。旧版存档继续在对应模式里使用。</p>
+  <h3>单夜值班</h3>
+  <p>用「排班与日志」导出。点「导入关卡 / 记录」读取种子记录或自定义实录，选实录并回放到上次进度，也可中途接管。</p>
+  <h3>三夜守店</h3>
+  <p>点「进度」导出或恢复。文件保留损耗、营业款、库存和未提交的夜班配电。</p>
+  <h3>关卡工作台</h3>
+  <p>用「导入」打开关卡。点击「进入游戏」挑战当前排班。若浏览器拦截新标签页，请导出 JSON 并在单夜模式导入。</p>
+</dialog>
+<noscript>本地游戏需要启用 JavaScript。<a href="/games/">返回游戏厅</a></noscript></body></html>

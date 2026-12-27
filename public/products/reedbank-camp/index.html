@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' file:;style-src 'self' file:;img-src data:">
+<title>涨潮之前 · 芦湾双人重建</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-pagefind-body>
+<div class="pier"><nav aria-label="营地导航"><a data-no-swup href="./" aria-current="page">涨潮之前</a><a data-no-swup href="./playable/">共建</a><a data-no-swup href="./reconnect-queue/">候补</a><a data-no-swup href="./craft-dependencies/">工坊</a><a data-no-swup href="./timeline/">回放</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav><details><summary aria-label="操作与原理"><span id="tabStatus" role="status">同标签续局 · 长期请导出</span></summary>
+<p>两人共用屏幕。A 离线时先在 A3 放雾帆，B 在 D3 放灯桩。给 A 重连、重发，再等两拍。主机只扣一次料。保位过期可重新排队或用一次恢复点。保存当前所见步骤，导入会替换现场。示例是 T+2 的争料局，等两拍后再补灯桩。</p><label><input id="keep" type="checkbox" checked>本页签记住此页进度</label>
+<a download="interrupted.json" href="./interrupted.json">下载示例 JSON</a><p>各页独立演练，共用规则。刷新后播放暂停。关闭页签前请导出，文件只在本机读取。</p></details></div>
+<div id="icons" hidden></div>
+<header><div class="wrap row">
+<div class="brand"><svg><use href="#mark"/></svg><div><code>REEDBANK　/　双人协作</code><h1>涨潮之前</h1></div></div>
+<div class="tools"><button id="restart">新局</button><button id="save">保存进度</button><button id="load">导入继续</button>
+<input hidden id="file" type="file" accept="application/json,.json"></div>
+</div></header>
+<main class="wrap">
+<div class="row mission"><div><h2>限时 24 拍 · 修复临海营地</h2><span>按蓝图还原 12 格，双方各完成至少一次建拆，回执收齐且三端同步。</span></div>
+<div class="time"><strong id="clock"></strong><div id="tide"></div></div></div>
+<div id="flash" role="status" hidden></div>
+<div class="layout">
+<section class="board">
+<div class="row"><h2 id="turn"></h2><div id="views" class="tools"><button data-view="turn">当前视角</button><button data-view="host">主机</button><button data-view="target">蓝图</button></div></div>
+<div class="isle">
+<svg class="sea" viewBox="0 0 780 420" preserveAspectRatio="none" aria-hidden="true">
+<rect width="780" height="420" fill="#437d87"/>
+<path fill="#76a8a0" d="M15 160Q0 17 188 4L590 0Q762 3 765 166L760 292Q769 424 551 413H170Q0 409 15 160Z"/>
+<path fill="#deb780" stroke="#fbe6ac" stroke-width="6" d="M43 145Q54 22 201 14L578 15Q746 26 740 163L730 313Q726 391 565 399H166Q13 383 43 145Z"/>
+<path fill="#839f69" d="M60 143Q62 34 185 23H595Q725 28 723 176L711 306Q705 382 555 384H177Q49 380 60 143Z"/>
+<g fill="none" stroke="#d4eddb" stroke-linecap="round" stroke-width="3">
+<path d="M10 46h25m-6 12h21M11 342h22m700 37h23m-9-12h25M711 12h25m-2 13h19M12 274h9"/>
+</g><path fill="#ffe7aa" d="M750 68l-10 35 10-7 9 7z"/>
+</svg>
+<div id="grid"></div>
+</div>
+<div class="row legend"><span id="match"></span><small>虚线格待修复　·　角标为建造者</small></div>
+<div id="tools"></div>
+<div id="guide"></div>
+<div class="tools" id="moves"><button id="pass">交棒 +1</button><button id="step">等待 +1</button><button id="wait3">等待 +3</button><button id="hint">配方提示</button></div>
+<div id="tip" hidden></div>
+</section>
+<aside>
+<section class="ledger">
+<div class="row"><h2>共享仓</h2><b id="balance"></b></div>
+<div class="row" id="stock"></div>
+<small id="sync"></small>
+</section>
+<section><div class="row"><h2>营地链路</h2><small>保位 5 拍</small></div>
+<div id="members"></div><div id="boats"></div></section>
+<section>
+<div class="row"><h2>恢复点</h2><small id="branch"></small></div>
+<select id="point" aria-label="选择恢复点"></select>
+<p id="comparison"></p>
+<button id="restore">回到选中存档 · 消耗 2 拍</button>
+<small>仅一次。另起分支，双人上线，旧请求封存。潮水不会倒退。</small>
+</section>
+</aside>
+</div>
+<section class="replay">
+<div class="row"><h2>重建记录</h2><div class="tools"><select id="movie" aria-label="录像来源"><option value="live">本局记录</option><option value="normal">正常 · 保位重发</option><option value="conflict">冲突 · 争用余料</option><option value="rollback">回退 · 错过保位</option></select><button id="watch">查看回放</button></div></div>
+<div id="transport" hidden>
+<div class="bar"><button id="prev">前一步</button><button id="play">播放</button><button id="next">后一步</button><input id="seek" type="range" min="0" value="0" aria-label="回放进度"><code id="count"></code></div>
+<div class="tools"><button id="take">从此步接手</button><button id="return">返回现场</button></div>
+</div>
+<div id="log"></div>
+</section>
+<footer>仅使用本地虚拟时钟。点格建造或撤销会自动换手并推进一拍，等待不换手。关页前请保存进度。</footer>
+</main>
+<script src="./playable/engine.js"></script>
+<script src="./reconnect-queue/queue.js"></script>
+<script src="./craft-dependencies/planner.js"></script>
+<script src="./craft-dependencies/samples.js"></script>
+<script src="points.js"></script><script src="symbols.js"></script>
+<script src="routes.js"></script><script src="game.js"></script><script src="ui.js"></script>
+
+</body>
+</html>

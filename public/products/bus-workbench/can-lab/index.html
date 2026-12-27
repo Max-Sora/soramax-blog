@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>CAN 虚拟总线教学台</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="can.css">
+<script defer src="can.js"></script>
+<script defer src="scenarios.js"></script>
+<script defer src="view.js"></script>
+<script defer src="app.js"></script>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../product.css"><script defer src="../ee.js"></script><script defer src="../bridge.js"></script></head>
+<body data-pagefind-body data-lab="can-lab"><div class="topline"><nav><b>离线仿真 / 工程实验</b><a data-no-swup href="../">波形检查</a><a data-no-swup href="../capture-import/">采集导入</a><a data-no-swup href="../virtual-i2c/">虚拟主从</a><a data-no-swup aria-current="page" href="../can-lab/">CAN 仲裁</a><a data-no-swup href="../parts-selection/">元件组合</a><a data-no-swup href="../signal-spectrum/">频谱相位</a><a href="/projects/" data-no-swup class="global">Projects</a><a href="/tools/" data-no-swup class="global">Tools</a></nav></div>
+<header>
+  <div class="brand"><strong>CAN LAB</strong><h1>虚拟总线教学台</h1></div>
+  <span class="offline">纯仿真</span>
+  <select id="preset" aria-label="教学案例">
+    <option value="mixed">周期竞争与心跳中断</option>
+    <option value="ide">标准远程帧与扩展帧</option>
+    <option value="suffix">扩展 ID 低位决胜</option>
+    <option value="load">高负载与排队</option>
+  </select>
+  <button id="reset">重置案例</button>
+  <button class="primary" id="saveCSV">↓ 时间线 CSV</button>
+</header>
+<div class="utility"><details><summary>操作与原理</summary><p>编辑节点并运行，点色块逐位回放。拖动观察时刻检查离线和恢复。下载完整 JSON 后可在本页重新导入。</p><p>0 显性，1 隐性。比较基础 ID 后继续比较 RTR、SRR 和 IDE。最长等待含本节点排队、总线忙与落败轮次，是本窗口观测值。</p></details><details id="eeBox"><summary>EE 工程 · 导入与追加</summary><p>先导入已有工程，或为新工程填写代号。仅使用无身份信息的记录。每次导出追加本次计算的数值，跨页请显式导入导出的文件。1 MiB、5000 条以内。</p><div class="eeTools"><label>工程代号 <input id="projectKey" value="demo" maxlength="64"></label><button id="eeOpen">导入工程</button><input type="file" id="eeFile" hidden accept=".json"><button id="eeSave">追加并导出</button></div><p id="projectStatus" role="status"></p><pre id="projectRows"></pre></details><div class="recordTools"><button id="reopen">回读完整 JSON</button><input type="file" id="again" hidden accept=".json"><small id="reopenMsg"></small></div></div><main>
+  <details class="panel" id="editor">
+    <summary>编辑虚拟节点与时序　<small>修改 ID、格式、周期和静默区间</small></summary>
+    <form id="config">
+      <label>速率 <select id="rate"><option>125</option><option>250</option><option>500</option><option>1000</option></select> kbit/s</label>
+      <label>释放窗口 <input type="number" id="duration" min="1" max="10000000" required> µs</label>
+      <button type="button" id="add">＋ 节点</button>
+      <button class="primary">运行仿真</button>
+      <div class="scroll"><table>
+        <thead><tr><th>节点名</th><th>ID · HEX</th><th>格式</th><th>远程</th><th>DLC</th><th>字节 HEX</th><th>周期</th><th>相位</th><th>超时</th><th>静默起</th><th>静默止</th><th></th></tr></thead>
+        <tbody id="inputs"></tbody>
+      </table></div>
+      <small>时间单位 µs。周期 0 只发一次，超时 0 不监测。静默区间两端留空即可禁用。远程帧无数据，数据帧重复使用指定字节。</small>
+    </form>
+  </details>
+  <p id="alert" role="alert" hidden></p>
+  <div id="metrics" aria-live="polite"></div>
+  <section class="instrument">
+    <div class="tools">
+      <h2>发送时间线</h2><span id="scale"></span>
+      <button id="timeout">定位离线</button><button id="worst">最长等待</button><button id="saveSVG">↓ SVG</button>
+    </div>
+    <div id="chart" aria-label="各节点发送顺序、等待时长和离线区间"></div>
+    <div class="nav"><label for="time">观察时刻</label><input id="time" type="range" min="0" step="1"><output id="at"></output></div>
+    <div class="legend"><span id="heartbeat"></span><span>点击帧色块查看该轮仲裁</span></div>
+  </section>
+  <section class="panel arbitration">
+    <div class="bar"><h2>逐位仲裁</h2>
+      <select id="round" aria-label="选择仲裁轮次"></select>
+      <button id="equal">同基础 ID 竞争</button>
+      <span id="stats"></span>
+      <button id="back">前一位</button><button id="play">▶ 重播</button><button id="next">后一位</button><button id="last">决胜位</button>
+    </div>
+    <p id="why" aria-live="polite"></p>
+    <div class="scroll" id="bits"><table id="matrix"></table></div>
+    <div id="wait"></div><div id="blocking"></div>
+  </section>
+  <section class="panel summary">
+    <div class="bar"><h2>周期报文与心跳</h2><small>点击节点的最长等待，回看对应帧</small></div>
+    <div class="scroll"><table><thead><tr><th>节点</th><th>格式 / ID</th><th>周期 µs</th><th>发送 / 跳过</th><th>落败</th><th>平均等待 µs</th><th>最长等待 µs</th><th>状态</th><th>心跳事件 µs</th></tr></thead><tbody id="nodes"></tbody></table></div>
+  </section>
+  <footer><span>经典 CAN · 0 显性 / 1 隐性 · 位填充和帧间隔计时 · 等待为本次仿真观测值</span>
+    <button id="saveJSON">↓ 完整 JSON</button></footer>
+</main>
+</body></html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en" data-game="last-light" data-standalone><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="description" content="Keep a repair shop running through a blackout. Split the last kilowatt-hour between four devices."><title>Last Light / 最后一度电 / 关卡工作台 | SoraMax Games</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/play/last-light/level-studio/style.css"><link rel="stylesheet" href="/play/player.css"><script defer src="/play/player.js"></script><script defer src="/play/last-light/search.js"></script><script defer src="/play/last-light/engine.js"></script><script defer src="/play/last-light/art.js"></script><script defer src="/play/last-light/level-studio/studio.js"></script><script defer src="/play/last-light/level-studio/ui.js"></script></head><body lang="zh-CN" data-pagefind-body data-no-swup><div id="sm-bar" role="navigation" aria-label="SoraMax 游戏导航"><a href="/games/" id="sm-back"><i aria-hidden="true"></i><span>SoraMax</span> 游戏厅</a><a href="/projects/" id="sm-projects">项目</a><a href="/search/" id="sm-search">搜索</a><strong lang="en">Last Light</strong><button type="button" id="sm-info" aria-controls="sm-guide" aria-expanded="false">说明 / 下载</button><button type="button" id="sm-screen" aria-pressed="false">全屏</button></div><section id="sm-guide" hidden aria-label="游戏说明"><h2 data-pagefind-meta="title">Last Light / 最后一度电 / 关卡工作台</h2><p lang="en">Keep a repair shop running through a blackout. Split the last kilowatt-hour between four devices.</p><p>用 1 至 4 或设备按钮分配电力，Q 保留故障，E 修复，Enter 进入下一小时。单夜可导入 640 Wh 示例并单步回放。</p><p>手动存档：单夜用「排班与日志」，三夜用「进度」，工作台用「导出 JSON」。离开前请先导出。</p><div class="sm-download"><a href="/offline-kits/X-GRID-RC1-menu-fix.zip" download="X-GRID-RC1-menu-fix.zip">下载离线版 RC1（菜单修订）</a><a href="/play/last-light/examples/level.json" download="level.json">640 Wh 示例关卡</a><a href="/games/last-light/">选择模式</a><small>SHA-256 <code>699452b0cb3e8579af23bdf5023e8f40bb0c14140f023d925b67dde13a6364a3</code></small><small>完整解压后打开 index.html。单夜与关卡文件最多 128 KiB，三夜存档最多 64 KiB。</small></div></section><header><div class="wrap row">
+<h1><a class="home-link" aria-label="返回主菜单" title="返回主菜单 · 离开前记得导出" href="/games/last-light/"><svg viewBox="0 0 32 36" aria-hidden="true"><path fill="#d47b37" d="M12 3h16l-8 13h10L10 36l4-14H3z"/><path fill="#ffda67" d="M10 1h16l-8 12h10L8 34l4-15H1z"/></svg>最后一度电</a></h1>
+<span class="subtitle">关卡工作台</span>
+<nav class="row"><button id="help">使用说明</button><button id="import">↑ 导入</button><button id="export">↓ 导出 JSON</button></nav>
+<input id="file" type="file" accept="application/json,.json" hidden>
+</div></header>
+<div class="wrap toolbar row">
+  <input id="name" maxlength="48" aria-label="关卡名称">
+  <select aria-label="载入样例" id="sample"><option value="">载入样例</option><option value="unique">独线值班 · 唯一</option><option value="multiple">两种开局 · 多解</option><option value="none">少一块电池 · 无解</option></select>
+  <button id="seed">从原版种子创建</button>
+  <label class="timeout">限时 <input type="number" id="budget" min="0" max="10000" value="1500"> ms</label>
+  <button id="launch">进入游戏 ↗</button><button id="run" class="primary">▶ 验算关卡</button>
+</div>
+<p class="wrap" id="message" role="alert"></p>
+<main class="wrap">
+<section class="editor">
+<div class="panel settings"><div class="row"><h2>资源与目标</h2><span class="tag">每档 40 Wh</span></div><div id="rules"></div></div>
+<div class="panel schedule"><div class="row"><h2>逐时排班</h2><span class="muted">22:00 — 06:00　共 8 小时</span></div>
+<div class="scroll"><table><thead><tr><th>时间</th><th>请求设备</th><th>档位 ≥</th><th>故障设备</th><th>修理代价</th><th>冷量耗损</th><th>照明耗损</th></tr></thead><tbody id="hours"></tbody></table></div>
+<p class="muted note">每小时可选 0–2 档。未修理的设备损失首档，请求按有效档位结算。</p></div>
+</section>
+<aside class="panel inspect"><div class="row"><h2>验算结果</h2><span id="stats"></span></div>
+<div id="result" aria-live="polite"></div>
+<div id="relax"></div>
+<div id="proof" hidden>
+<div class="row proofhead"><h2>胜路回放</h2><div class="row" id="tabs"></div></div>
+<div id="legend"></div>
+<div id="paths"></div>
+<div class="row transport"><button id="prev" aria-label="上一步">◀</button><button id="play">▷ 连播</button><button id="next" aria-label="下一步">▶</button><span id="step"></span></div>
+<div id="frame"></div>
+</div>
+</aside>
+</main>
+<footer class="wrap row"><span>离线关卡设计</span><span>仅修改当前副本 · 未导出时刷新会丢失改动</span></footer>
+<dialog id="dialog"><div class="row"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><div id="content"></div></dialog>
+<noscript>本地游戏需要启用 JavaScript。<a href="/games/">返回游戏厅</a></noscript></body></html>

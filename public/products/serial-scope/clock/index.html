@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'">
+<title>串口帧关联复核</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./recovery.js"></script><script defer src="./tables.js"></script><script defer src="./ui.js"></script>
+<link rel="stylesheet" href="../studio.css"></head>
+<body data-pagefind-body><nav class="site" aria-label="工具导航"><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><a href="../" data-no-swup>采集诊断</a><a href="../clock/" aria-current="page" data-no-swup>重启复核</a><a href="../trigger/" data-no-swup>供电触发</a><a href="../debounce/" data-no-swup>按键消抖</a><a href="../environment/" data-no-swup>环境回放</a><a href="../update/" data-no-swup>双槽回滚</a></nav>
+<header><div class="line"><b>◫　信号实验室</b><span>UART　/　多时基</span><small>离线 · 仿真数据</small></div></header>
+<main>
+<div class="line"><h1>重启前后的帧关联</h1>
+<select id="case" aria-label="切换样例"><option value="restart">双重启反例</option><option value="original">UART 原日志</option><option value="drift">UART 漂移实验</option><option value="kit">便携包示例</option><option value="local" disabled>本地帧表</option></select>
+<button id="open">读取帧表</button><input id="file" type="file" accept=".json" hidden>
+<button class="primary" id="save">导出帧表 ↓</button></div>
+<p id="alert" role="alert" hidden></p>
+<div id="stats"></div>
+<section class="compare">
+<div><h2>接收区间比较 <small>µs</small></h2>
+<div class="line"><select id="left" aria-label="第一帧"></select> 与 <select id="right" aria-label="第二帧"></select></div>
+<strong id="result" aria-live="polite"></strong>
+<p id="details"></p></div>
+<div><svg id="plot" viewBox="0 0 540 132" role="img" aria-label="两帧接收时间闭区间"></svg>
+<p>区间取末字节所在块。端点相接也算重叠，回放时间不参与判序。</p></div></section>
+<section>
+<div class="line bar"><h2>逐帧对照</h2>
+<select id="port" aria-label="串口"><option value="all">双路</option><option>A</option><option>B</option></select>
+<select id="filter" aria-label="证据筛选"><option value="all">全部事件</option><option value="withdrawn">撤下标记</option><option value="changed">结论变化</option><option value="flag">段内重复或迟到</option><option value="unknown">区间未知</option><option value="isolated">跨段隔离</option></select>
+<span id="count"></span></div>
+<div class="scroll"><table><thead><tr><th>比较</th><th>路 @ 字节</th><th>段 / 样本</th><th>来源块</th><th>原判定</th><th>分段后</th><th>设备 µs</th><th>回放 µs</th><th>校准 µs</th><th>接收闭区间 µs</th><th>时基证据</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p class="note">按末块与结束字节列出。点 ① 或 ② 比较两帧。重启、断点或长间隔划分时钟段，回绕保持段号。撤下表示段内缺少重复或迟到证据，设备是否重置序号仍需外部确认。</p>
+</section>
+<footer>帧表专供本页回读。capture-kit 只接收配套的 .source.json，仍按原规则统计。表中不含载荷和注释。</footer>
+</main></body></html>

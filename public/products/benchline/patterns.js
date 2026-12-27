@@ -1,0 +1,1 @@
+globalThis.patterns = {"跟条走 / Follows module A": ["-A", "A-"], "跟条走 / Follows module B": ["-B", "B-"], "跟槽走 / Follows slot 1": ["A-", "B-"], "跟槽走 / Follows slot 2": ["-A", "-B"], "单条全通过 / Singles pass": []};

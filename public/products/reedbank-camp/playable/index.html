@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<title>芦湾共建 · REEDBANK</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-pagefind-body>
+<div class="pier"><nav aria-label="营地导航"><a data-no-swup href="../">涨潮之前</a><a data-no-swup href="../playable/" aria-current="page">共建</a><a data-no-swup href="../reconnect-queue/">候补</a><a data-no-swup href="../craft-dependencies/">工坊</a><a data-no-swup href="../timeline/">回放</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav><details><summary aria-label="操作与原理"><span id="tabStatus" role="status">同标签续局 · 长期请导出</span></summary>
+<p>先把 A 的延迟调到 4 拍，再由两人点同一格。送达全部后切换视角，比较先到的合法请求与被拒请求。点固定快照，切到回放查看差异。导入会暂停现场，接手末尾会替换现场。</p><label><input id="keep" type="checkbox" checked>本页签记住此页进度</label>
+<a download="playable.json" href="./example.json">下载示例 JSON</a><p>各页独立演练，共用规则。刷新后播放暂停。关闭页签前请导出，文件只在本机读取。</p></details></div>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="mark" viewBox="0 0 64 64">
+ <path fill="#e1b962" d="M32 1a31 31 0 1 1 0 62 31 31 0 1 1 0-62"/>
+ <path fill="#244a42" d="M5 41 22 14l6 10L36 9l23 32H42l-7-12-7 12zM9 45h46l-6 4H15zm10 8h26l-7 4H26z"/>
+</symbol>
+<symbol id="mist" viewBox="0 0 100 78">
+ <ellipse cx="51" cy="66" rx="42" ry="7" fill="#384e452a"/>
+ <g stroke="#353f31" stroke-width="2.5" stroke-linejoin="round">
+ <path fill="#ac6838" d="M20 66V19h4v47zm51 1V8h4v59z"/>
+ <path fill="#fff1bf" d="M22 22Q49 34 73 12L59 50Q36 58 13 49Z"/>
+ <path fill="#df9353" d="M22 22Q48 34 73 12l-4 10Q43 41 20 30z"/>
+ <path fill="none" d="M13 49 6 67M59 50l28 17M34 31l-7 21m24-21-8 22"/>
+ <path fill="#62a696" d="m32 57 5 10h21l5-10z"/>
+ <path fill="#de6c3c" d="M74 8V1l17 4z"/></g>
+</symbol>
+<symbol id="kiln" viewBox="0 0 100 78">
+ <ellipse cx="49" cy="66" rx="43" ry="7" fill="#384e452a"/>
+ <path fill="none" stroke="#fff8dc" stroke-linecap="round" stroke-width="5" d="M57 14Q51 9 60 4m9 9 5-5"/>
+ <g stroke="#49382b" stroke-width="2.5" stroke-linejoin="round">
+ <path fill="#a45537" d="M46 36V15h18v24z"/><path fill="#d58753" d="M43 13h24v7H43z"/>
+ <path fill="#d7804c" d="M15 62Q13 26 49 25T85 62z"/>
+ <path d="M18 46h63M29 35h41M34 46v-9m24 8V35M44 35v-9" fill="none"/>
+ <path fill="#644333" d="M12 61h76v6H12z"/><path fill="#41372b" d="M34 66Q31 44 49 44T66 66z"/>
+ <path fill="#ffbf53" d="M42 64q-4-4 7-15 1 7 6 5l3 10z"/></g>
+</symbol>
+<symbol id="bridge" viewBox="0 0 100 78">
+ <ellipse cx="52" cy="65" rx="43" ry="7" fill="#384e452a"/>
+ <path fill="#509b93" d="M15 55q14 5 35-1t34 6q-8 10-45 5z"/>
+ <g stroke="#493b28" stroke-width="2.7" stroke-linejoin="round">
+ <path fill="#cb8f51" d="M7 48Q41 62 73 35l19 13Q60 78 24 62z"/>
+ <path fill="none" d="M18 51l14 13m0-12 12 12m1-15 12 12m0-17 12 12m-2-17 12 12M10 22Q43 51 74 11M25 35Q62 65 89 24"/>
+ <path fill="#9c673a" d="M8 18h5v35H8zm15 12h5v37h-5zm48-22h5v31h-5zm15 12h5v33h-5z"/></g>
+</symbol>
+<symbol id="lamp" viewBox="0 0 100 78">
+ <ellipse cx="50" cy="66" rx="30" ry="7" fill="#384e452a"/>
+ <circle cx="52" cy="27" r="26" fill="#ffde7180"/>
+ <g stroke="#423624" stroke-width="2.8" stroke-linejoin="round">
+ <path fill="#ad713d" d="M33 64h9V12h-9zM29 13h42v5H29zM24 59h27v7H24z"/>
+ <path fill="#ffd25c" d="M49 29h23l-4 17H53z"/>
+ <path fill="#b24d31" d="M46 29l14-10 15 10zM53 46h15v4H53z"/>
+ <path fill="none" d="M60 31v12M36 55l11-12M82 27l8-4M80 38l9 2"/></g>
+</symbol>
+<symbol id="undo" viewBox="0 0 100 78"><path d="M21 22 44 7v13h11q31 0 31 26T56 68H35V56h21q16 0 16-12T55 32H44v13z" fill="#a85941" stroke="#513a29" stroke-width="2.5"/></symbol>
+</defs>
+</svg>
+<header><div class="wrap top">
+ <div class="brand"><svg><use href="#mark"/></svg><div><div class="eyebrow">REEDBANK　 /　 01</div><h1>芦湾共建</h1></div></div>
+ <div class="tools">
+ <button id="sample">示例回放</button><button id="load">导入录像</button><input hidden id="file" type="file" accept=".json,application/json">
+ <button id="save">导出录像</button>
+ </div>
+</div></header>
+<main class="wrap">
+ <div id="notice" role="status" hidden></div>
+ <div class="columns">
+ <section class="camp">
+  <div class="row"><h2 id="title">轮到 A</h2><div class="tabs" id="seats"></div></div>
+  <div class="map">
+   <svg class="land" viewBox="0 0 800 450" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="800" height="450" fill="#86b8ad"/>
+    <g fill="none" stroke="#c7ddc4" stroke-width="3" opacity=".7">
+     <path d="M-30 61Q50 64 29 141T40 318Q58 401 172 444M600 449Q738 445 762 357T816 212M700 3Q700 57 800 86"/>
+     <path d="M-30 48Q40 60 19 141T29 318Q45 415 155 453M617 458Q748 455 772 357T816 231M717 0Q717 50 810 77"/>
+    </g>
+    <path fill="#d7bf85" stroke="#fff1bf" stroke-width="5" d="M45 80Q81 3 186 14L620 6Q699 2 737 56T768 176L739 360Q728 424 595 430L176 431Q53 427 42 308Z"/>
+    <path fill="#a6b178" d="M62 79Q94 16 202 23L622 14Q746 8 750 109L724 355Q709 416 572 416H181Q69 418 54 304Z"/>
+    <g stroke="#416752" stroke-width="3" fill="none"><path d="m28 285-8-24m8 24 2-34m-2 34 11-20M759 389l-7-25m7 25 2-32m-2 32 12-18"/></g>
+    <path fill="#fbe5ae" stroke="#705940" stroke-width="2" d="M772 100l-6 29 6-6 7 6z"/>
+   </svg>
+   <div id="grid" aria-label="芦湾营地十二格"></div>
+  </div>
+  <div id="recipes" class="recipes"></div>
+  <p id="hint" aria-live="polite"></p>
+ </section>
+ <aside>
+ <section class="ledger">
+  <div class="row"><h2>共享仓</h2><b id="check"></b></div>
+  <div id="stock"></div>
+  <div class="row"><small id="version"></small><small>余量 + 建筑占用</small></div>
+ </section>
+ <section>
+  <div class="row"><h2>模拟链路</h2><span class="mono" id="clock"></span></div>
+  <div id="links"></div>
+  <div class="control"><button id="step">推进 1 拍</button><button id="flush" class="primary">送达全部</button>
+  <label><input type="checkbox" id="auto">自动</label></div>
+  <div id="conflict" role="status"></div>
+ </section>
+ </aside>
+ </div>
+ <section class="replay">
+  <div class="row"><h2>回放与快照</h2><div class="tools"><button id="pin">固定当前快照</button><button id="live" class="primary">返回现场</button><button id="adopt">接手末尾并替换现场</button></div></div>
+  <div class="transport"><button id="prev" aria-label="上一帧">◀</button><button id="play">播放</button><button id="next" aria-label="下一帧">▶</button>
+    <input id="seek" type="range" min="0" max="0" value="0" aria-label="选择录像帧"><span id="count" class="mono"></span></div>
+  <div id="caption" aria-live="polite"></div>
+  <div id="comparison"></div>
+  <div class="row"><small>事件记录 · 点击定位</small><select id="filter" aria-label="筛选事件"><option value="all">全部</option><option value="decision">裁决与去重</option><option value="network">断线与恢复</option></select></div>
+  <div id="log"></div>
+ </section>
+ <footer>离线双人沙盘　 /　 同机轮流操作　 /　 关闭页面前可导出录像，场内进度仅存于内存。</footer>
+</main>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

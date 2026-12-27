@@ -1,0 +1,237 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Formula materials / 公式材料快照</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:18px;color-scheme:light dark}pre{white-space:pre-wrap;overflow-wrap:anywhere}section{border:1px solid;padding:15px;margin:20px 0;overflow-wrap:anywhere}a:focus-visible{outline:3px solid orange}</style><nav><a href="../formulas/index.html">Formulas</a> · <a href="../index.html">Workbench</a> · <a href="/projects/" data-no-swup>Projects</a> · <a href="/tools/" data-no-swup>Tools</a></nav><h1>公开公式材料快照 / Reviewed formula source snapshots</h1><p>只读摘录，不是原文件在线入口。哈希对应构建时已核对版本，不能证明外部原件当前仍未变化。Read-only excerpts, not live original files.</p><section id="material-inductor"><h2>inductor</h2><p>engineering-lab/model.js · lines 19–27</p><pre>  function ripple(r) {
+    const f = r.hz, step = 5*(1-5/r.vin)/(r.l*1e-6*f);
+    const boundary = step/2, k = Math.min(1, Math.sqrt(r.load/boundary));
+    const current = step*k;
+    const q = k &lt; 1 ? r.load*(1-k/2)**2/f : step/(8*f);
+    const cap = 1000*q/(r.c*1e-6), esr = current*r.esr;
+    return {mode:r.load &lt; boundary ? &#39;DCM&#39; : r.load === boundary ? &#39;BCM&#39; : &#39;CCM&#39;,
+      boundary, current, cap, esr, total:cap+esr};
+  }</pre><p>Original file SHA-256: df5fcb7ad6c7ceb61b5e0a89a00e6bcb720e15fa0c98943e526632f0ee4c4b8f<br>Excerpt SHA-256: f2b698b7a7ee685ee247d53b909c0b61f5d7a4c134b141ab5d8f381d6196e40d</p><a href="../formulas/index.html#formula-inductor">回到公式 / Return to formula</a></section><section id="material-capacitor"><h2>capacitor</h2><p>engineering-lab/model.js · lines 19–27</p><pre>  function ripple(r) {
+    const f = r.hz, step = 5*(1-5/r.vin)/(r.l*1e-6*f);
+    const boundary = step/2, k = Math.min(1, Math.sqrt(r.load/boundary));
+    const current = step*k;
+    const q = k &lt; 1 ? r.load*(1-k/2)**2/f : step/(8*f);
+    const cap = 1000*q/(r.c*1e-6), esr = current*r.esr;
+    return {mode:r.load &lt; boundary ? &#39;DCM&#39; : r.load === boundary ? &#39;BCM&#39; : &#39;CCM&#39;,
+      boundary, current, cap, esr, total:cap+esr};
+  }</pre><p>Original file SHA-256: df5fcb7ad6c7ceb61b5e0a89a00e6bcb720e15fa0c98943e526632f0ee4c4b8f<br>Excerpt SHA-256: f2b698b7a7ee685ee247d53b909c0b61f5d7a4c134b141ab5d8f381d6196e40d</p><a href="../formulas/index.html#formula-capacitor">回到公式 / Return to formula</a></section><section id="material-esr"><h2>esr</h2><p>engineering-lab/model.js · lines 19–27</p><pre>  function ripple(r) {
+    const f = r.hz, step = 5*(1-5/r.vin)/(r.l*1e-6*f);
+    const boundary = step/2, k = Math.min(1, Math.sqrt(r.load/boundary));
+    const current = step*k;
+    const q = k &lt; 1 ? r.load*(1-k/2)**2/f : step/(8*f);
+    const cap = 1000*q/(r.c*1e-6), esr = current*r.esr;
+    return {mode:r.load &lt; boundary ? &#39;DCM&#39; : r.load === boundary ? &#39;BCM&#39; : &#39;CCM&#39;,
+      boundary, current, cap, esr, total:cap+esr};
+  }</pre><p>Original file SHA-256: df5fcb7ad6c7ceb61b5e0a89a00e6bcb720e15fa0c98943e526632f0ee4c4b8f<br>Excerpt SHA-256: f2b698b7a7ee685ee247d53b909c0b61f5d7a4c134b141ab5d8f381d6196e40d</p><a href="../formulas/index.html#formula-esr">回到公式 / Return to formula</a></section><section id="material-total"><h2>total</h2><p>engineering-lab/model.js · lines 19–27</p><pre>  function ripple(r) {
+    const f = r.hz, step = 5*(1-5/r.vin)/(r.l*1e-6*f);
+    const boundary = step/2, k = Math.min(1, Math.sqrt(r.load/boundary));
+    const current = step*k;
+    const q = k &lt; 1 ? r.load*(1-k/2)**2/f : step/(8*f);
+    const cap = 1000*q/(r.c*1e-6), esr = current*r.esr;
+    return {mode:r.load &lt; boundary ? &#39;DCM&#39; : r.load === boundary ? &#39;BCM&#39; : &#39;CCM&#39;,
+      boundary, current, cap, esr, total:cap+esr};
+  }</pre><p>Original file SHA-256: df5fcb7ad6c7ceb61b5e0a89a00e6bcb720e15fa0c98943e526632f0ee4c4b8f<br>Excerpt SHA-256: f2b698b7a7ee685ee247d53b909c0b61f5d7a4c134b141ab5d8f381d6196e40d</p><a href="../formulas/index.html#formula-total">回到公式 / Return to formula</a></section><section id="material-gain"><h2>gain</h2><p>engineering-lab/model.js · lines 48–80</p><pre>  function agreement(rows) {
+    check(rows.length&gt;1, &#39;At least two pairs required&#39;);
+    const d = rows.map(r =&gt; +((r.adc-r.dmm)*1000).toFixed(9));
+    const bias = mean(d), half = 1.96*Math.sqrt(sum(d.map(v=&gt;(v-bias)**2))/(d.length-1));
+    const center = xs =&gt; {const m = mean(xs);return xs.map(x=&gt;x-m);};
+    const x=center(rows.map(r=&gt;r.dmm)), y=center(rows.map(r=&gt;r.adc));
+    const dot=(a,b)=&gt;sum(a.map((v,i)=&gt;v*b[i]));
+    const scale = Math.sqrt(dot(x,x)*dot(y,y));
+    return {bias, low:bias-half, high:bias+half, r:scale ? dot(x,y)/scale : null,
+      flag: Math.abs(bias)&gt;5, d};
+  }
+  function bias(data) {
+    check(data.pairs.length===60, &#39;Expected 60 pairs&#39;);
+    const results = {};
+    for (const id of groups) {
+      const rows=data.pairs.filter(r=&gt;r.group===id);
+      check(rows.length===15,&#39;Missing group&#39;);
+      for (const [i,r] of rows.entries()) {
+        check(r.load===loads[Math.floor(i/5)] &amp;&amp; r.sample===1+i%5,&#39;Unexpected sample order&#39;);
+        check([r.dmm,r.adc].every(v=&gt;Number.isFinite(v)&amp;&amp;v&gt;=4&amp;&amp;v&lt;=6),&#39;Unexpected voltage&#39;);
+        near((r.adc-r.dmm)*1000,r.delta);
+      }
+      results[id]={...agreement(rows),byLoad:loads.map(l=&gt;agreement(rows.filter(r=&gt;r.load===l)))};
+    }
+    const cal=data.calibration;
+    check(cal.length===3 &amp;&amp; cal.every((r,i)=&gt;r.role===(i===2?&#39;holdout&#39;:&#39;fit&#39;) &amp;&amp;
+      r.ref===[4.8,5.2,5][i] &amp;&amp; Number.isFinite(r.raw)), &#39;Unexpected calibration partition&#39;);
+    const [a,b,h]=cal;
+    const gain=(b.raw-a.raw)/(b.ref-a.ref), offset=a.raw-gain*a.ref;
+    check(gain&gt;0,&#39;Invalid gain&#39;);
+    const before=(h.raw-h.ref)*1000, after=((h.raw-offset)/gain-h.ref)*1000;
+    return {results,gain,offset,before,after};
+  }</pre><p>Original file SHA-256: df5fcb7ad6c7ceb61b5e0a89a00e6bcb720e15fa0c98943e526632f0ee4c4b8f<br>Excerpt SHA-256: 2e3cb894718f462dc18bc33019a1730d901b99f9e9053dc3add9715b04b15d92</p><a href="../formulas/index.html#formula-gain">回到公式 / Return to formula</a></section><section id="material-offset"><h2>offset</h2><p>engineering-lab/model.js · lines 48–80</p><pre>  function agreement(rows) {
+    check(rows.length&gt;1, &#39;At least two pairs required&#39;);
+    const d = rows.map(r =&gt; +((r.adc-r.dmm)*1000).toFixed(9));
+    const bias = mean(d), half = 1.96*Math.sqrt(sum(d.map(v=&gt;(v-bias)**2))/(d.length-1));
+    const center = xs =&gt; {const m = mean(xs);return xs.map(x=&gt;x-m);};
+    const x=center(rows.map(r=&gt;r.dmm)), y=center(rows.map(r=&gt;r.adc));
+    const dot=(a,b)=&gt;sum(a.map((v,i)=&gt;v*b[i]));
+    const scale = Math.sqrt(dot(x,x)*dot(y,y));
+    return {bias, low:bias-half, high:bias+half, r:scale ? dot(x,y)/scale : null,
+      flag: Math.abs(bias)&gt;5, d};
+  }
+  function bias(data) {
+    check(data.pairs.length===60, &#39;Expected 60 pairs&#39;);
+    const results = {};
+    for (const id of groups) {
+      const rows=data.pairs.filter(r=&gt;r.group===id);
+      check(rows.length===15,&#39;Missing group&#39;);
+      for (const [i,r] of rows.entries()) {
+        check(r.load===loads[Math.floor(i/5)] &amp;&amp; r.sample===1+i%5,&#39;Unexpected sample order&#39;);
+        check([r.dmm,r.adc].every(v=&gt;Number.isFinite(v)&amp;&amp;v&gt;=4&amp;&amp;v&lt;=6),&#39;Unexpected voltage&#39;);
+        near((r.adc-r.dmm)*1000,r.delta);
+      }
+      results[id]={...agreement(rows),byLoad:loads.map(l=&gt;agreement(rows.filter(r=&gt;r.load===l)))};
+    }
+    const cal=data.calibration;
+    check(cal.length===3 &amp;&amp; cal.every((r,i)=&gt;r.role===(i===2?&#39;holdout&#39;:&#39;fit&#39;) &amp;&amp;
+      r.ref===[4.8,5.2,5][i] &amp;&amp; Number.isFinite(r.raw)), &#39;Unexpected calibration partition&#39;);
+    const [a,b,h]=cal;
+    const gain=(b.raw-a.raw)/(b.ref-a.ref), offset=a.raw-gain*a.ref;
+    check(gain&gt;0,&#39;Invalid gain&#39;);
+    const before=(h.raw-h.ref)*1000, after=((h.raw-offset)/gain-h.ref)*1000;
+    return {results,gain,offset,before,after};
+  }</pre><p>Original file SHA-256: df5fcb7ad6c7ceb61b5e0a89a00e6bcb720e15fa0c98943e526632f0ee4c4b8f<br>Excerpt SHA-256: 2e3cb894718f462dc18bc33019a1730d901b99f9e9053dc3add9715b04b15d92</p><a href="../formulas/index.html#formula-offset">回到公式 / Return to formula</a></section><section id="material-corrected"><h2>corrected</h2><p>engineering-lab/model.js · lines 48–80</p><pre>  function agreement(rows) {
+    check(rows.length&gt;1, &#39;At least two pairs required&#39;);
+    const d = rows.map(r =&gt; +((r.adc-r.dmm)*1000).toFixed(9));
+    const bias = mean(d), half = 1.96*Math.sqrt(sum(d.map(v=&gt;(v-bias)**2))/(d.length-1));
+    const center = xs =&gt; {const m = mean(xs);return xs.map(x=&gt;x-m);};
+    const x=center(rows.map(r=&gt;r.dmm)), y=center(rows.map(r=&gt;r.adc));
+    const dot=(a,b)=&gt;sum(a.map((v,i)=&gt;v*b[i]));
+    const scale = Math.sqrt(dot(x,x)*dot(y,y));
+    return {bias, low:bias-half, high:bias+half, r:scale ? dot(x,y)/scale : null,
+      flag: Math.abs(bias)&gt;5, d};
+  }
+  function bias(data) {
+    check(data.pairs.length===60, &#39;Expected 60 pairs&#39;);
+    const results = {};
+    for (const id of groups) {
+      const rows=data.pairs.filter(r=&gt;r.group===id);
+      check(rows.length===15,&#39;Missing group&#39;);
+      for (const [i,r] of rows.entries()) {
+        check(r.load===loads[Math.floor(i/5)] &amp;&amp; r.sample===1+i%5,&#39;Unexpected sample order&#39;);
+        check([r.dmm,r.adc].every(v=&gt;Number.isFinite(v)&amp;&amp;v&gt;=4&amp;&amp;v&lt;=6),&#39;Unexpected voltage&#39;);
+        near((r.adc-r.dmm)*1000,r.delta);
+      }
+      results[id]={...agreement(rows),byLoad:loads.map(l=&gt;agreement(rows.filter(r=&gt;r.load===l)))};
+    }
+    const cal=data.calibration;
+    check(cal.length===3 &amp;&amp; cal.every((r,i)=&gt;r.role===(i===2?&#39;holdout&#39;:&#39;fit&#39;) &amp;&amp;
+      r.ref===[4.8,5.2,5][i] &amp;&amp; Number.isFinite(r.raw)), &#39;Unexpected calibration partition&#39;);
+    const [a,b,h]=cal;
+    const gain=(b.raw-a.raw)/(b.ref-a.ref), offset=a.raw-gain*a.ref;
+    check(gain&gt;0,&#39;Invalid gain&#39;);
+    const before=(h.raw-h.ref)*1000, after=((h.raw-offset)/gain-h.ref)*1000;
+    return {results,gain,offset,before,after};
+  }</pre><p>Original file SHA-256: df5fcb7ad6c7ceb61b5e0a89a00e6bcb720e15fa0c98943e526632f0ee4c4b8f<br>Excerpt SHA-256: 2e3cb894718f462dc18bc33019a1730d901b99f9e9053dc3add9715b04b15d92</p><a href="../formulas/index.html#formula-corrected">回到公式 / Return to formula</a></section><section id="material-difference"><h2>difference</h2><p>engineering-lab/model.js · lines 48–80</p><pre>  function agreement(rows) {
+    check(rows.length&gt;1, &#39;At least two pairs required&#39;);
+    const d = rows.map(r =&gt; +((r.adc-r.dmm)*1000).toFixed(9));
+    const bias = mean(d), half = 1.96*Math.sqrt(sum(d.map(v=&gt;(v-bias)**2))/(d.length-1));
+    const center = xs =&gt; {const m = mean(xs);return xs.map(x=&gt;x-m);};
+    const x=center(rows.map(r=&gt;r.dmm)), y=center(rows.map(r=&gt;r.adc));
+    const dot=(a,b)=&gt;sum(a.map((v,i)=&gt;v*b[i]));
+    const scale = Math.sqrt(dot(x,x)*dot(y,y));
+    return {bias, low:bias-half, high:bias+half, r:scale ? dot(x,y)/scale : null,
+      flag: Math.abs(bias)&gt;5, d};
+  }
+  function bias(data) {
+    check(data.pairs.length===60, &#39;Expected 60 pairs&#39;);
+    const results = {};
+    for (const id of groups) {
+      const rows=data.pairs.filter(r=&gt;r.group===id);
+      check(rows.length===15,&#39;Missing group&#39;);
+      for (const [i,r] of rows.entries()) {
+        check(r.load===loads[Math.floor(i/5)] &amp;&amp; r.sample===1+i%5,&#39;Unexpected sample order&#39;);
+        check([r.dmm,r.adc].every(v=&gt;Number.isFinite(v)&amp;&amp;v&gt;=4&amp;&amp;v&lt;=6),&#39;Unexpected voltage&#39;);
+        near((r.adc-r.dmm)*1000,r.delta);
+      }
+      results[id]={...agreement(rows),byLoad:loads.map(l=&gt;agreement(rows.filter(r=&gt;r.load===l)))};
+    }
+    const cal=data.calibration;
+    check(cal.length===3 &amp;&amp; cal.every((r,i)=&gt;r.role===(i===2?&#39;holdout&#39;:&#39;fit&#39;) &amp;&amp;
+      r.ref===[4.8,5.2,5][i] &amp;&amp; Number.isFinite(r.raw)), &#39;Unexpected calibration partition&#39;);
+    const [a,b,h]=cal;
+    const gain=(b.raw-a.raw)/(b.ref-a.ref), offset=a.raw-gain*a.ref;
+    check(gain&gt;0,&#39;Invalid gain&#39;);
+    const before=(h.raw-h.ref)*1000, after=((h.raw-offset)/gain-h.ref)*1000;
+    return {results,gain,offset,before,after};
+  }</pre><p>Original file SHA-256: df5fcb7ad6c7ceb61b5e0a89a00e6bcb720e15fa0c98943e526632f0ee4c4b8f<br>Excerpt SHA-256: 2e3cb894718f462dc18bc33019a1730d901b99f9e9053dc3add9715b04b15d92</p><a href="../formulas/index.html#formula-difference">回到公式 / Return to formula</a></section><section id="material-bias"><h2>bias</h2><p>engineering-lab/model.js · lines 48–80</p><pre>  function agreement(rows) {
+    check(rows.length&gt;1, &#39;At least two pairs required&#39;);
+    const d = rows.map(r =&gt; +((r.adc-r.dmm)*1000).toFixed(9));
+    const bias = mean(d), half = 1.96*Math.sqrt(sum(d.map(v=&gt;(v-bias)**2))/(d.length-1));
+    const center = xs =&gt; {const m = mean(xs);return xs.map(x=&gt;x-m);};
+    const x=center(rows.map(r=&gt;r.dmm)), y=center(rows.map(r=&gt;r.adc));
+    const dot=(a,b)=&gt;sum(a.map((v,i)=&gt;v*b[i]));
+    const scale = Math.sqrt(dot(x,x)*dot(y,y));
+    return {bias, low:bias-half, high:bias+half, r:scale ? dot(x,y)/scale : null,
+      flag: Math.abs(bias)&gt;5, d};
+  }
+  function bias(data) {
+    check(data.pairs.length===60, &#39;Expected 60 pairs&#39;);
+    const results = {};
+    for (const id of groups) {
+      const rows=data.pairs.filter(r=&gt;r.group===id);
+      check(rows.length===15,&#39;Missing group&#39;);
+      for (const [i,r] of rows.entries()) {
+        check(r.load===loads[Math.floor(i/5)] &amp;&amp; r.sample===1+i%5,&#39;Unexpected sample order&#39;);
+        check([r.dmm,r.adc].every(v=&gt;Number.isFinite(v)&amp;&amp;v&gt;=4&amp;&amp;v&lt;=6),&#39;Unexpected voltage&#39;);
+        near((r.adc-r.dmm)*1000,r.delta);
+      }
+      results[id]={...agreement(rows),byLoad:loads.map(l=&gt;agreement(rows.filter(r=&gt;r.load===l)))};
+    }
+    const cal=data.calibration;
+    check(cal.length===3 &amp;&amp; cal.every((r,i)=&gt;r.role===(i===2?&#39;holdout&#39;:&#39;fit&#39;) &amp;&amp;
+      r.ref===[4.8,5.2,5][i] &amp;&amp; Number.isFinite(r.raw)), &#39;Unexpected calibration partition&#39;);
+    const [a,b,h]=cal;
+    const gain=(b.raw-a.raw)/(b.ref-a.ref), offset=a.raw-gain*a.ref;
+    check(gain&gt;0,&#39;Invalid gain&#39;);
+    const before=(h.raw-h.ref)*1000, after=((h.raw-offset)/gain-h.ref)*1000;
+    return {results,gain,offset,before,after};
+  }</pre><p>Original file SHA-256: df5fcb7ad6c7ceb61b5e0a89a00e6bcb720e15fa0c98943e526632f0ee4c4b8f<br>Excerpt SHA-256: 2e3cb894718f462dc18bc33019a1730d901b99f9e9053dc3add9715b04b15d92</p><a href="../formulas/index.html#formula-bias">回到公式 / Return to formula</a></section><section id="material-gamma"><h2>gamma</h2><p>06-RF-Amplifiers/docs/原理精讲.md · lines 20–31</p><pre>- Γ=(ZL−Z₀)/(ZL+Z₀)，无量纲。100 Ω 接 50 Ω，Γ=1/3，反射功率占 1/9。50 Ω 接 50 Ω 时 Γ=0。
+- 回波损耗 return loss /rɪˈtɝːn lɔs/，RL 读 R-L。RL=−20 log₁₀|Γ|，单位分贝 dB 读 dee-bee。前例为 +9.542 dB，反射幅度的 dB 数为 −9.542。理想匹配的 RL 趋于正无穷。
+- 无损线上电压波腹与波节之比即电压驻波比 voltage standing wave ratio /ˈvoʊltɪdʒ ˈstændɪŋ weɪv ˈreɪʃioʊ/，VSWR 逐字母读。对 |Γ|&lt;1，VSWR=(1+|Γ|)/(1−|Γ|)=2。匹配时为 1。
+
+打开 [Smith 圆图冒烟测试](../figures/smoke.png)，Smith chart /smɪθ tʃɑrt/ 是 Γ 平面上的阻抗坐标。看实轴中心和右侧 1/3 两点，对照 [doctor.py](../src/doctor.py)。纵坐标为零说明这两个例子都没有电抗。
+
+## 2　保留反向传输
+
+散射参数 scattering parameters /ˈskætərɪŋ pəˈræmɪtərz/，S21 通常读 ess two one。线性、固定偏置、50 Ω 功率波的关系是 bᵢ=Σ Sᵢⱼ aⱼ，a 与 b 为入射和离开端口的波，模平方单位 W。另一端匹配时，S11、S22 看反射，S21 看正向，S12 看反向。检查 [源文件](../models/bfu.s2p) 第 15 行，MHz、幅度和角度、50 Ω。文件列顺序为 11、21、12、22。看 [幅相图](../figures/parameters.png) 上图的 dB 与下图的度数，跨过 ±180° 的跳变应先检查相位折返。1900 MHz 的裸管 S21 为 4.1339∠65.79°，S12 模约 0.08347。不可直接沿用至 2400 MHz。
+
+换能增益 transducer gain /trænzˈdusər ɡeɪn/，Gₜ 读 G-T，等于负载功率除以源可用功率。仅当源与负载都匹配参考阻抗时，此比值化为整个网络 |S21|²=17.09，即 20 log₁₀(4.1339)=12.327 dB。若改用管子实际接受功率作分母，在输出仍匹配时，输入只接受 1−0.46782²≈78.1%，工作功率增益约 13.40 dB。一般复端接要保留反射往返。[join](../src/small.py) 的分母 1−S22,前级·S11,后级 正是把往返项相加得到的结果。
+</pre><p>Original file SHA-256: 5a34a2aeab008e73683e8b377d87b6165f86f0a54d4a8a2bcace31db47ed2bcb<br>Excerpt SHA-256: bddc2a01edd68f8b81bd31b81c65056145b3a7e277d658ce2e0bf911f3055767</p><a href="../formulas/index.html#formula-gamma">回到公式 / Return to formula</a></section><section id="material-return-loss"><h2>return-loss</h2><p>06-RF-Amplifiers/docs/原理精讲.md · lines 20–31</p><pre>- Γ=(ZL−Z₀)/(ZL+Z₀)，无量纲。100 Ω 接 50 Ω，Γ=1/3，反射功率占 1/9。50 Ω 接 50 Ω 时 Γ=0。
+- 回波损耗 return loss /rɪˈtɝːn lɔs/，RL 读 R-L。RL=−20 log₁₀|Γ|，单位分贝 dB 读 dee-bee。前例为 +9.542 dB，反射幅度的 dB 数为 −9.542。理想匹配的 RL 趋于正无穷。
+- 无损线上电压波腹与波节之比即电压驻波比 voltage standing wave ratio /ˈvoʊltɪdʒ ˈstændɪŋ weɪv ˈreɪʃioʊ/，VSWR 逐字母读。对 |Γ|&lt;1，VSWR=(1+|Γ|)/(1−|Γ|)=2。匹配时为 1。
+
+打开 [Smith 圆图冒烟测试](../figures/smoke.png)，Smith chart /smɪθ tʃɑrt/ 是 Γ 平面上的阻抗坐标。看实轴中心和右侧 1/3 两点，对照 [doctor.py](../src/doctor.py)。纵坐标为零说明这两个例子都没有电抗。
+
+## 2　保留反向传输
+
+散射参数 scattering parameters /ˈskætərɪŋ pəˈræmɪtərz/，S21 通常读 ess two one。线性、固定偏置、50 Ω 功率波的关系是 bᵢ=Σ Sᵢⱼ aⱼ，a 与 b 为入射和离开端口的波，模平方单位 W。另一端匹配时，S11、S22 看反射，S21 看正向，S12 看反向。检查 [源文件](../models/bfu.s2p) 第 15 行，MHz、幅度和角度、50 Ω。文件列顺序为 11、21、12、22。看 [幅相图](../figures/parameters.png) 上图的 dB 与下图的度数，跨过 ±180° 的跳变应先检查相位折返。1900 MHz 的裸管 S21 为 4.1339∠65.79°，S12 模约 0.08347。不可直接沿用至 2400 MHz。
+
+换能增益 transducer gain /trænzˈdusər ɡeɪn/，Gₜ 读 G-T，等于负载功率除以源可用功率。仅当源与负载都匹配参考阻抗时，此比值化为整个网络 |S21|²=17.09，即 20 log₁₀(4.1339)=12.327 dB。若改用管子实际接受功率作分母，在输出仍匹配时，输入只接受 1−0.46782²≈78.1%，工作功率增益约 13.40 dB。一般复端接要保留反射往返。[join](../src/small.py) 的分母 1−S22,前级·S11,后级 正是把往返项相加得到的结果。
+</pre><p>Original file SHA-256: 5a34a2aeab008e73683e8b377d87b6165f86f0a54d4a8a2bcace31db47ed2bcb<br>Excerpt SHA-256: bddc2a01edd68f8b81bd31b81c65056145b3a7e277d658ce2e0bf911f3055767</p><a href="../formulas/index.html#formula-return-loss">回到公式 / Return to formula</a></section><section id="material-vswr"><h2>vswr</h2><p>06-RF-Amplifiers/docs/原理精讲.md · lines 20–31</p><pre>- Γ=(ZL−Z₀)/(ZL+Z₀)，无量纲。100 Ω 接 50 Ω，Γ=1/3，反射功率占 1/9。50 Ω 接 50 Ω 时 Γ=0。
+- 回波损耗 return loss /rɪˈtɝːn lɔs/，RL 读 R-L。RL=−20 log₁₀|Γ|，单位分贝 dB 读 dee-bee。前例为 +9.542 dB，反射幅度的 dB 数为 −9.542。理想匹配的 RL 趋于正无穷。
+- 无损线上电压波腹与波节之比即电压驻波比 voltage standing wave ratio /ˈvoʊltɪdʒ ˈstændɪŋ weɪv ˈreɪʃioʊ/，VSWR 逐字母读。对 |Γ|&lt;1，VSWR=(1+|Γ|)/(1−|Γ|)=2。匹配时为 1。
+
+打开 [Smith 圆图冒烟测试](../figures/smoke.png)，Smith chart /smɪθ tʃɑrt/ 是 Γ 平面上的阻抗坐标。看实轴中心和右侧 1/3 两点，对照 [doctor.py](../src/doctor.py)。纵坐标为零说明这两个例子都没有电抗。
+
+## 2　保留反向传输
+
+散射参数 scattering parameters /ˈskætərɪŋ pəˈræmɪtərz/，S21 通常读 ess two one。线性、固定偏置、50 Ω 功率波的关系是 bᵢ=Σ Sᵢⱼ aⱼ，a 与 b 为入射和离开端口的波，模平方单位 W。另一端匹配时，S11、S22 看反射，S21 看正向，S12 看反向。检查 [源文件](../models/bfu.s2p) 第 15 行，MHz、幅度和角度、50 Ω。文件列顺序为 11、21、12、22。看 [幅相图](../figures/parameters.png) 上图的 dB 与下图的度数，跨过 ±180° 的跳变应先检查相位折返。1900 MHz 的裸管 S21 为 4.1339∠65.79°，S12 模约 0.08347。不可直接沿用至 2400 MHz。
+
+换能增益 transducer gain /trænzˈdusər ɡeɪn/，Gₜ 读 G-T，等于负载功率除以源可用功率。仅当源与负载都匹配参考阻抗时，此比值化为整个网络 |S21|²=17.09，即 20 log₁₀(4.1339)=12.327 dB。若改用管子实际接受功率作分母，在输出仍匹配时，输入只接受 1−0.46782²≈78.1%，工作功率增益约 13.40 dB。一般复端接要保留反射往返。[join](../src/small.py) 的分母 1−S22,前级·S11,后级 正是把往返项相加得到的结果。
+</pre><p>Original file SHA-256: 5a34a2aeab008e73683e8b377d87b6165f86f0a54d4a8a2bcace31db47ed2bcb<br>Excerpt SHA-256: bddc2a01edd68f8b81bd31b81c65056145b3a7e277d658ce2e0bf911f3055767</p><a href="../formulas/index.html#formula-vswr">回到公式 / Return to formula</a></section><section id="material-wave-matrix"><h2>wave-matrix</h2><p>06-RF-Amplifiers/docs/原理精讲.md · lines 20–31</p><pre>- Γ=(ZL−Z₀)/(ZL+Z₀)，无量纲。100 Ω 接 50 Ω，Γ=1/3，反射功率占 1/9。50 Ω 接 50 Ω 时 Γ=0。
+- 回波损耗 return loss /rɪˈtɝːn lɔs/，RL 读 R-L。RL=−20 log₁₀|Γ|，单位分贝 dB 读 dee-bee。前例为 +9.542 dB，反射幅度的 dB 数为 −9.542。理想匹配的 RL 趋于正无穷。
+- 无损线上电压波腹与波节之比即电压驻波比 voltage standing wave ratio /ˈvoʊltɪdʒ ˈstændɪŋ weɪv ˈreɪʃioʊ/，VSWR 逐字母读。对 |Γ|&lt;1，VSWR=(1+|Γ|)/(1−|Γ|)=2。匹配时为 1。
+
+打开 [Smith 圆图冒烟测试](../figures/smoke.png)，Smith chart /smɪθ tʃɑrt/ 是 Γ 平面上的阻抗坐标。看实轴中心和右侧 1/3 两点，对照 [doctor.py](../src/doctor.py)。纵坐标为零说明这两个例子都没有电抗。
+
+## 2　保留反向传输
+
+散射参数 scattering parameters /ˈskætərɪŋ pəˈræmɪtərz/，S21 通常读 ess two one。线性、固定偏置、50 Ω 功率波的关系是 bᵢ=Σ Sᵢⱼ aⱼ，a 与 b 为入射和离开端口的波，模平方单位 W。另一端匹配时，S11、S22 看反射，S21 看正向，S12 看反向。检查 [源文件](../models/bfu.s2p) 第 15 行，MHz、幅度和角度、50 Ω。文件列顺序为 11、21、12、22。看 [幅相图](../figures/parameters.png) 上图的 dB 与下图的度数，跨过 ±180° 的跳变应先检查相位折返。1900 MHz 的裸管 S21 为 4.1339∠65.79°，S12 模约 0.08347。不可直接沿用至 2400 MHz。
+
+换能增益 transducer gain /trænzˈdusər ɡeɪn/，Gₜ 读 G-T，等于负载功率除以源可用功率。仅当源与负载都匹配参考阻抗时，此比值化为整个网络 |S21|²=17.09，即 20 log₁₀(4.1339)=12.327 dB。若改用管子实际接受功率作分母，在输出仍匹配时，输入只接受 1−0.46782²≈78.1%，工作功率增益约 13.40 dB。一般复端接要保留反射往返。[join](../src/small.py) 的分母 1−S22,前级·S11,后级 正是把往返项相加得到的结果。
+</pre><p>Original file SHA-256: 5a34a2aeab008e73683e8b377d87b6165f86f0a54d4a8a2bcace31db47ed2bcb<br>Excerpt SHA-256: bddc2a01edd68f8b81bd31b81c65056145b3a7e277d658ce2e0bf911f3055767</p><a href="../formulas/index.html#formula-wave-matrix">回到公式 / Return to formula</a></section></html>

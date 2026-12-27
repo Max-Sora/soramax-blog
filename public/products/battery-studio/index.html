@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>电池轨迹实验室 · Pulse Studio</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f1;--fg:#152f36;--sub:#50666b;--line:#c7d3cd;--paper:#fff;--teal:#00695d;--warm:#ad410d;--tint:#e2efea}
+@media(prefers-color-scheme:dark){:root{--bg:#101c21;--fg:#ecf5ed;--sub:#b4c4c8;--line:#364f55;--paper:#182a32;--teal:#7ce3c8;--warm:#ffaf79;--tint:#23413f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1220px;padding:0 24px;margin:auto}nav,header,.line,.buttons,.tabs{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+nav{padding-block:13px;border-bottom:1px solid var(--line);gap:18px;font-weight:620}nav strong{margin-right:auto;color:var(--teal);letter-spacing:.12em;font-size:13px}
+a{color:var(--teal);text-underline-offset:4px}nav a{text-decoration:none;min-height:32px;display:flex;align-items:center}
+header,.line{justify-content:space-between}header{margin:23px 0 16px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,35px);letter-spacing:-.03em}
+h2{font-size:19px}h3{font-size:16px;margin-bottom:10px}small,.muted,footer{color:var(--sub);font-size:13px}button,select,input,textarea{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-width:0;max-width:100%}
+button,select{cursor:pointer;min-height:42px}button:hover,select:hover{border-color:var(--teal)}
+button.primary{background:#00685c;color:white;border:1px solid transparent;font-weight:650}
+:focus-visible{outline:3px solid #e0892f;outline-offset:2px}
+#msg:not(:empty){padding:10px;background:var(--tint);margin:10px 0;overflow-wrap:anywhere}
+#msg.error{color:var(--warm);border-left:4px solid var(--warm)}
+#metrics{background:#113641;color:#fff;padding:18px 24px;border-radius:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+#metrics span{color:#c9dedf;font-size:14px}#metrics b{display:block;font-size:clamp(19px,2.2vw,28px);line-height:1.5}#metrics div:first-child b{color:#78ebc6}#metrics div:last-child b{color:#ffc086}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:25px;align-items:start}
+article,aside,section{min-width:0}
+aside{padding-left:20px;border-left:1px solid var(--line)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+label{display:block;font-size:13px;color:var(--sub);min-width:0}input,select{font-size:16px;width:100%;display:block;color:var(--fg);margin-top:4px}
+aside button.primary{width:100%;margin:8px 0}textarea{font:13px/1.5 ui-monospace,monospace;width:100%;margin-top:8px;resize:vertical}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}summary{color:var(--teal);font-weight:650;cursor:pointer}
+details p,footer{margin-top:10px}.tabs{margin:14px 0;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:7px 12px}
+.tabs button[aria-pressed=true]{color:var(--teal);border-color:currentColor;font-weight:700}
+#graph{background:#102d39;color:#fff;border-radius:12px;padding:15px;margin:12px 0 8px}svg{display:block;width:100%}svg text{font:12px system-ui;fill:#c3d8dc}#graph button{background:#1e434f;color:#fff;border-color:#54808b;font-size:13px}
+#legend{font-size:13px;color:#f7ba83}.scroll{overflow:auto;max-height:390px;margin:10px 0 15px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;white-space:nowrap}
+th,td{padding:8px;border-bottom:1px solid var(--line)}th{background:var(--tint);position:sticky;top:0;color:var(--teal)}
+th:first-child,td:first-child{text-align:left}#analysis p{margin:7px 0 12px}
+#analysis b,.accent{color:var(--teal)}#caution{color:var(--warm);margin:8px 0}footer{border-top:1px solid var(--line);padding:16px 0}
+#edit{display:grid;grid-template-columns:45px 1fr 1fr;align-items:center;gap:6px;margin:10px 0}
+[hidden]{display:none!important}#edit label{display:contents}
+@media(max-width:850px){.workspace{grid-template-columns:minmax(0,1fr);gap:16px}aside{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:15px}
+main,nav{padding-inline:14px}nav{font-size:13px;gap:12px}nav strong{width:100%}header{margin-top:12px}.buttons button{flex:1;white-space:nowrap;font-size:14px;padding:6px 9px}.buttons{gap:6px}#metrics{grid-template-columns:1fr 1fr;padding:12px 14px}
+#metrics b{font-size:20px}#metrics span{font-size:12px}#graph{padding:10px}.tabs button{padding:6px;font-size:14px}.line{gap:6px}.scroll{font-size:13px}}
+.buttons button{flex:0 0 auto}header .buttons{gap:7px}
+@media(max-width:520px){header .buttons{width:100%}header .buttons button{flex:1 0 auto}.scroll{font-size:13px}th,td{padding:7px 6px}}
+#curveBox{border-block:1px solid #6b929766;margin:14px 0;padding:12px 0}#curveBox svg{width:100%;height:auto}#curveBox p{margin:8px 0;font-size:14px}#curveBox a{color:inherit;text-decoration:underline}#curveBox .buttons{flex-wrap:wrap;margin-top:9px}#curveState{overflow-wrap:anywhere}#curveBox h3{margin:0 0 10px}#curves{font-size:14px}
+#scanWarning{border-left:3px solid #d58330;padding:10px;background:#df8b251a}
+.denied{color:#a14313}@media(prefers-color-scheme:dark){.denied{color:#ffb174}}
+</style></head><body data-pagefind-body>
+<nav><strong>∿　PULSE STUDIO</strong><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><a href="/tools/ee-intelligence/" data-no-swup>EE</a><a href="./route/" data-no-swup>回充实验 ↗</a></nav>
+<main><header><div><h1>电池轨迹实验室</h1><span class="muted">从电流波形积分到首次欠压 · 合成教学模型</span></div>
+<div class="buttons"><button id="open">导入文件</button><button id="csv">导出 CSV</button><button class="primary" id="save">导出复算</button></div></header>
+<input type="file" id="file" accept=".csv,.json" hidden>
+<div id="msg" role="status" aria-live="polite"></div><div id="metrics" aria-live="polite"></div>
+<div class="workspace"><article>
+<div class="line"><h2 id="title">电流轨迹</h2><div class="buttons"><button id="sample">断采示例</button><button id="segments">恒流分段</button><button id="template">脉冲模板</button></div></div>
+<div id="graph"><div class="line"><b id="axis"></b><button id="zoom">放大主脉冲</button></div><svg id="plot" role="img" aria-label="周期波形"></svg><div id="legend"></div></div>
+<p class="muted" id="quality"></p><p id="caution"></p>
+<div class="tabs" id="tabs"><button data-tab="pulse">积分与脉冲</button><button data-tab="gap">断采</button><button data-tab="voltage">欠压</button><button data-tab="scan">敏感性</button><button data-tab="fit">辨识</button></div>
+<div id="analysis"></div>
+</article><aside>
+<h2>调整负载</h2>
+<label>电池模型<select id="model"><option value="fit">合成拟合 · 25 °C</option><option value="brownout">原始教学模型</option><option value="custom" disabled>本次脉冲辨识 · 教学 OCV</option><option value="unbound">仅积分 · 未标定</option><option value="curve" disabled>自定义温区曲线</option></select></label>
+<section id="curveBox">
+<h3>温度与容量标定</h3>
+<div class="fields"><label>负载温度 °C<input id="loadTemp" type="number" placeholder="请明确输入" step="any"></label><label>斜坡分段<input id="ramp" type="number" value="12" min="1" max="64"></label></div>
+<div class="buttons"><button id="curves">导入曲线 JSON</button><button id="exportCurves" disabled>导出曲线</button></div>
+<p id="curveState"></p><div id="curvePlot"></div>
+<p>先载入负载，再填温度并导入曲线。可在“辨识”导入对应脉冲。切换温区时重新导入曲线以解除旧拟合。</p>
+<p>合成样例下载 · <a href="./curves.json" download>双温曲线</a>　<a href="./pulses-10.csv" download>10 °C</a>　<a href="./pulses-30.csv" download>30 °C</a></p>
+</section>
+<div id="edit" hidden></div>
+<div class="fields" id="settings"></div>
+<button class="primary" id="apply">应用并复算</button>
+<p class="muted">所有导出均取最后一次成功复算。倍率缩放整条电流轨迹与缺测假设，仪表偏置为缩放后绝对值。</p>
+<details id="paste"><summary>粘贴或编辑 CSV</summary>
+<textarea id="source" rows="8" aria-label="输入周期 CSV" spellcheck="false"></textarea><button id="read">计算此 CSV</button>
+<p class="muted">输入完整单周期。外部轨迹有空洞时，先不给填补值或上限，随后可显式设定。</p></details>
+<details id="project"><summary>EE 工程交换</summary><p id="eeInfo"></p>
+<div class="buttons"><button id="loadEE">导入工程</button><button id="saveEE">导出工程</button><button id="unlink">解除关联</button></div>
+<p class="muted">导入仅关联工程，保留其他有效记录。导出写入当前结果。不同工程请先解除关联。只使用匿名编号。</p></details>
+</aside></div>
+<details id="how"><summary>操作、数据格式与计算原理</summary>
+<p>负载电流按原始十进制数换算为 mA，再比较原始峰值、倍率和温区上限。12008 uA 与 12.008 mA 等价，1.2 倍时为 14.4096 mA。恰好等于上限允许计算，越界场景不导出。电流字段最多 128 字符，支持科学计数法及 uA、µA、μA。</p>
+<p>选择内置示例，或在上方导入 UTF-8 CSV。调整参数后点“应用并复算”。导出复算 JSON 后可以重新导入，程序将重新计算并核对摘要。导出 CSV 是归一化的原始负载，保留原时间单位，去掉绝对起点与量程名。模板 CSV 只含三段参数，复现边沿请用 JSON。</p>
+<p>轨迹表头为 time_us,current,unit,range,status。首列可为 time_s、time_ms、time_us 或 time_ns，时间非负且严格递增。单位 A、mA、uA、µA、nA。状态可为 ok、missing、settling、overload，也可整列省略。分段恒流表头为 state,duration_ms,current_ma，状态 sleep、advertise、wake 可重复。不支持带引号的 CSV，最多 4096 行、512 KiB。</p>
+<p>相邻有效点用梯形积分，脉冲宽度用阈值交点线性插值。跨量程、异常点或超长间隔不连线。设有效电量 Q、有效时长 T、缺测时长 G、偏置上限 b、缺测电流上限 M。均流界为 max(0,Q−bT)/(T+G) 至 (Q+bT+MG)/(T+G)。容量和均流的相反极值组合得到名义天数区间，非统计置信区间。上限留空时不能保证正下界。</p>
+<p>满电、初始零极化、重复周期。有效斜坡默认用 12 个等时中点近似，自定义曲线下支持 1–64 段，每个恒流段按一阶 RC 解析推进；端电压为开路电压减欧姆和极化压降。搜索首次触阈或耗尽。忽略漏采尖峰、温度变化、老化和保护延迟。超过 6000 个计算段仍显示积分但不解欠压。EE 工程和复算包各限 1 MiB。请勿输入私人信息，导出仍含数值波形。</p>
+<p>标定文件 cell-curves/1 的单位、温区与字段见双温样例。温区互斥，均为闭区间，温度节点间不插值。RC 为空时必须另行辨识。复算包保存整套曲线及相对时序，导出曲线仅含原输入。教学模型和自定义参数推算均非实测结论。</p></details><footer>仅离线教学仿真。留出误差不代表真实寿命精度。回充实验使用独立的合成初始条件，不读取本页数据。无设备接口，不用于保护设置或实物选型。</footer></main>
+<script>"use strict";
+function ocv(cell,soc){
+  const points=cell.ocv;
+  for(let k=1;k<points.length;k++){
+    const [x0,y0]=points[k-1], [x1,y1]=points[k];
+    if(soc<=x1) return y0+(y1-y0)*(soc-x0)/(x1-x0);
+  }
+  return points.at(-1)[1];
+}
+
+// Exact one-RC response. Within a linear OCV interval terminal voltage is
+// decreasing or concave, so both endpoints and every crossed knot suffice.
+function hold(cell,state,ma,seconds){
+  if(!(Number.isFinite(ma)&&ma>=0&&Number.isFinite(seconds)&&seconds>0))
+    throw Error("需要非负电流和正时长");
+  const {soc,vp}=state;
+  const dq=ma*seconds/3600;
+  const end=soc-dq/cell.capacity_mah;
+  if(end<0) return {empty:true};
+  const target=ma*cell.r1_ohm/1000, drop=ma*cell.r0_ohm/1000;
+  const polar=t=>target+(vp-target)*Math.exp(-t/cell.tau_s);
+  const last=polar(seconds);
+  let minV=ocv(cell,soc)-drop-vp, area=0, z=soc;
+  const knots=cell.ocv.map(p=>p[0]).filter(x=>end<x&&x<soc).reverse();
+  for(const next of [...knots,end]){
+    area+=(ocv(cell,z)+ocv(cell,next))*(z-next)/2;
+    const t=next===end?seconds:(soc-next)*cell.capacity_mah*3600/ma;
+    minV=Math.min(minV,ocv(cell,next)-drop-polar(t));
+    z=next;
+  }
+  const intVp=target*seconds+(vp-target)*cell.tau_s*(-Math.expm1(-seconds/cell.tau_s));
+  const mWh=cell.capacity_mah*area-dq*drop-ma*intVp/3600;
+  return {soc:end,vp:last,minV,mAh:dq,mWh};
+}
+
+const data={
+  "models": {
+    "fit": {
+      "capacity_mah": 220,
+      "cutoff_v": 2.65,
+      "ocv": [
+        [
+          0,
+          2.35
+        ],
+        [
+          0.08,
+          2.64
+        ],
+        [
+          0.22,
+          2.81
+        ],
+        [
+          0.55,
+          2.99
+        ],
+        [
+          0.9,
+          3.11
+        ],
+        [
+          1,
+          3.2
+        ]
+      ],
+      "r0_ohm": 12.993379076873312,
+      "r1_ohm": 8.005199330690186,
+      "tau_s": 0.007990759541835408
+    },
+    "brownout": {
+      "capacity_mah": 220,
+      "r0_ohm": 13,
+      "r1_ohm": 8,
+      "tau_s": 0.008,
+      "cutoff_v": 2.65,
+      "ocv": [
+        [
+          0,
+          2.35
+        ],
+        [
+          0.08,
+          2.64
+        ],
+        [
+          0.22,
+          2.81
+        ],
+        [
+          0.55,
+          2.99
+        ],
+        [
+          0.9,
+          3.11
+        ],
+        [
+          1,
+          3.2
+        ]
+      ]
+    }
+  },
+  "holdout": 0.3770360896320488,
+  "trainMax": 12,
+  "trainSOC": [
+    0.46,
+    0.93
+  ],
+  "shapes": [
+    [
+      [
+        0,
+        0
+      ],
+      [
+        0.02499999999999621,
+        1
+      ],
+      [
+        0.45000000000000756,
+        1
+      ],
+      [
+        0.9666666666666591,
+        1
+      ],
+      [
+        0.9916666666666742,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        0
+      ],
+      [
+        0.025000000000005684,
+        1
+      ],
+      [
+        0.6624999999999943,
+        1
+      ],
+      [
+        0.9749999999999943,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  ],
+  "steps": 12,
+  "missingMs": 0.5,
+  "gapFill": 0.01,
+  "templateCSV": "state,duration_ms,current_ma\nsleep,990,0.01\nadvertise,6,8\nwake,4,15",
+  "constantCSV": "state,duration_ms,current_ma\nsleep,3000,10\nadvertise,400,10\nwake,200,10",
+  "reference": {
+    "fit": 4106063.999899995,
+    "brownout": 4105922.9998999885
+  }
+};
+
+
+
+
+const schema="pcb10.battery-replay.v1";
+const states=["sleep","advertise","wake"];
+const fail=msg=>{throw new Error(msg)};
+function exact(obj,keys){
+  if(!obj||typeof obj!=="object"||Array.isArray(obj)||Object.keys(obj).length!==keys.length||
+     keys.some(k=>!Object.hasOwn(obj,k)))fail("字段缺失或含不支持的参数");
+}
+function checkNumber(n,min,max,label){
+  if(!Number.isFinite(n)||n<min||n>max)fail(label+"应在 "+min+" 至 "+max+" 之间");
+}
+function validate(x){
+  exact(x,["model","shape","duration_ms","current_ma","rate","cutoff_v"]);
+  if(!["fit","brownout"].includes(x.model)||!["trace","steps"].includes(x.shape))
+    fail("仅支持内置拟合或原始模型、采样模板或三段恒流");
+  if(!Array.isArray(x.duration_ms)||!Array.isArray(x.current_ma)||
+      x.duration_ms.length!==3||x.current_ma.length!==3)fail("仅支持睡眠、广播、唤醒三段");
+  for(let i=0;i<3;i++){
+    checkNumber(x.duration_ms[i],.1,60000,"时长 ms ");
+    checkNumber(x.current_ma[i],0,25,"电流 mA ");
+  }
+  if(x.shape==="trace"&&Math.min(x.current_ma[1],x.current_ma[2])<x.current_ma[0])
+    fail("采样模板的脉冲峰值不能低于睡眠基线");
+  checkNumber(x.rate,.25,2,"放电倍率 ");
+  checkNumber(x.cutoff_v,2.2,3.15,"模拟截止电压 V ");
+  if([x.rate,x.cutoff_v].some(v=>Math.round(v*100)/100!==v))fail("倍率和阈值只支持 0.01 步进");
+  if(!x.current_ma.some(v=>v>0))fail("周期总放电量必须为正");
+  return x;
+}
+function parseCSV(text){
+  if(typeof text!=="string"||text.length>4096)fail("CSV 限 4096 字符");
+  const lines=text.trim().split(/\r?\n/);
+  if(lines.length!==4||lines[0]!=="state,duration_ms,current_ma")
+    fail("只接受表头 state,duration_ms,current_ma 和三行恒流数据");
+  const duration_ms=[],current_ma=[];
+  lines.slice(1).forEach((line,i)=>{
+    const fields=line.split(",").map(t=>t.trim());
+    if(fields.length!==3||fields[0]!==states[i]||
+       !fields.slice(1).every(v=>/^\d+(?:\.\d+)?$/.test(v)))
+      fail("第 "+(i+2)+" 行应为 "+states[i]+" 和两个非负十进制数");
+    duration_ms.push(Number(fields[1]));current_ma.push(Number(fields[2]));
+  });
+  return validate({model:"fit",shape:"steps",duration_ms,current_ma,rate:1,cutoff_v:data.models.fit.cutoff_v});
+}
+function defaults(){
+  return {...parseCSV(data.templateCSV),shape:"trace"};
+}
+function waveform(input){
+  const {duration_ms:dt,current_ma:i,rate,shape}=validate(input);
+  const levels=[];
+  const add=(ms,ma)=>levels.push([ms/1000,ma*rate]);
+  add(dt[0],i[0]);
+  for(let k=1;k<3;k++){
+    if(shape==="steps"){add(dt[k],i[k]);continue;}
+    const knots=data.shapes[k-1];
+    for(let j=1;j<knots.length;j++){
+      const [a,p]=knots[j-1],[b,q]=knots[j],n=p===q?1:data.steps;
+      for(let h=0;h<n;h++){
+        const weight=p+(q-p)*(h+.5)/n;
+        add(dt[k]*(b-a)/n,i[0]+(i[k]-i[0])*weight);
+      }
+    }
+  }
+  return levels;
+}
+
+// The polarization recurrence for a complete cycle is affine. A later cycle
+// starts with lower SOC and greater or equal polarization at every phase.
+function solve(cell,levels,fast=false){
+  let period=0,charge=0,correction=0,firstVp=0;
+  for(const [dt,ma] of levels){
+    if(!Number.isFinite(dt)||dt<=0||!Number.isFinite(ma)||ma<0)fail("电流或时长无效");
+    period+=dt;
+    // Compensated sum: this one cycle may be repeated billions of times.
+    const term=ma*dt-correction, total=charge+term;
+    correction=(total-charge)-term;
+    charge=total;
+    const next=hold(cell,{soc:1,vp:firstVp},ma,dt);
+    if(next.empty)fail("单段电量超出支持范围");
+    firstVp=next.vp;
+  }
+  if(!(charge>0))fail("周期总放电量必须为正");
+  const capacity=cell.capacity_mah*3600;
+  // Subtracting full-cycle charge loses precision on the scale of capacity,
+  // not on the scale of seconds or of the last current. Match brownout's 8 ULP.
+  const chargeTol=8*2**(Math.floor(Math.log2(capacity))-52);
+  const cycles=capacity/charge;
+  if(cycles>1e12)fail("周期数超过数值支持范围");
+  const steady=firstVp/(-Math.expm1(-period/cell.tau_s));
+  function inspect(index){
+    let remaining=capacity-index*charge;
+    if(remaining<=chargeTol)return {exhausted:true};
+    let soc=remaining/capacity;
+    let vp=steady*(-Math.expm1(-index*period/cell.tau_s)),t=0,minV=Infinity;
+    const startV=ocv(cell,soc);
+    for(const [dt,ma] of levels){
+      const state={soc,vp};
+      const initial=startTerminal(cell,state,ma);
+      const fullTime=ma>0?remaining/ma:Infinity;
+      const empty=ma>0&&remaining-ma*dt<=chargeTol;
+      let right=Math.min(fullTime,dt);
+      let end=hold(cell,state,ma,right);
+      if(end.empty){
+        right*=1-1e-13;
+        end=hold(cell,state,ma,right);
+      }
+      if(end.empty)fail("容量边界数值异常");
+      const hit=end.minV<=cell.cutoff_v;
+      if(hit||empty){
+        if(hit){
+          if(initial<=cell.cutoff_v){right=0;end=state;}
+          else{
+            // Minimum over the prefix is monotone even if voltage recovers.
+            let left=0;
+            while(right-left>1e-9){
+              const mid=(left+right)/2;
+              const test=hold(cell,state,ma,mid);
+              if(test.minV<=cell.cutoff_v){right=mid;end=test;}
+              else left=mid;
+            }
+          }
+        }
+        if(!hit)end={...end,soc:0};
+        const phase=t+right,terminal=startTerminal(cell,end,ma);
+        return {hit:true,reason:hit?"cutoff":"empty",time_s:index*period+phase,
+          cycle_index:index,phase_s:phase,soc:hit?end.soc:0,voltage_v:terminal,current_ma:ma,
+          ocv_v:ocv(cell,end.soc),polarization_v:end.vp,minV:Math.min(minV,end.minV??initial),startV};
+      }
+      t+=dt;minV=Math.min(minV,end.minV);
+      remaining-=ma*dt;
+      soc=remaining/capacity;
+      vp=end.vp;
+    }
+    return {hit:false,minV,startV};
+  }
+  let low=0,high=Math.ceil(cycles);
+  while(low<high){
+    const n=Math.floor((low+high)/2),r=inspect(n);
+    if(r.hit||r.exhausted)high=n;
+    else low=n+1;
+  }
+  // Never synthesize an event at period end: idle holds may follow depletion.
+  const event=inspect(low);
+  if(!event.hit)fail("未能定位停止时刻");
+  const curve=[];
+  for(let j=0;!fast&&j<80;j++){
+    const n=Math.floor(event.cycle_index*j/80);
+    if(n===event.cycle_index||n===curve.at(-1)?.[0])continue;
+    const r=inspect(n);
+    curve.push([n,n*period/86400,r.startV,r.minV]);
+  }
+  curve.push([event.cycle_index,event.time_s/86400,event.startV,event.minV]);
+  const {hit,minV,startV,...stop}=event;
+  const nominal=cycles*period/86400,days=stop.time_s/86400;
+  return {summary:{...stop,nominal_days:nominal,days,gap_days:nominal-days,mean_ma:charge/period,
+    peak_ma:Math.max(...levels.map(r=>r[1])),period_ms:period*1000,charge_uc:charge*1000},curve};
+}
+function startTerminal(cell,s,ma){
+  return ocv(cell,s.soc)-ma*cell.r0_ohm/1000-s.vp;
+}
+function calculate(input){
+  const levels=waveform(input);
+  const cell={...data.models[input.model],cutoff_v:input.cutoff_v};
+  return {...solve(cell,levels),levels,cell};
+}
+function encode(input){
+  return JSON.stringify({schema,input,summary:calculate(input).summary},null,2);
+}
+function decode(text){
+  if(typeof text!=="string"||text.length>16384)fail("复算 JSON 过大");
+  const file=JSON.parse(text);
+  exact(file,["schema","input","summary"]);
+  if(file.schema!==schema)fail("复算版本不支持");
+  const actual=calculate(file.input).summary;
+  exact(file.summary,Object.keys(actual));
+  for(const [k,v] of Object.entries(actual)){
+    const saved=file.summary[k];
+    const discrete=k==="cycle_index"||typeof v!=="number";
+    const tol=discrete?0:Math.max(1e-9,32*Number.EPSILON*Math.abs(v));
+    if(discrete?saved!==v:(!Number.isFinite(saved)||Math.abs(saved-v)>tol))
+      fail("复算不一致，请核对模型版本与数据");
+  }
+  return file.input;
+}
+
+const samples={"trace":"time_us,current,unit,range,status\n0,10000,nA,100uA,ok\n113500,10,uA,100uA,ok\n247800,0.01,mA,100uA,ok\n248000,,,100uA,missing\n248200,10,µA,100uA,ok\n381200,10,uA,100uA,ok\n570000,0.000010,A,100uA,ok\n704100,10,uA,100uA,ok\n870100,10,uA,100uA,ok\n989800,10,uA,100uA,ok\n989900,0.01,mA,20mA,ok\n990000,0.01,mA,20mA,ok\n990150,8,mA,20mA,ok\n992700,0.008,A,20mA,ok\n995800,8,mA,20mA,ok\n995950,0.01,mA,20mA,ok\n996000,0.01,mA,20mA,ok\n996100,15000,uA,20mA,ok\n998650,15,mA,20mA,ok\n999900,15,mA,20mA,ok\n1000000,0.01,mA,20mA,ok\n","calibration":"run_id,split,temp_c,soc0,time_ms,current_ma,voltage_v\nF1,fit,25.0,0.93,0.0,0.0,3.137501956\nF1,fit,25.0,0.93,0.5,0.0,3.136924872\nF1,fit,25.0,0.93,1.5,0.0,3.136869655\nF1,fit,25.0,0.93,3.0,0.0,3.137404047\nF1,fit,25.0,0.93,4.0,0.0,3.137140438\nF1,fit,25.0,0.93,5.5,0.0,3.137074531\nF1,fit,25.0,0.93,6.0,5.0,3.071473708\nF1,fit,25.0,0.93,7.5,5.0,3.064777956\nF1,fit,25.0,0.93,8.5,5.0,3.061628788\nF1,fit,25.0,0.93,10.0,5.0,3.0562826\nF1,fit,25.0,0.93,11.5,5.0,3.052860846\nF1,fit,25.0,0.93,13.0,5.0,3.049249413\nF1,fit,25.0,0.93,13.5,5.0,3.048245723\nF1,fit,25.0,0.93,14.0,0.0,3.112068182\nF1,fit,25.0,0.93,14.5,0.0,3.112823723\nF1,fit,25.0,0.93,16.0,0.0,3.1172204\nF1,fit,25.0,0.93,16.5,0.0,3.118292037\nF1,fit,25.0,0.93,17.0,0.0,3.119488587\nF1,fit,25.0,0.93,18.5,0.0,3.122581849\nF1,fit,25.0,0.93,19.0,0.0,3.123517621\nF1,fit,25.0,0.93,20.5,0.0,3.125809187\nF1,fit,25.0,0.93,21.0,0.0,3.125736672\nF1,fit,25.0,0.93,21.5,0.0,3.127058918\nF1,fit,25.0,0.93,22.0,0.0,3.128250881\nF1,fit,25.0,0.93,23.0,0.0,3.128555424\nF1,fit,25.0,0.93,24.5,0.0,3.129760921\nF1,fit,25.0,0.93,25.0,0.0,3.130911596\nF1,fit,25.0,0.93,26.5,0.0,3.130839723\nF1,fit,25.0,0.93,28.0,0.0,3.132411456\nF1,fit,25.0,0.93,29.5,0.0,3.133376075\nF1,fit,25.0,0.93,30.5,0.0,3.133131756\nF1,fit,25.0,0.93,31.5,0.0,3.134084025\nF1,fit,25.0,0.93,32.5,0.0,3.134079616\nF1,fit,25.0,0.93,33.0,0.0,3.134809916\nF1,fit,25.0,0.93,33.5,0.0,3.135077378\nF1,fit,25.0,0.93,34.0,0.0,3.134829657\nF1,fit,25.0,0.93,35.0,0.0,3.135412248\nF1,fit,25.0,0.93,36.5,0.0,3.13566677\nF1,fit,25.0,0.93,38.0,0.0,3.136070359\nF1,fit,25.0,0.93,38.5,0.0,3.135857828\nF1,fit,25.0,0.93,39.5,0.0,3.13587877\nF1,fit,25.0,0.93,40.5,0.0,3.134970588\nF1,fit,25.0,0.93,41.0,0.0,3.135648176\nF1,fit,25.0,0.93,42.0,0.0,3.135738265\nF1,fit,25.0,0.93,42.5,0.0,3.135816567\nF1,fit,25.0,0.93,43.5,0.0,3.136478521\nF1,fit,25.0,0.93,44.0,0.0,3.135742084\nF1,fit,25.0,0.93,45.5,0.0,3.13659935\nF1,fit,25.0,0.93,46.0,0.0,3.136594419\nF1,fit,25.0,0.93,46.5,0.0,3.136293884\nF1,fit,25.0,0.93,48.0,0.0,3.136267078\nF1,fit,25.0,0.93,49.0,0.0,3.136480493\nF1,fit,25.0,0.93,50.0,0.0,3.136782866\nF1,fit,25.0,0.93,51.0,0.0,3.136898798\nF1,fit,25.0,0.93,52.0,0.0,3.136587926\nF1,fit,25.0,0.93,52.5,0.0,3.136350483\nF2,fit,25.0,0.81,0.0,0.0,3.079784924\nF2,fit,25.0,0.81,1.5,0.0,3.079053315\nF2,fit,25.0,0.81,2.5,0.0,3.079101426\nF2,fit,25.0,0.81,3.5,0.0,3.079459385\nF2,fit,25.0,0.81,5.0,12.0,2.923184798\nF2,fit,25.0,0.81,5.5,12.0,2.917655754\nF2,fit,25.0,0.81,6.0,12.0,2.911339974\nF2,fit,25.0,0.81,7.0,12.0,2.901682302\nF2,fit,25.0,0.81,8.5,12.0,2.888966876\nF2,fit,25.0,0.81,9.0,12.0,2.885891409\nF2,fit,25.0,0.81,10.5,12.0,2.875316684\nF2,fit,25.0,0.81,12.0,12.0,2.86716377\nF2,fit,25.0,0.81,12.5,12.0,2.864969344\nF2,fit,25.0,0.81,14.0,12.0,2.857799469\nF2,fit,25.0,0.81,15.0,12.0,2.854128216\nF2,fit,25.0,0.81,16.0,12.0,2.850916826\nF2,fit,25.0,0.81,16.5,12.0,2.850123366\nF2,fit,25.0,0.81,17.0,12.0,2.848556603\nF2,fit,25.0,0.81,18.0,12.0,2.846393749\nF2,fit,25.0,0.81,18.5,12.0,2.844971846\nF2,fit,25.0,0.81,19.5,12.0,2.842598947\nF2,fit,25.0,0.81,20.0,12.0,2.84231271\nF2,fit,25.0,0.81,21.0,12.0,2.840334753\nF2,fit,25.0,0.81,22.5,12.0,2.838136236\nF2,fit,25.0,0.81,24.0,12.0,2.835870904\nF2,fit,25.0,0.81,24.5,12.0,2.83608751\nF2,fit,25.0,0.81,26.0,12.0,2.833910335\nF2,fit,25.0,0.81,27.0,12.0,2.833102119\nF2,fit,25.0,0.81,27.5,12.0,2.832686901\nF2,fit,25.0,0.81,28.0,12.0,2.832705877\nF2,fit,25.0,0.81,29.0,12.0,2.83251365\nF2,fit,25.0,0.81,30.5,12.0,2.830808408\nF2,fit,25.0,0.81,32.0,12.0,2.830163991\nF2,fit,25.0,0.81,33.0,0.0,2.986054972\nF2,fit,25.0,0.81,33.5,0.0,2.990861601\nF2,fit,25.0,0.81,34.0,0.0,2.996439883\nF2,fit,25.0,0.81,35.0,0.0,3.007101327\nF2,fit,25.0,0.81,36.0,0.0,3.014856062\nF2,fit,25.0,0.81,36.5,0.0,3.018902347\nF2,fit,25.0,0.81,38.0,0.0,3.029195269\nF2,fit,25.0,0.81,39.5,0.0,3.037396917\nF2,fit,25.0,0.81,40.0,0.0,3.040301345\nF2,fit,25.0,0.81,40.5,0.0,3.043110851\nF2,fit,25.0,0.81,41.0,0.0,3.04529753\nF2,fit,25.0,0.81,41.5,0.0,3.047129689\nF2,fit,25.0,0.81,42.5,0.0,3.050628949\nF2,fit,25.0,0.81,43.5,0.0,3.05438321\nF2,fit,25.0,0.81,45.0,0.0,3.058141966\nF2,fit,25.0,0.81,46.0,0.0,3.061016238\nF2,fit,25.0,0.81,46.5,0.0,3.062167512\nF2,fit,25.0,0.81,48.0,0.0,3.064960131\nF2,fit,25.0,0.81,49.0,0.0,3.066052836\nF2,fit,25.0,0.81,50.0,0.0,3.067994022\nF2,fit,25.0,0.81,51.5,0.0,3.069960683\nF2,fit,25.0,0.81,52.0,0.0,3.070851036\nF2,fit,25.0,0.81,53.0,0.0,3.071762201\nF2,fit,25.0,0.81,53.5,0.0,3.072533848\nF2,fit,25.0,0.81,54.0,0.0,3.072276603\nF2,fit,25.0,0.81,55.0,0.0,3.072802398\nF2,fit,25.0,0.81,56.5,0.0,3.075076514\nF2,fit,25.0,0.81,57.5,0.0,3.074782886\nF2,fit,25.0,0.81,58.0,0.0,3.075304033\nF2,fit,25.0,0.81,59.5,0.0,3.076097496\nF2,fit,25.0,0.81,60.5,0.0,3.075957945\nF2,fit,25.0,0.81,61.5,0.0,3.076925691\nF2,fit,25.0,0.81,62.0,0.0,3.076421027\nF2,fit,25.0,0.81,63.5,0.0,3.077251074\nF2,fit,25.0,0.81,65.0,0.0,3.07784758\nF2,fit,25.0,0.81,66.5,0.0,3.077822603\nF2,fit,25.0,0.81,68.0,0.0,3.077787841\nF2,fit,25.0,0.81,68.5,0.0,3.077624656\nF2,fit,25.0,0.81,69.5,0.0,3.077843353\nF3,fit,25.0,0.62,0.0,0.0,3.013889318\nF3,fit,25.0,0.62,0.5,0.0,3.014198671\nF3,fit,25.0,0.62,1.0,0.0,3.01420895\nF3,fit,25.0,0.62,2.0,0.0,3.014417122\nF3,fit,25.0,0.62,2.5,0.0,3.013503397\nF3,fit,25.0,0.62,3.5,0.0,3.013618112\nF3,fit,25.0,0.62,5.0,0.0,3.014068124\nF3,fit,25.0,0.62,6.0,0.0,3.014211217\nF3,fit,25.0,0.62,7.0,8.0,2.909663359\nF3,fit,25.0,0.62,8.0,8.0,2.903151457\nF3,fit,25.0,0.62,8.5,8.0,2.898817229\nF3,fit,25.0,0.62,10.0,8.0,2.89020703\nF3,fit,25.0,0.62,11.5,8.0,2.882710651\nF3,fit,25.0,0.62,12.0,8.0,2.880520553\nF3,fit,25.0,0.62,13.0,8.0,2.876358854\nF3,fit,25.0,0.62,14.0,8.0,2.872698837\nF3,fit,25.0,0.62,14.5,8.0,2.87156067\nF3,fit,25.0,0.62,15.5,8.0,2.867994991\nF3,fit,25.0,0.62,16.5,8.0,2.865482207\nF3,fit,25.0,0.62,18.0,8.0,2.861802187\nF3,fit,25.0,0.62,19.0,0.0,2.96479319\nF3,fit,25.0,0.62,19.5,0.0,2.967398115\nF3,fit,25.0,0.62,20.0,0.0,2.970482164\nF3,fit,25.0,0.62,21.5,0.0,2.977101057\nF3,fit,25.0,0.62,22.0,0.0,2.979949905\nF3,fit,25.0,0.62,23.0,0.0,2.983578994\nF3,fit,25.0,0.62,23.5,0.0,2.98528073\nF3,fit,25.0,0.62,24.0,4.0,2.935447844\nF3,fit,25.0,0.62,24.5,4.0,2.934832067\nF3,fit,25.0,0.62,25.5,4.0,2.934383609\nF3,fit,25.0,0.62,26.5,4.0,2.934087587\nF3,fit,25.0,0.62,28.0,4.0,2.933228829\nF3,fit,25.0,0.62,29.0,4.0,2.932721283\nF3,fit,25.0,0.62,30.0,4.0,2.93239304\nF3,fit,25.0,0.62,31.0,4.0,2.932526875\nF3,fit,25.0,0.62,31.5,4.0,2.932133513\nF3,fit,25.0,0.62,33.0,4.0,2.931909962\nF3,fit,25.0,0.62,34.5,4.0,2.931974911\nF3,fit,25.0,0.62,36.0,4.0,2.930898997\nF3,fit,25.0,0.62,37.5,4.0,2.930540604\nF3,fit,25.0,0.62,39.0,4.0,2.931713515\nF3,fit,25.0,0.62,40.5,4.0,2.930986831\nF3,fit,25.0,0.62,42.0,0.0,2.982740486\nF3,fit,25.0,0.62,43.0,0.0,2.986261084\nF3,fit,25.0,0.62,44.5,0.0,2.991214003\nF3,fit,25.0,0.62,45.0,0.0,2.992229275\nF3,fit,25.0,0.62,46.5,0.0,2.996419946\nF3,fit,25.0,0.62,48.0,0.0,2.999462081\nF3,fit,25.0,0.62,49.5,0.0,3.001893702\nF3,fit,25.0,0.62,51.0,0.0,3.003888009\nF3,fit,25.0,0.62,51.5,0.0,3.003970364\nF3,fit,25.0,0.62,53.0,0.0,3.006726106\nF3,fit,25.0,0.62,54.0,0.0,3.006854262\nF3,fit,25.0,0.62,55.5,0.0,3.008286386\nF3,fit,25.0,0.62,56.0,0.0,3.00821762\nF3,fit,25.0,0.62,57.0,0.0,3.009057034\nF3,fit,25.0,0.62,58.5,0.0,3.010085976\nF3,fit,25.0,0.62,59.5,0.0,3.009988693\nF3,fit,25.0,0.62,60.5,0.0,3.010543955\nF3,fit,25.0,0.62,61.5,0.0,3.010662229\nF3,fit,25.0,0.62,62.0,0.0,3.011038479\nF3,fit,25.0,0.62,63.0,0.0,3.011816575\nF3,fit,25.0,0.62,64.0,0.0,3.012254424\nF3,fit,25.0,0.62,65.0,0.0,3.012215004\nF3,fit,25.0,0.62,65.5,0.0,3.012510111\nF3,fit,25.0,0.62,66.5,0.0,3.01232612\nF3,fit,25.0,0.62,67.5,0.0,3.013327684\nF3,fit,25.0,0.62,68.5,0.0,3.01291707\nF3,fit,25.0,0.62,69.5,0.0,3.012740024\nF3,fit,25.0,0.62,70.0,0.0,3.013839438\nF3,fit,25.0,0.62,71.5,0.0,3.013136665\nF3,fit,25.0,0.62,72.5,0.0,3.013437925\nF3,fit,25.0,0.62,74.0,0.0,3.013432819\nF3,fit,25.0,0.62,74.5,0.0,3.013775352\nF3,fit,25.0,0.62,76.0,0.0,3.013744209\nF3,fit,25.0,0.62,76.5,0.0,3.013252156\nF3,fit,25.0,0.62,77.0,0.0,3.014010796\nF3,fit,25.0,0.62,77.5,0.0,3.012990076\nF3,fit,25.0,0.62,78.0,0.0,3.01404464\nF3,fit,25.0,0.62,78.5,0.0,3.013844154\nF3,fit,25.0,0.62,80.0,0.0,3.013373789\nF3,fit,25.0,0.62,80.5,0.0,3.013471277\nF3,fit,25.0,0.62,81.0,0.0,3.014243105\nF3,fit,25.0,0.62,82.5,0.0,3.012772167\nF3,fit,25.0,0.62,83.5,0.0,3.013704927\nF4,fit,25.0,0.46,0.0,0.0,2.941248179\nF4,fit,25.0,0.46,0.5,0.0,2.940217389\nF4,fit,25.0,0.46,1.5,0.0,2.941527168\nF4,fit,25.0,0.46,2.0,0.0,2.941470888\nF4,fit,25.0,0.46,2.5,0.0,2.940887153\nF4,fit,25.0,0.46,3.0,0.0,2.940556291\nF4,fit,25.0,0.46,4.0,0.0,2.940200084\nF4,fit,25.0,0.46,5.5,0.0,2.941251557\nF4,fit,25.0,0.46,6.0,6.0,2.862725732\nF4,fit,25.0,0.46,7.0,6.0,2.85738654\nF4,fit,25.0,0.46,8.0,6.0,2.852051111\nF4,fit,25.0,0.46,8.5,6.0,2.849749429\nF4,fit,25.0,0.46,9.0,6.0,2.848339695\nF4,fit,25.0,0.46,9.5,6.0,2.846018879\nF4,fit,25.0,0.46,10.0,6.0,2.844010759\nF4,fit,25.0,0.46,10.5,6.0,2.843261657\nF4,fit,25.0,0.46,12.0,6.0,2.837882967\nF4,fit,25.0,0.46,13.0,6.0,2.834868988\nF4,fit,25.0,0.46,14.0,6.0,2.832559536\nF4,fit,25.0,0.46,15.5,6.0,2.828918878\nF4,fit,25.0,0.46,16.5,6.0,2.828207008\nF4,fit,25.0,0.46,18.0,6.0,2.825673676\nF4,fit,25.0,0.46,19.0,6.0,2.823545476\nF4,fit,25.0,0.46,20.0,6.0,2.823185399\nF4,fit,25.0,0.46,20.5,6.0,2.822609696\nF4,fit,25.0,0.46,21.0,6.0,2.822131132\nF4,fit,25.0,0.46,21.5,6.0,2.821538685\nF4,fit,25.0,0.46,22.0,6.0,2.821741175\nF4,fit,25.0,0.46,23.0,6.0,2.820418142\nF4,fit,25.0,0.46,23.5,6.0,2.819746374\nF4,fit,25.0,0.46,24.5,6.0,2.820101613\nF4,fit,25.0,0.46,25.5,6.0,2.818715769\nF4,fit,25.0,0.46,27.0,6.0,2.818220579\nF4,fit,25.0,0.46,28.0,6.0,2.817418027\nF4,fit,25.0,0.46,29.0,6.0,2.817366052\nF4,fit,25.0,0.46,30.0,6.0,2.817121425\nF4,fit,25.0,0.46,30.5,6.0,2.816896625\nF4,fit,25.0,0.46,32.0,6.0,2.816732598\nF4,fit,25.0,0.46,33.5,6.0,2.817281811\nF4,fit,25.0,0.46,35.0,6.0,2.815439021\nF4,fit,25.0,0.46,36.5,6.0,2.81612683\nF4,fit,25.0,0.46,38.0,6.0,2.816034369\nF4,fit,25.0,0.46,39.5,6.0,2.815972917\nF4,fit,25.0,0.46,41.0,6.0,2.815609018\nF4,fit,25.0,0.46,41.5,6.0,2.815869729\nF4,fit,25.0,0.46,43.0,6.0,2.815502973\nF4,fit,25.0,0.46,44.0,6.0,2.815559281\nF4,fit,25.0,0.46,45.0,6.0,2.814776461\nF4,fit,25.0,0.46,46.0,6.0,2.815327165\nF4,fit,25.0,0.46,47.0,6.0,2.814439613\nF4,fit,25.0,0.46,48.0,6.0,2.81485837\nF4,fit,25.0,0.46,49.0,6.0,2.815554988\nF4,fit,25.0,0.46,50.5,6.0,2.815227927\nF4,fit,25.0,0.46,51.5,6.0,2.81512798\nF4,fit,25.0,0.46,52.5,6.0,2.814491092\nF4,fit,25.0,0.46,54.0,6.0,2.815626072\nF4,fit,25.0,0.46,54.5,6.0,2.815001375\nF4,fit,25.0,0.46,56.0,0.0,2.892827824\nF4,fit,25.0,0.46,57.0,0.0,2.898815374\nF4,fit,25.0,0.46,58.5,0.0,2.906442802\nF4,fit,25.0,0.46,60.0,0.0,2.912215559\nF4,fit,25.0,0.46,61.5,0.0,2.917036519\nF4,fit,25.0,0.46,63.0,0.0,2.920712062\nF4,fit,25.0,0.46,64.0,0.0,2.924036179\nF4,fit,25.0,0.46,64.5,0.0,2.923768051\nF4,fit,25.0,0.46,65.0,0.0,2.925519407\nF4,fit,25.0,0.46,66.0,0.0,2.927137623\nF4,fit,25.0,0.46,67.0,0.0,2.929205643\nF4,fit,25.0,0.46,68.5,0.0,2.930740013\nF4,fit,25.0,0.46,69.5,0.0,2.931499827\nF4,fit,25.0,0.46,71.0,0.0,2.933666995\nF4,fit,25.0,0.46,72.0,0.0,2.934477852\nF4,fit,25.0,0.46,73.5,0.0,2.935674389\nF4,fit,25.0,0.46,75.0,0.0,2.936033996\nF4,fit,25.0,0.46,76.0,0.0,2.937224993\nF4,fit,25.0,0.46,77.5,0.0,2.937696195\nF4,fit,25.0,0.46,78.0,0.0,2.938283034\nF4,fit,25.0,0.46,79.0,0.0,2.938627867\nF4,fit,25.0,0.46,80.5,0.0,2.938809308\nF4,fit,25.0,0.46,81.5,0.0,2.938744936\nF4,fit,25.0,0.46,82.5,0.0,2.939003734\nF4,fit,25.0,0.46,84.0,0.0,2.939647376\nF4,fit,25.0,0.46,85.5,0.0,2.939641369\nF4,fit,25.0,0.46,87.0,0.0,2.939334231\nF4,fit,25.0,0.46,88.0,0.0,2.939976816\nF4,fit,25.0,0.46,89.5,0.0,2.940079983\nF4,fit,25.0,0.46,90.0,0.0,2.940168771\nF4,fit,25.0,0.46,91.5,0.0,2.940549009\nH1,holdout,25.0,0.73,0.0,0.0,3.051827846\nH1,holdout,25.0,0.73,0.5,0.0,3.05201109\nH1,holdout,25.0,0.73,2.0,0.0,3.052022605\nH1,holdout,25.0,0.73,3.5,0.0,3.051392415\nH1,holdout,25.0,0.73,4.0,10.0,2.921412472\nH1,holdout,25.0,0.73,5.5,10.0,2.908194193\nH1,holdout,25.0,0.73,6.5,10.0,2.900105704\nH1,holdout,25.0,0.73,8.0,10.0,2.890261281\nH1,holdout,25.0,0.73,9.0,0.0,3.014535466\nH1,holdout,25.0,0.73,9.5,0.0,3.016434776\nH1,holdout,25.0,0.73,10.0,0.0,3.018804476\nH1,holdout,25.0,0.73,11.5,0.0,3.024920974\nH1,holdout,25.0,0.73,13.0,0.0,3.02901693\nH1,holdout,25.0,0.73,13.5,0.0,3.030354516\nH1,holdout,25.0,0.73,15.0,0.0,3.034185385\nH1,holdout,25.0,0.73,15.5,0.0,3.034803167\nH1,holdout,25.0,0.73,16.0,7.0,2.945274395\nH1,holdout,25.0,0.73,17.0,7.0,2.940318523\nH1,holdout,25.0,0.73,17.5,7.0,2.938550404\nH1,holdout,25.0,0.73,18.0,7.0,2.936663961\nH1,holdout,25.0,0.73,19.5,7.0,2.931013522\nH1,holdout,25.0,0.73,21.0,7.0,2.926404651\nH1,holdout,25.0,0.73,22.0,7.0,2.924043946\nH1,holdout,25.0,0.73,23.5,7.0,2.920732563\nH1,holdout,25.0,0.73,25.0,7.0,2.917561932\nH1,holdout,25.0,0.73,26.5,7.0,2.915262736\nH1,holdout,25.0,0.73,28.0,7.0,2.913908684\nH1,holdout,25.0,0.73,29.0,7.0,2.912718069\nH1,holdout,25.0,0.73,30.5,7.0,2.911698609\nH1,holdout,25.0,0.73,32.0,7.0,2.910285569\nH1,holdout,25.0,0.73,33.0,0.0,2.999993924\nH1,holdout,25.0,0.73,33.5,0.0,3.003692151\nH1,holdout,25.0,0.73,34.5,0.0,3.008853498\nH1,holdout,25.0,0.73,35.0,0.0,3.01215027\nH1,holdout,25.0,0.73,35.5,0.0,3.013888033\nH1,holdout,25.0,0.73,37.0,0.0,3.020437569\nH1,holdout,25.0,0.73,37.5,0.0,3.022769073\nH1,holdout,25.0,0.73,38.0,0.0,3.024487961\nH1,holdout,25.0,0.73,39.0,0.0,3.02714072\nH1,holdout,25.0,0.73,39.5,0.0,3.029823722\nH1,holdout,25.0,0.73,40.5,0.0,3.031610513\nH1,holdout,25.0,0.73,41.5,0.0,3.03325029\nH1,holdout,25.0,0.73,43.0,0.0,3.037149615\nH1,holdout,25.0,0.73,44.5,0.0,3.038311734\nH1,holdout,25.0,0.73,45.5,0.0,3.041022823\nH1,holdout,25.0,0.73,46.5,0.0,3.041926704\nH1,holdout,25.0,0.73,47.5,0.0,3.043357316\nH1,holdout,25.0,0.73,48.5,0.0,3.043794387\nH1,holdout,25.0,0.73,49.5,0.0,3.044977049\nH1,holdout,25.0,0.73,51.0,0.0,3.045323652\nH1,holdout,25.0,0.73,52.0,0.0,3.046919978\nH1,holdout,25.0,0.73,53.0,0.0,3.046884384\nH1,holdout,25.0,0.73,54.0,0.0,3.048149674\nH1,holdout,25.0,0.73,55.0,0.0,3.049073488\nH1,holdout,25.0,0.73,56.5,0.0,3.048419193\nH1,holdout,25.0,0.73,57.0,0.0,3.049425894\nH1,holdout,25.0,0.73,58.5,0.0,3.04973932\nH1,holdout,25.0,0.73,60.0,0.0,3.049753489\nH1,holdout,25.0,0.73,61.0,0.0,3.050063539\nH1,holdout,25.0,0.73,61.5,0.0,3.050484706\nH1,holdout,25.0,0.73,62.5,0.0,3.050290315\nH1,holdout,25.0,0.73,64.0,0.0,3.050196789\nH1,holdout,25.0,0.73,64.5,0.0,3.050314223\nH1,holdout,25.0,0.73,66.0,0.0,3.051238123\nH2,holdout,25.0,0.56,0.0,0.0,2.993791415\nH2,holdout,25.0,0.56,1.5,0.0,2.993380953\nH2,holdout,25.0,0.56,2.5,0.0,2.993459903\nH2,holdout,25.0,0.56,3.0,0.0,2.9941513\nH2,holdout,25.0,0.56,4.0,0.0,2.993944546\nH2,holdout,25.0,0.56,5.5,0.0,2.994005445\nH2,holdout,25.0,0.56,7.0,0.0,2.993412139\nH2,holdout,25.0,0.56,8.0,3.0,2.954246163\nH2,holdout,25.0,0.56,9.5,3.0,2.950459252\nH2,holdout,25.0,0.56,11.0,3.0,2.947082856\nH2,holdout,25.0,0.56,12.0,3.0,2.945229743\nH2,holdout,25.0,0.56,12.5,3.0,2.944367564\nH2,holdout,25.0,0.56,13.0,3.0,2.942587366\nH2,holdout,25.0,0.56,13.5,3.0,2.942244144\nH2,holdout,25.0,0.56,15.0,3.0,2.940239212\nH2,holdout,25.0,0.56,16.5,3.0,2.938868467\nH2,holdout,25.0,0.56,18.0,3.0,2.937926776\nH2,holdout,25.0,0.56,18.5,3.0,2.936803146\nH2,holdout,25.0,0.56,19.0,3.0,2.936599241\nH2,holdout,25.0,0.56,20.5,3.0,2.935644548\nH2,holdout,25.0,0.56,21.0,3.0,2.934775832\nH2,holdout,25.0,0.56,22.0,11.0,2.831085589\nH2,holdout,25.0,0.56,23.0,11.0,2.822362859\nH2,holdout,25.0,0.56,23.5,11.0,2.818830398\nH2,holdout,25.0,0.56,24.5,11.0,2.812248373\nH2,holdout,25.0,0.56,25.0,11.0,2.809514725\nH2,holdout,25.0,0.56,25.5,11.0,2.806376993\nH2,holdout,25.0,0.56,26.0,11.0,2.803707637\nH2,holdout,25.0,0.56,27.5,11.0,2.796215277\nH2,holdout,25.0,0.56,29.0,11.0,2.79065455\nH2,holdout,25.0,0.56,29.5,11.0,2.789152592\nH2,holdout,25.0,0.56,30.5,11.0,2.785335712\nH2,holdout,25.0,0.56,32.0,11.0,2.782459114\nH2,holdout,25.0,0.56,33.5,11.0,2.778762709\nH2,holdout,25.0,0.56,34.0,11.0,2.778050776\nH2,holdout,25.0,0.56,35.0,2.0,2.893220023\nH2,holdout,25.0,0.56,35.5,2.0,2.896388604\nH2,holdout,25.0,0.56,36.5,2.0,2.902653536\nH2,holdout,25.0,0.56,37.5,2.0,2.908972667\nH2,holdout,25.0,0.56,38.5,2.0,2.914132197\nH2,holdout,25.0,0.56,40.0,2.0,2.919840985\nH2,holdout,25.0,0.56,41.5,2.0,2.925601523\nH2,holdout,25.0,0.56,43.0,0.0,2.956147707\nH2,holdout,25.0,0.56,43.5,0.0,2.958084139\nH2,holdout,25.0,0.56,44.5,0.0,2.962693757\nH2,holdout,25.0,0.56,45.0,0.0,2.963308592\nH2,holdout,25.0,0.56,46.5,0.0,2.969460493\nH2,holdout,25.0,0.56,47.5,0.0,2.971854816\nH2,holdout,25.0,0.56,48.5,0.0,2.975196137\nH2,holdout,25.0,0.56,49.0,0.0,2.975467763\nH2,holdout,25.0,0.56,50.0,0.0,2.978141559\nH2,holdout,25.0,0.56,50.5,0.0,2.978654029\nH2,holdout,25.0,0.56,52.0,0.0,2.980710636\nH2,holdout,25.0,0.56,53.0,0.0,2.9824305\nH2,holdout,25.0,0.56,54.0,0.0,2.984110744\nH2,holdout,25.0,0.56,55.5,0.0,2.986125419\nH2,holdout,25.0,0.56,56.0,0.0,2.985650035\nH2,holdout,25.0,0.56,57.5,0.0,2.987369322\nH2,holdout,25.0,0.56,59.0,0.0,2.989571878\nH2,holdout,25.0,0.56,59.5,0.0,2.98859685\nH2,holdout,25.0,0.56,61.0,0.0,2.989516032\nH2,holdout,25.0,0.56,62.5,0.0,2.990993573\nH2,holdout,25.0,0.56,63.0,0.0,2.990341472\nH2,holdout,25.0,0.56,63.5,0.0,2.99046036\nH2,holdout,25.0,0.56,64.0,0.0,2.990387366\nH2,holdout,25.0,0.56,65.5,0.0,2.991168951\nH2,holdout,25.0,0.56,67.0,0.0,2.991794133\nH2,holdout,25.0,0.56,68.5,0.0,2.991515223\nH2,holdout,25.0,0.56,69.0,0.0,2.992523321\nH2,holdout,25.0,0.56,69.5,0.0,2.992448731\nH2,holdout,25.0,0.56,71.0,0.0,2.992856844\nH2,holdout,25.0,0.56,72.0,0.0,2.992063558\nH2,holdout,25.0,0.56,72.5,0.0,2.992739063\nH2,holdout,25.0,0.56,73.0,0.0,2.992694963\nH2,holdout,25.0,0.56,74.0,0.0,2.992282514\nH2,holdout,25.0,0.56,74.5,0.0,2.992298194\nH2,holdout,25.0,0.56,75.5,0.0,2.993325609\nH2,holdout,25.0,0.56,77.0,0.0,2.992236189\nH2,holdout,25.0,0.56,78.5,0.0,2.993249153\nH2,holdout,25.0,0.56,79.0,0.0,2.992957989\nH2,holdout,25.0,0.56,79.5,0.0,2.993021423\nH2,holdout,25.0,0.56,80.0,0.0,2.993191426\nH2,holdout,25.0,0.56,81.0,0.0,2.993069573\nH2,holdout,25.0,0.56,81.5,0.0,2.992963129\nH2,holdout,25.0,0.56,82.0,0.0,2.992460743\nH2,holdout,25.0,0.56,82.5,0.0,2.993234144\nH2,holdout,25.0,0.56,83.5,0.0,2.993352479\n","steps":"state,duration_ms,current_ma\nsleep,990,0.01\nadvertise,6,8\nwake,4,15\n","constant":"state,duration_ms,current_ma\nsleep,3000,10\nadvertise,400,10\nwake,200,10\n","settings":{"capacity_mah":220,"cutoff_v":2.65,"ocv":[[0,2.35],[0.08,2.64],[0.22,2.81],[0.55,2.99],[0.9,3.11],[1,3.2]],"temperature_c":25,"temperature_tolerance_c":0.5,"tau_bounds_ms":[0.1,500],"noise_floor_mv":0.2,"max_rmse_mv":2}};
+
+// Compare the canonical decimal values of finite inputs, before binary arithmetic.
+// A pair [c,e] represents c * 10^e. No epsilon widens a declared limit.
+function coefficient(n){
+ const [digits,exponent='0']=String(n).split('e');
+ const [whole,tail='']=digits.split('.');
+ return [BigInt(whole+tail),Number(exponent)-tail.length];
+}
+function aligned(parts){
+ const scale=Math.min(...parts.map(p=>p[1]));
+ return parts.map(([c,e])=>c*10n**BigInt(e-scale));
+}
+// Shift the original decimal current to mA once. The exact string is used
+// for admissibility; only the numerical model rounds to binary64.
+const unitShift={A:3,mA:0,uA:-3,'µA':-3,'μA':-3,nA:-6};
+function currentText(raw,unit){
+ if(!Object.hasOwn(unitShift,unit))throw Error('电流单位错误，需 A、mA、uA、µA、μA 或 nA');
+ if(raw.length>128||!/^\+?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(raw))
+  throw Error('电流须为非负十进制数，最多 128 字符');
+ const [digits,exp]=coefficient(raw.toLowerCase());
+ if(!digits)return '0';
+ const text=digits+'e'+(exp+unitShift[unit]);
+ if(!(Number(text)>0&&Number(text)<=10000)||!checkPeak(text,1,1,10000).allowed)
+  throw Error('电流超出数值范围或超过 10000 mA');
+ const normalized=String(Number(text));
+ if(sameDecimal(text,normalized))return normalized;
+ if(text.length>128)throw Error('归一化电流超过 128 字符');
+ return text;
+}
+function sameDecimal(a,b){
+ const [x,y]=aligned([coefficient(a),coefficient(b)]);
+ return x===y;
+}
+// Settings are serialized as JSON numbers. Refuse lossy settings rather
+// than silently moving the upper bound or multiplier during a round trip.
+function verifySetting(raw,value){
+ if(!Number.isFinite(value)||typeof raw!=='string'||raw.length>128||
+    !Number.isFinite(Number(raw))||Math.abs(Number(raw.split(/[eE]/)[1]||0))>500||
+    !sameDecimal(raw.toLowerCase(),value))throw Error('倍率或电流设置超出可复算精度');
+}
+function parseStudyText(text){
+ return JSON.parse(text,(key,v,ctx)=>{
+  if(typeof v==='number'&&['max_ma','rate','pulse','fill','ceiling'].includes(key)&&ctx?.source!==undefined)
+   verifySetting(ctx.source,v);
+  return v;
+ });
+}
+function largerCurrent(a,b){
+ const [x,y]=aligned([coefficient(a),coefficient(b)]);
+ return x>=y?a:b;
+}
+function scaledCurrent(value,rate){
+ if(rate===1)return Number(value);
+ const [a,x]=coefficient(value),[b,y]=coefficient(rate);
+ return Number((a*b)+'e'+(x+y));
+}
+function inBand(value,center,width){
+ if(![value,center,width].every(Number.isFinite)||width<0)return false;
+ const [v,c,d]=aligned([value,center,width].map(coefficient));
+ return v>=c-d&&v<=c+d;
+}
+function separated(previous,next){
+ const [a,b,c,d]=aligned([previous.temperature_c,previous.temperature_tolerance_c,
+                          next.temperature_c,next.temperature_tolerance_c].map(coefficient));
+ return a+b<c-d;
+}
+// Check the physical envelope, not the approximating staircase. Include
+// isolated valid samples at gaps and the fill only when a gap actually exists.
+function rawPeak(input,r,options){
+ return largerCurrent(input.peakDecimal,r.gaps.length?options.fill??0:0);
+}
+function checkPeak(peak,baseRate,scenarioRate,limit){
+ const product=[peak,baseRate,scenarioRate].map(coefficient)
+  .reduce(([x,i],[y,j])=>[x*y,i+j]);
+ const [value,max]=aligned([product,coefficient(limit)]);
+ const decimal=product[0]+'e'+product[1],peak_ma=Number(decimal);
+ return {allowed:value<=max,peak_ma,limit_ma:limit,display:value>max&&peak_ma===limit?decimal:peak_ma};
+}
+
+
+const curveUnits={temperature:'degC',capacity:'mAh',voltage:'V',soc:'1',resistance:'ohm',tau:'s',time:'ms',current:'mA',noise:'mV'};
+function ensure(x,msg){if(!x)throw Error(msg)}
+function structure(o,names){
+ ensure(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===names.length&&names.every(k=>Object.hasOwn(o,k)),'标定字段缺失或多余');
+}
+function inside(n,min,max){return Number.isFinite(n)&&min<=n&&n<=max}
+function selectCurve(library,temp){
+ structure(library,['schema','units','profiles']);
+ ensure(library.schema==='cell-curves/1','曲线版本错误');
+ structure(library.units,Object.keys(curveUnits));
+ for(const [k,v] of Object.entries(curveUnits))ensure(library.units[k]===v,'单位错误 '+k+' 需 '+v);
+ ensure(Array.isArray(library.profiles)&&inside(library.profiles.length,1,32),'需要 1–32 个温度节点');
+ let previous=null,selected=null;
+ for(const profile of library.profiles){
+  structure(profile,['settings','rc','max_ma']);
+  const {settings:s,rc,max_ma}=profile;
+  structure(s,['ocv','capacity_mah','cutoff_v','temperature_c','temperature_tolerance_c','noise_floor_mv','max_rmse_mv','tau_bounds_ms']);
+  const {temperature_c:t,temperature_tolerance_c:d,ocv:v,tau_bounds_ms:b}=s;
+  ensure(inside(t,-80,120)&&inside(d,0,10)&&(!previous||separated(previous,s)),'温区无效、重叠或未按温度递增');
+  previous=s;
+  ensure(inside(s.capacity_mah,.01,100000)&&inside(max_ma,.000001,10000),'容量或允许电流超界');
+  ensure(Array.isArray(v)&&inside(v.length,2,64)&&v.every((p,k)=>Array.isArray(p)&&p.length===2&&inside(p[0],0,1)&&inside(p[1],.1,20)&&(!k||(p[0]>v[k-1][0]&&p[1]>=v[k-1][1])))&&v[0][0]===0&&v.at(-1)[0]===1,'OCV 需从 SOC 0 严格递增至 1，电压不可下降');
+  ensure(inside(s.cutoff_v,.101,19.9)&&s.cutoff_v<v.at(-1)[1],'截止电压无效');
+  ensure(Array.isArray(b)&&b.length===2&&inside(b[0],.0001,1e6)&&inside(b[1],.0001,1e6)&&b[1]>b[0]&&inside(s.noise_floor_mv,.000001,100)&&inside(s.max_rmse_mv,s.noise_floor_mv,100),'拟合范围无效');
+  if(rc!==null){
+   structure(rc,['r0_ohm','r1_ohm','tau_s']);
+   ensure(inside(rc.r0_ohm,0,1e5)&&inside(rc.r1_ohm,0,1e5)&&inside(rc.tau_s,b[0]/1000,b[1]/1000),'RC 参数超出适用域');
+  }
+  if(inBand(temp,t,d))selected=profile;
+ }
+ ensure(selected,'负载温度缺失或超出标定温区');
+ return selected;
+}
+function curveContext(library,temp,steps){
+ ensure(Number.isInteger(steps)&&inside(steps,1,64),'斜坡分段需为 1–64 的整数');
+ selectCurve(library,temp);
+ return {library,temp,steps};
+}
+// Compare timestamp differences before floating conversion, including sub-ns offsets.
+function gapLimit(ms,unit){
+ const [digits,exponent='0']=String(ms).split('e');
+ const [a,b='']=digits.split('.');
+ const shift=({s:6,ms:9,us:12,ns:15})[unit]+Number(exponent)-b.length;
+ return BigInt(a+b)*10n**BigInt(Math.max(0,shift))/10n**BigInt(Math.max(0,-shift));
+}
+
+
+
+// Port of cell-fit's profiled linear fit, with the demo OCV and temperature policy.
+function identify(text,cfg=samples.settings,temp=cfg.temperature_c,limit=1000){
+ if(new TextEncoder().encode(text).length>524288)throw Error('标定 CSV 超限');
+ const rows=text.trim().split(/\r?\n/), groups=new Map();
+ if(rows.shift()!=='run_id,split,temp_c,soc0,time_ms,current_ma,voltage_v'||rows.length>3000)throw Error('标定表头或行数错误，限 3000 点');
+ let minTemp=temp,maxTemp=temp;
+ const accepts=t=>inBand(t,cfg.temperature_c,cfg.temperature_tolerance_c);
+ if(!accepts(temp))throw Error('负载温度失配');
+ for(const line of rows){
+  const a=line.split(',').map(s=>s.trim());
+  const [id,split]=a,[temp,z,t,i,v]=a.slice(2).map(Number);
+  if(a.length!==7||!/^[\w-]{1,48}$/.test(id)||!['fit','holdout'].includes(split)||
+     !a.slice(2).every(n=>n&&Number.isFinite(+n))||z<=0||z>1||t<0||i<0||v<=0||i>Math.min(limit,1000)||v>20)throw Error('标定值无效');
+  minTemp=Math.min(minTemp,temp);maxTemp=Math.max(maxTemp,temp);
+  if(!accepts(temp)||!inBand(maxTemp,minTemp,cfg.temperature_tolerance_c))throw Error('温度失配');
+  if(!groups.has(id))groups.set(id,{split,z,start:t,points:[]});
+  const g=groups.get(id);
+  if(g.z!==z||g.split!==split||g.points.length&&t-g.start<=g.points.at(-1).t)throw Error('记录分组、初始 SOC 或时间有冲突');
+  g.points.push({t:t-g.start,i,v,temp});
+ }
+ const seen=new Map(),fit=[],holdout=[],clean=['run_id,split,temp_c,soc0,time_ms,current_ma,voltage_v'];
+ let num=0;
+ for(const {points:p,split,z} of groups.values()){
+  if(p.length<8||p[0].i||p.at(-1).i||p.at(-2).i||!p.some(v=>v.i))throw Error('不可辨识，需初始静置、正脉冲和恢复段');
+  const sig=JSON.stringify([z,p.map(({i,t})=>[i,t])]);
+  if(seen.has(sig)&&seen.get(sig)!==split)throw Error('留出与训练时序重复');
+  seen.set(sig,split);num++;
+  let soc=z;
+  p.forEach((s,k)=>{
+   const prev=p[k-1]||p[0];s.dt=(s.t-prev.t)/1000;s.prev=prev.i;
+   soc-=s.dt*s.prev/(3600*cfg.capacity_mah);
+   if(soc<0)throw Error('超出标定容量');
+   s.y=(ocv(cfg,soc)-s.v)*1000;
+   clean.push(['r'+num,split,s.temp,z,s.t,s.i,s.v].join(','));
+  });
+  (split==='fit'?fit:holdout).push(p);
+ }
+ const P=fit.flat();
+ if(P.length<20||!holdout.length)throw Error('需 20 点以上训练和独立留出');
+ const dot=(a,b)=>a.reduce((s,v,k)=>s+v*b[k],0);
+ const x=P.map(p=>p.i),y=P.map(p=>p.y),xx=dot(x,x),xy=dot(x,y);
+ function filtered(points,u){
+  let v=0;
+  return points.map(p=>v=p.dt?v+(p.prev-v)*-Math.expm1(-p.dt/Math.exp(u)):0);
+ }
+ function loss(u){
+  const a=filtered(P,u),aa=dot(a,a),ax=dot(a,x),ay=dot(a,y),det=aa*xx-ax*ax;
+  const r0=(xy*aa-ay*ax)/det,r1=(ay*xx-xy*ax)/det;
+  const cost=det>1e-10*aa*xx&&r0>0&&r1>0?y.reduce((s,v,k)=>s+(v-r0*x[k]-r1*a[k])**2,0):Infinity;
+  return {cost,r0,r1,u};
+ }
+ const [lo,hi]=cfg.tau_bounds_ms.map(n=>Math.log(n/1000));
+ const grid=Array.from({length:97},(_,k)=>loss(lo+(hi-lo)*k/96));
+ const k=grid.indexOf(grid.reduce((a,b)=>a.cost<=b.cost?a:b));
+ if(!k||k===96||!Number.isFinite(grid[k].cost))throw Error('不可辨识，参数触界或无正解');
+ let l=grid[k-1].u,h=grid[k+1].u;
+ for(let j=0;j<36;j++){const w=(h-l)/3;if(loss(l+w).cost<=loss(h-w).cost)h-=w;else l+=w;}
+ const {cost,r0,r1,u}=loss((l+h)/2),tau=Math.exp(u);
+ const sigma=Math.max(cfg.noise_floor_mv,Math.sqrt(cost/(P.length-3)));
+ const minus=filtered(P,u-1e-4);
+ const J=[x.map(i=>i*r0),filtered(P,u).map(i=>i*r1),filtered(P,u+1e-4).map((i,j)=>r1*(i-minus[j])/.0002)];
+ const norm=J.map(v=>Math.sqrt(dot(v,v))),corr=(i,j)=>dot(J[i],J[j])/norm[i]/norm[j];
+ const a=corr(0,1),b=corr(0,2),c=corr(1,2),det=1+2*a*b*c-a*a-b*b-c*c;
+ const width=[c,b,a].map((v,j)=>1.96*sigma*Math.sqrt((1-v*v)/det)/norm[j]);
+ if(!(det>1e-6&&Math.max(...width)<=Math.log(2))||u-width[2]<=lo||u+width[2]>=hi||
+    grid.some(g=>Math.abs(g.u-u)>Math.log(2)&&g.cost<=cost+3.84*sigma*sigma))throw Error('不可辨识，灵敏度或置信范围不合格');
+ function score(runs){
+  return runs.map(p=>{
+   const err=filtered(p,u).map((v,j)=>r0*p[j].i+r1*v-p[j].y);
+   const rms=Math.sqrt(dot(err,err)/p.length);
+   if(!(rms<=cfg.max_rmse_mv))throw Error('拟合或留出 RMSE 超过 '+cfg.max_rmse_mv+' mV，拒绝应用');
+   return {rms,err};
+  });
+ }
+ const tests=score(holdout),training=score(fit),errors=tests.flatMap(g=>g.err);
+ return {csv:clean.join('\n'),cell:{ocv:cfg.ocv,capacity_mah:cfg.capacity_mah,cutoff_v:cfg.cutoff_v,r0_ohm:r0,r1_ohm:r1,tau_s:tau},
+  peak:Math.max(...x),soc:[...groups.values()].filter(g=>g.split==='fit').map(g=>g.z),
+  ci:[r0,r1,tau*1000].map((v,i)=>[v*Math.exp(-width[i]),v*Math.exp(width[i])]),
+  tests,training,rmse:Math.sqrt(dot(errors,errors)/errors.length)};
+}
+
+
+
+
+
+const standard={capacity:220,rate:1,cut:2.65,tol:5,bias:2,maxGap:200,pulse:5,ceiling:20,fill:.01,model:"fit"};
+const factors={s:1000,ms:1,us:.001,ns:.000001};
+function need(ok,msg){if(!ok)throw Error(msg)}
+function keys(obj,list){
+ need(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===list.length&&list.every(k=>Object.hasOwn(obj,k)),'字段缺失或多余');
+}
+function decimal(v){need(/^\+?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(v)&&Number.isFinite(+v),'需要非负有限数字');return +v}
+function stamp(v){
+ const m=/^(\d{1,28})(?:\.(\d{1,9}))?$/.exec(v);
+ need(m,'时间应为非负十进制数，最多 9 位小数');
+ return BigInt(m[1])*1000000000n+BigInt((m[2]||'').padEnd(9,'0'));
+}
+function stampText(t){return String(t/1000000000n)+('.'+String(t%1000000000n).padStart(9,'0')).replace(/0+$/,'').replace(/\.$/,'')}
+function config(o){
+ keys(o,Object.keys(standard));
+ for(const [k,low,high] of [['capacity',.01,100000],['rate',.25,2],['cut',.101,19.9],['tol',0,99.99],['bias',0,100000],['maxGap',1e-9,1e9],['pulse',1e-9,10000],['ceiling',0,10000],['fill',0,10000]]){
+  if(['fill','ceiling'].includes(k)&&o[k]===null)continue;
+  need(Number.isFinite(o[k])&&o[k]>=low&&o[k]<=high,k+' 超出范围 '+low+'–'+high);
+ }
+ need(['fit','brownout','custom','curve','unbound'].includes(o.model),'模型不支持');
+}
+function parseLoad(text){
+ need(typeof text==='string'&&new TextEncoder().encode(text).length<=524288,'CSV 过大');
+ const rows=text.trim().split(/\r?\n/),header=rows.shift();
+ let peakDecimal='0';
+ function readCurrent(raw,unit){
+  const exact=currentText(raw,unit);
+  peakDecimal=largerCurrent(peakDecimal,exact);
+  return exact;
+ }
+ need(rows.length>0&&rows.length<=4096,'需 1–4096 行数据');
+ if(header==='state,duration_ms,current_ma'){
+  const currents=[];
+  const segments=rows.map((r,k)=>{
+   const a=r.split(',').map(v=>v.trim());
+   need(a.length===3&&states.includes(a[0]),'第 '+(k+2)+' 行状态或列数错误');
+   const dt=decimal(a[1]),exact=readCurrent(a[2],'mA'),ma=Number(exact);
+   currents.push(exact);
+   need(dt>=1e-9&&dt<=1e8&&ma<=10000,'分段时长或电流超限');
+   return [a[0],dt,ma];
+  });
+  return {type:'stage',unit:'ms',segments,currents,peakDecimal,csv:[header,...segments.map(([k,d],j)=>[k,d,currents[j]].join(','))].join('\n')};
+ }
+ const match=/^time_(s|ms|us|ns),current,unit,range(,status)?$/.exec(header);
+ need(match&&rows.length>=2,'需 time_ms,current,unit,range[,status] 或三列状态表头');
+ const unit=match[1],scales=new Map(),norm=[header];let origin,last=-1n,lastMS=-1;
+ const points=rows.map((line,k)=>{
+  const fields=line.split(',').map(s=>s.trim());
+  const [t,i,u,r,status='ok']=fields;
+  need(fields.length===(match[2]?5:4)&&['ok','missing','overload','settling'].includes(status),'第 '+(k+2)+' 行列数或状态错误');
+  const raw=stamp(t);origin??=raw;
+  const time=raw-origin,ms=Number(time)*factors[unit]/1e9;
+  need(time>last&&ms>lastMS&&ms<=1e10,'时间必须严格递增且总窗不超过 10¹⁰ ms');last=time;lastMS=ms;
+  if(r&&!scales.has(r))scales.set(r,'r'+(1+scales.size));
+  const range=scales.get(r)||'';
+  const exact=status==='ok'?readCurrent(i,u):null;
+  const ma=exact===null?null:Number(exact);
+  need(ma===null||(ma>=0&&ma<=10000&&range),'正常点需明确量程和 A/mA/uA/µA/nA，最大 10000 mA');
+  norm.push([stampText(time),ma===null?'':i,ma===null?'':u,range,...(match[2]?[status]:[])].join(','));
+  return {ms,ma,exact,range,status,tick:String(time)};
+ });
+ return {type:'trace',unit,points,peakDecimal,csv:norm.join('\n')};
+}
+function pieces(input,o,steps=12){
+ const spans=[],levels=[],gaps=[];
+ let t=0,area=0,valid=0,peak=0,switches=0;
+ function add(end,a,b,reason=''){
+  const dt=end-t;
+  if(reason){
+   if(gaps.at(-1)?.reason===reason&&gaps.at(-1).end===t)gaps.at(-1).end=end;
+   else gaps.push({start:t,end,reason});
+   if(o.fill!==null)levels.push([dt/1000,scaledCurrent(o.fill,o.rate)]);
+  }else{
+   a=scaledCurrent(a,o.rate);b=scaledCurrent(b,o.rate);
+   valid+=dt;area+=dt*(a+b)/2;peak=Math.max(peak,a,b);
+   const n=a===b?1:steps;
+   for(let j=0;j<n;j++)levels.push([dt/1000/n,a+(b-a)*(j+.5)/n]);
+  }
+  spans.push({start:t,end,a,b,reason});t=end;
+ }
+ if(input.type==='stage'){
+  for(const [j,[,ms]] of input.segments.entries()){
+   need(t+ms>t,'分段时长超出可分辨精度');
+   add(t+ms,input.currents[j],input.currents[j]);
+  }
+ }else if(input.type==='template'){
+  const x={shape:'trace',model:'fit',duration_ms:input.segments.map(a=>a[1]),current_ma:input.segments.map(a=>a[2]),rate:1,cutoff_v:2.65};
+  for(const [dt,i] of waveform(x))add(t+dt*1000,i,i);
+ }else{
+  const limit=gapLimit(o.maxGap,input.unit);
+  for(let k=1;k<input.points.length;k++){
+   const a=input.points[k-1],b=input.points[k],reasons=new Set();
+   if(a.ma===null)reasons.add(a.status);
+   if(b.ma===null)reasons.add(b.status);
+   if(a.range&&b.range&&a.range!==b.range){reasons.add('换挡');switches++}
+   if(BigInt(b.tick)-BigInt(a.tick)>limit)reasons.add('超时');
+   add(b.ms,a.exact,b.exact,[...reasons].join(' / '));
+  }
+ }
+ need(valid>0,'没有有效采样区间，检查时间单位、量程和断采阈值');
+ const pulses=[];
+ let inPulse=false;
+ for(const {start,end,a,b,reason} of spans){
+  if(reason||Math.max(a,b)<=o.pulse){inPulse=false;continue}
+  const cross=a===b?start:start+(o.pulse-a)*(end-start)/(b-a);
+  const left=a<o.pulse?cross:start,right=b<o.pulse?cross:end;
+  const q=(right-left)*(Math.max(a,o.pulse)+Math.max(b,o.pulse))/2;
+  if(inPulse&&left===pulses.at(-1).end){
+   const last=pulses.at(-1);last.end=right;last.peak=Math.max(last.peak,b);last.q+=q;
+  }else pulses.push({start:left,end:right,peak:Math.max(a,b),q});
+  inPulse=b>=o.pulse;
+ }
+ const breaks=new Set(gaps.flatMap(g=>[g.start,g.end]));breaks.add(0);breaks.add(t);
+ for(const p of pulses)p.clipped=breaks.has(p.start)||breaks.has(p.end);
+ const missing=gaps.reduce((s,g)=>s+(g.end-g.start),0);
+ return {spans,levels,gaps,pulses,switches,span:t,valid,missing,area,peak,mean:area/valid};
+}
+function uncertainty(r,o){
+ const e=r.valid*o.bias/1000,lo=Math.max(0,r.area-e)/r.span;
+ const hi=r.gaps.length&&o.ceiling===null?null:(r.area+e+r.missing*(o.ceiling??0)*o.rate)/r.span;
+ const minDays=hi===null?0:hi?o.capacity*(1-o.tol/100)/hi/24:null;
+ return {lo,hi,minDays,maxDays:lo?o.capacity*(1+o.tol/100)/lo/24:null};
+}
+function sensitivity(input,o){
+ if(input.type!=='stage')return [];
+ const rows=[];
+ for(const s of [.5,1,1.5])for(const w of [.5,1,1.5]){
+  let q=0,t=0,active=0;
+  for(const [name,d,i] of input.segments){
+   const dt=d*({sleep:s,wake:w,advertise:1})[name];
+   q+=dt*i*o.rate;t+=dt;if(name!=='sleep')active+=dt;
+  }
+  rows.push({s,w,duty:active/t,days:q?o.capacity*t/q/24:null});
+ }
+ return rows;
+}
+function compute(csv,options=standard,calCSV='',template=false,context=null){
+ config(options);
+ const input=parseLoad(csv);
+ need(new TextEncoder().encode(input.csv).length<=524288,'归一化负载超过 512 KiB');
+ if(template){
+  need(template===true&&input.type==='stage'&&input.segments.map(a=>a[0]).join()===states.join(),'模板仅支持标准三段');
+  input.type='template';
+ }
+ const unbound=options.model==='unbound';
+ let profile=null;
+ if(context!==null){
+  keys(context,['library','temp','steps']);
+  curveContext(context.library,context.temp,context.steps);
+  profile=selectCurve(context.library,context.temp);
+  need(options.model==='curve'&&options.capacity===profile.settings.capacity_mah,'请使用温区指定的容量和模型');
+  need(options.cut<profile.settings.ocv.at(-1)[1],'截止电压超过满电 OCV');
+ }else need(options.model!=='curve'&&options.cut>=2.2&&options.cut<=3.15,'缺少曲线或内置截止超界');
+ need(!unbound||!calCSV,'未关联标定');
+ const fit=calCSV?identify(calCSV,profile?.settings,context?.temp,profile?.max_ma):null;
+ if(options.model==='custom')need(fit,'缺少拟合记录');
+ const rc=profile?(fit?.cell??profile.rc):null;
+ const pending=unbound||!!(profile&&!rc);
+ const cell={...(profile?{ocv:profile.settings.ocv,...rc}:options.model==='custom'?fit.cell:data.models[options.model]),capacity_mah:options.capacity,cutoff_v:options.cut};
+ const r=pieces(input,options,context?.steps);
+ if(profile){
+  const check=checkPeak(rawPeak(input,r,options),options.rate,1,profile.max_ma);
+  need(check.allowed,'波形电流 '+check.display+' mA 超出温区上限 '+check.limit_ma+' mA');
+ }
+ if(r.gaps.length&&options.ceiling!==null&&options.fill!==null)need(options.fill<=options.ceiling,'缺测假设大于缺测上限');
+ const range=uncertainty(r,options);
+ const charge=r.gaps.length&&options.fill===null?null:r.area+r.missing*(options.fill??0)*options.rate;
+ if(unbound)Object.assign(range,{minDays:null,maxDays:null});
+ const nominal=charge&&!unbound?options.capacity*r.span/charge/24:null;
+ let model=null,warning='';
+ if(pending)warning=unbound?'未标定，仅提供波形积分。请导入温区曲线或明确选择教学模型。':'缺少 RC 标定，请导入对应温区的脉冲 CSV。';
+ else if(!charge)warning=charge===null?'断采未填补，暂停名义与欠压计算。':'总放电量为零，没有有限续航。';
+ else if(r.levels.length>6000)warning='阶梯段超过 6000，保留全精度积分，暂停欠压计算。';
+ else try{model=solve(cell,r.levels)}catch(e){warning='欠压模型不可用。'+e.message}
+ const summary={span_ms:r.span,covered_ms:r.valid,area_uc:r.area,valid_mean_ma:r.mean,missing_ms:r.missing,pulses:r.pulses.length,nominal_days:nominal,lower_days:range.minDays,upper_days:range.maxDays,stop_days:model?.summary.days??null,cycle:model?.summary.cycle_index??null};
+ const pack={schema:'pulse-study/1',csv:input.csv,template:!!template,options:{...options},calibration:fit?.csv??'',summary};
+ if(context){
+  pack.schema='pulse-study/2';pack.context=context;
+  Object.assign(summary,{load_temp_c:context.temp,profile_temp_c:profile.settings.temperature_c,capacity_mah:cell.capacity_mah,cutoff_v:cell.cutoff_v,r0_ohm:cell.r0_ohm??null,r1_ohm:cell.r1_ohm??null,tau_s:cell.tau_s??null,holdout_mv:fit?.rmse??null});
+ }
+ need(new TextEncoder().encode(JSON.stringify(pack)).length<=1048576,'复算包超过 1 MiB，请缩减输入');
+ return {context,profile,unbound,input,cell,fit,options:{...options},r,range,charge,nominal,model,warning,summary,pack,grid:unbound?[]:sensitivity(input,options)};
+}
+function diagnostics({input,r}){
+ const unit=input.unit,scale=factors[unit];
+ const rows=[...r.gaps.map(g=>[g.start,g.end,'gap',g.reason,'','','']),
+             ...r.pulses.map(p=>[p.start,p.end,'pulse','',p.peak,p.q,Number(p.clipped)])];
+ return ['kind,start_'+unit+',end_'+unit+',duration_'+unit+',reason,peak_ma,charge_uc,clipped',
+  ...rows.sort((a,b)=>a[0]-b[0]).map(([a,b,k,...v])=>[k,a/scale,b/scale,(b-a)/scale,...v].join(','))].join('\r\n');
+}
+function replay(obj){
+ const v2=obj.schema==='pulse-study/2';
+ keys(obj,['schema','csv','template','options','calibration','summary',...(v2?['context']:[])]);
+ need((v2?!!obj.context:obj.schema==='pulse-study/1')&&typeof obj.template==='boolean'&&typeof obj.calibration==='string','复算格式或版本错误');
+ const result=compute(obj.csv,obj.options,obj.calibration,obj.template,v2?obj.context:null);
+ keys(obj.summary,Object.keys(result.summary));
+ for(const [k,v] of Object.entries(result.summary)){
+  const n=obj.summary[k];
+  need(typeof v==='number'&&!['cycle','pulses'].includes(k)?Number.isFinite(n)&&Math.abs(n-v)<=Math.max(1e-10,Math.abs(v)*1e-12):v===n,'复算摘要不一致');
+ }
+ return result;
+}
+const bytes=x=>new TextEncoder().encode(JSON.stringify(x)).length;
+const token=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&!/[\x00-\x1f\\]|:\/\/|^[/.]|[a-z]:\//i.test(v);
+function project(obj,prior=null){
+ keys(obj,['schema','projectId','records']);
+ need(obj.schema==='ee-project/1'&&token(obj.projectId)&&Array.isArray(obj.records)&&obj.records.length<=5000&&bytes(obj)<=1048576,'工程版本、大小或编号错误');
+ need(!prior||prior.projectId===obj.projectId,'禁止混用工程，请先解除当前工程');
+ const used=new Set();
+ for(const r of obj.records){
+  keys(r,['id','kind','unit','value','source']);
+  need([r.id,r.kind,r.unit,r.source].every(token)&&Number.isFinite(r.value)&&!used.has(r.id),'记录冲突、单位缺失或数值无效');
+  used.add(r.id);
+ }
+ if(!prior)return obj;
+ const priorById=new Map(prior.records.map(v=>[v.id,v]));
+ for(const r of obj.records){
+  const old=priorById.get(r.id);
+  if(old)need(old.kind===r.kind&&old.unit===r.unit&&old.source===r.source&&
+    (r.value===old.value||old.source==='pulse-studio'&&r.id.startsWith('pulse-studio.')),'工程记录冲突');
+  priorById.set(r.id,r);
+ }
+ return project({...obj,records:[...priorById.values()]});
+}
+function importWorkflow(obj){
+ keys(obj,['schema','pulse_source','load_source','settings','policy','pulses','load']);
+ need(obj.schema==='pcb10.cell-workflow.v1'&&[obj.pulse_source,obj.load_source].every(v=>['external','synthetic'].includes(v)),'工作流版本或来源无效');
+ keys(obj.settings,Object.keys(samples.settings));
+ const library={schema:'cell-curves/1',units:curveUnits,profiles:[{settings:obj.settings,rc:null,max_ma:10000}]};
+ const p=obj.policy;
+ keys(p,['max_gap_ms','gap_fill_ma','load_temp_c','ramp_steps']);
+ const ctx=curveContext(library,p.load_temp_c,p.ramp_steps);
+ const lines=['run_id,split,temp_c,soc0,time_ms,current_ma,voltage_v'];
+ for(const row of obj.pulses){
+  need(Array.isArray(row)&&row.length===7&&Number.isSafeInteger(row[0])&&row[0]>0&&['fit','holdout'].includes(row[1])&&row.slice(2).every(Number.isFinite),'无效的脉冲记录');
+  lines.push(row.join(','));
+ }
+ const rational=v=>{
+   need(typeof v==='string'&&/^\d{1,24}(?:\/[1-9]\d{0,20})?$/.test(v),'无效的时间或电流分数');
+   const [n,d='1']=v.split('/');return Number(n)/Number(d);
+ };
+ const csv=['time_ms,current,unit,range,status'];
+ for(const [time,ma,range,status] of obj.load){
+   need(Number.isSafeInteger(range)&&range>=0&&['ok','missing','settling','overload'].includes(status)&&(ma!==null)===(status==='ok'),'无效的负载记录');
+   const t=rational(time);need(+t.toFixed(9)===t,'时间精度超过支持范围');
+   csv.push([t.toFixed(9),ma===null?'':rational(ma),'mA',range||'',status].join(','));
+ }
+ return compute(csv.join('\n'),{...standard,maxGap:p.max_gap_ms,fill:p.gap_fill_ma,ceiling:null,model:'curve',capacity:obj.settings.capacity_mah,cut:obj.settings.cutoff_v},lines.join('\n'),false,ctx);
+}
+function mergeEE(obj,result){
+ const p=project(obj), s=result.summary;
+ const records=[...p.records],byId=new Map(records.map((r,j)=>[r.id,j]));
+ for(const [k,unit,v] of [['current','mA',s.valid_mean_ma],['charge','uC',s.area_uc],['coverage','1',s.covered_ms/s.span_ms],['nominal','d',s.nominal_days],['cutoff','d',s.stop_days],['capacity','mAh',result.unbound?null:result.options.capacity],['voltage','V',result.unbound?null:result.cell.cutoff_v]]){
+  const id='pulse-studio.'+k,source='pulse-studio',kind='battery.'+k;
+  if(byId.has(id)){
+   const j=byId.get(id),old=records[j];
+   need(old.source===source&&old.kind===kind&&old.unit===unit,'工程中存在同名异义记录');
+   records[j]=v===null?null:{id,kind,unit,value:v,source};
+  }else if(v!==null)records.push({id,kind,unit,value:v,source});
+ }
+ return project({...p,records:records.filter(Boolean)});
+}
+
+
+
+// Integral of OCV dQ minus ohmic and polarization energy, as in brownout.
+function outputPower(c,levels,s){
+ if(!s.time_s)return null;
+ function losses(seconds){
+  let time=0,u=0,base=0,slope=0;
+  for(const [duration,i] of levels){
+   const dt=Math.min(seconds-time,duration);
+   if(dt<=0)break;
+   const k=i*c.r1_ohm/1000,g=-Math.expm1(-dt/c.tau_s);
+   base+=i*((i*c.r0_ohm/1000+k)*dt+(u-k)*c.tau_s*g);
+   slope+=i*Math.exp(-time/c.tau_s)*c.tau_s*g;
+   u+=(k-u)*g;time+=dt;
+  }
+  return {time,u,base,slope};
+ }
+ const a=losses(Infinity),last=losses(s.phase_s),n=s.cycle_index;
+ const gain=-Math.expm1(-a.time/c.tau_s),steady=a.u/gain,g=-Math.expm1(-n*a.time/c.tau_s);
+ const loss=n*a.base+a.slope*steady*(n-g/gain)+last.base+last.slope*steady*g;
+ let z=s.soc,total=0;
+ for(const [x,v] of c.ocv)if(x>z){total+=(v+ocv(c,z))*(x-z)/2;z=x}
+ return (total*c.capacity_mah*3600-loss)/s.time_s;
+}
+function matchPower(result){
+ const {model,cell,r}=result;
+ if(!model)throw Error('先完成欠压计算');
+ const target=outputPower(cell,r.levels,model.summary);
+ if(!(target>0))throw Error('首次瞬时停止无法匹配功率');
+ function match(levels){
+  const mean=levels.reduce((a,[t,i])=>a+t*i,0)/levels.reduce((a,[t])=>a+t,0);
+  let left=0,right=2*model.summary.mean_ma/mean,best;
+  for(let k=0;k<40;k++){
+   const mult=(left+right)/2,scaled=levels.map(([t,i])=>[t,i*mult]);
+   if(result.profile&&!checkPeak(Math.max(...levels.map(v=>v[1])),mult,1,result.profile.max_ma).allowed){right=mult;continue}
+   const s=solve(cell,scaled,true).summary,p=outputPower(cell,scaled,s);
+   if(!p){right=mult;continue}
+   const err=p/target-1;
+   if(!best||Math.abs(err)<Math.abs(best.err))best={err,p,days:s.days,soc:s.soc};
+   if(Math.abs(err)<1e-9)break;
+   if(err>0)right=mult;else left=mult;
+  }
+  if(!best||Math.abs(best.err)>1e-5)throw Error('此负载无法在 10 ppm 内匹配');
+  return best;
+ }
+ return [match([[1,1]]),match([[.99,.01],[.006,8],[.004,15]]),{p:target,err:0,days:model.summary.days,soc:model.summary.soc}];
+}
+function scanReport(result){
+ if(!result.model||result.r.levels.length>600)throw Error('场景扫描要求有效模型和不超过 600 个阶梯段');
+ const rows=[],accepted=[],rejected=[];
+ const peak=rawPeak(result.input,result.r,result.options);
+ for(const cap of [.95,1,1.05])for(const rate of [.8,1,1.2])for(const diff of [-.1,-.05,0,.05,.1]){
+  const c={...result.cell,capacity_mah:result.cell.capacity_mah*cap,cutoff_v:result.cell.cutoff_v+diff};
+  const params={capacity_mah:c.capacity_mah,current_factor:rate,cutoff_v:c.cutoff_v};
+  if(result.profile){
+   const check=checkPeak(peak,result.options.rate,rate,result.profile.max_ma);
+   const reason=!check.allowed?'电流超限':c.cutoff_v>=c.ocv.at(-1)[1]||c.cutoff_v<.101||c.cutoff_v>19.9?'截止越界':
+    c.capacity_mah<.01||c.capacity_mah>100000?'容量越界':'';
+   if(reason){
+    const denied={...params,reason,peak_ma:check.peak_ma,display:check.display,limit_ma:check.limit_ma};
+    rejected.push(denied);rows.push(denied);continue;
+   }
+  }
+  const s=solve(c,result.r.levels.map(([t,i])=>[t,i*rate]),true).summary;
+  const row={...params,days:s.days,soc:s.soc,reason:s.reason};
+  accepted.push(row);rows.push(row);
+ }
+ return {rows,accepted,rejected};
+}
+// Legacy callers expect exactly 45 numerical solutions or a rejection.
+function scenarios(result){
+ const report=scanReport(result);
+ if(report.rejected.length)throw Error('扫描超过标定上限或适用域，请使用逐项扫描结果');
+ return report.accepted;
+}
+
+function showCurve(){
+ const {profile:p,context:ctx,fit,unbound}=current;
+ $('capacity').disabled=!!p;
+ $('model').options[4].disabled=!p;
+ $('exportCurves').disabled=!p;
+ $('loadTemp').value=ctx?.temp??'';
+ $('ramp').value=ctx?.steps??12;
+ $('curvePlot').replaceChildren();
+ if(!p){
+  put('curveState',unbound?'未关联温区，暂停续航与欠压。':'采用内置教学曲线，非实测结论。');
+  return;
+ }
+ const s=p.settings,v=s.ocv,lo=v[0][1],hi=v.at(-1)[1];
+ const path=v.map(([x,y])=>(12+x*256)+','+(89-(y-lo)*76/(hi-lo||1))).join(' ');
+ put('curveState',s.temperature_c+' ± '+s.temperature_tolerance_c+' °C · '+s.capacity_mah+' mAh · 上限 '+p.max_ma+' mA · '+(fit?'脉冲拟合':p.rc?'文件 RC':'待辨识'));
+ $('curvePlot').innerHTML='<svg viewBox="0 0 280 118" role="img" aria-label="温区开路电压随 SOC 变化"><path d="M12 10V89H268" fill="none" stroke="currentColor" opacity=".35"/><polyline points="'+path+'" fill="none" stroke="#11b59a" stroke-width="3"/><g font-size="12" fill="currentColor"><text x="12" y="108">0% · '+lo+' V</text><text x="268" y="108" text-anchor="end">100% · '+hi+' V</text><text x="18" y="18">OCV / SOC</text></g></svg>';
+}
+function useCurves(lib){
+ const temp=$('loadTemp').valueAsNumber,ctx=curveContext(lib,temp,$('ramp').valueAsNumber);
+ const s=selectCurve(lib,temp).settings;
+ const o={...current.options,model:'curve',capacity:s.capacity_mah,cut:s.cutoff_v};
+ commit(compute(current.input.csv,o,'',current.pack.template,ctx),'已载入自定义曲线，已解除旧拟合','fit');
+}
+
+const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v;
+const fmt=(v,n=4)=>v==null?'—':Math.abs(v)>1e6||v&&Math.abs(v)<10**-n?v.toExponential(3):String(+v.toFixed(n));
+const days=v=>v===null?'—':fmt(v,2)+' 天';
+const table=(head,rows)=>'<div class="scroll"><table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const fields={capacity:'容量 mAh',rate:'放电倍率 ×',cut:'截止 V',tol:'容量容差 ±%',maxGap:'断采间隔 ms',pulse:'脉冲阈值 mA',bias:'偏置 ±µA',ceiling:'缺测上限 mA',fill:'缺测填补 mA'};
+$('settings').innerHTML=Object.entries(fields).map(([k,v])=>'<label>'+v+'<input type="number" step="any" id="'+k+'" placeholder="不设"></label>').join('');
+let current,tab='pulse',zoom=false,ee=null,mode='load';
+function alertUser(msg,bad=false){put('msg',msg);$('msg').className=bad?'error':''}
+function attempt(fn){try{alertUser('');fn()}catch(e){alertUser('未应用 · '+e.message,true)}}
+function download(name,text){
+ const url=URL.createObjectURL(new Blob([text],{type:name.endsWith('.csv')?'text/csv':'application/json'}));
+ const a=document.createElement('a');a.download=name;a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+function plot(){
+ const {input,r,model,cell,options:o}=current,volt=tab==='voltage'&&model;
+ const svg=$('plot'),w=Math.max(225,svg.clientWidth),h=w<450?211:246;
+ let start=0,end=r.span,low=0,high=Math.max(r.peak*1.1,.001);
+ const pulse=r.pulses.reduce((p,v)=>!p||v.q>p.q?v:p,null);
+ if(volt){end=Math.max(model.summary.nominal_days,model.summary.days);low=Math.min(o.cut,...model.curve.map(p=>p[3]))-.04;high=Math.max(o.cut,cell.ocv.at(-1)[1])+.04}
+ else if(zoom&&pulse){const pad=(pulse.end-pulse.start)*2;start=Math.max(0,pulse.start-pad);end=Math.min(r.span,pulse.end+pad)}
+ const x=t=>50+(w-66)*(t-start)/(end-start),y=v=>h-32-(h-54)*(v-low)/(high-low);
+ let body='';
+ for(let k=0;k<=3;k++){
+  const v=low+(high-low)*k/3;
+  body+='<path stroke="#36535e" d="M50 '+y(v)+'H'+(w-16)+'"/><text text-anchor="end" x="44" y="'+(y(v)+4)+'">'+Number(v.toPrecision(3))+'</text>';
+ }
+ const count=w>480?5:2;
+ for(let k=0;k<=count;k++){
+  const t=start+(end-start)*k/count;
+  body+='<text x="'+x(t)+'" y="'+(h-10)+'" text-anchor="'+(k===count?'end':k?'middle':'start')+'">'+Number((volt?t:t/factors[input.unit]).toPrecision(6))+'</text>';
+ }
+ const line=(pts,col)=>'<polyline fill="none" stroke="'+col+'" stroke-width="2.3" points="'+pts.map(([t,i])=>x(t).toFixed(2)+','+y(i).toFixed(2)).join(' ')+'"/>';
+ if(volt){
+  body+=line(model.curve.map(v=>[v[1],v[2]]),'#b3d4ff')+line(model.curve.map(v=>[v[1],v[3]]),'#53e5bd');
+  body+='<circle cx="'+x(model.summary.days)+'" cy="'+y(model.summary.voltage_v)+'" r="4" fill="#ffbb7b"/>';
+ }else{
+  for(const g of r.gaps)if(g.end>start&&g.start<end)body+='<rect x="'+x(Math.max(start,g.start))+'" y="22" width="'+Math.max(2,x(Math.min(end,g.end))-x(Math.max(start,g.start)))+'" height="'+(h-54)+'" fill="#e4894e" opacity=".7"/>';
+  let last=null,path='';
+  for(const a of r.spans){
+   if(a.reason||a.start>=end||a.end<=start){last=null;continue}
+   const A=Math.max(a.start,start),B=Math.min(a.end,end),v=t=>a.a+(a.b-a.a)*(t-a.start)/(a.end-a.start);
+   path+=(last===A?'L':'M')+x(A)+' '+y(v(A))+'L'+x(B)+' '+y(v(B));last=B;
+  }
+  body+='<path d="'+path+'" stroke="#53e5bd" stroke-width="2.3" fill="none"/>';
+ }
+ const threshold=volt?o.cut:o.pulse;
+ if(threshold<=high)body+='<path d="M50 '+y(threshold)+'H'+(w-16)+'" stroke="#ffb174" stroke-dasharray="6 4"/>';
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.innerHTML=body;
+ put('axis',volt?'开路与周期最低端电压 · V / 天':'放电电流 · mA / 相对时间 '+input.unit);
+ put('legend',volt?'蓝线为开路，绿线为最低端电压，虚线为截止线。':'橙带为排除区间（至少 2 px），脉冲阈值 '+o.pulse+' mA。');
+ $('zoom').hidden=!!volt||!pulse;put('zoom',zoom?'完整周期':'放大主脉冲');
+}
+function panel(){
+ let exportable=null;
+ const {r,range,options:o,input,cell,model,fit,grid}=current;
+ const unit=input.unit,T=t=>fmt(t/factors[unit],7);
+ let body='';
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.tab===tab);
+ if(tab==='pulse'){
+  body='<p>有效电量 <b>'+fmt(r.area,6)+' µC</b>，时间加权均流 '+fmt(r.mean,7)+' mA。超过阈值的 '+r.pulses.length+' 个片段占有效电量 '+fmt(r.area?100*r.pulses.reduce((s,p)=>s+p.q,0)/r.area:0,2)+'%。</p>';
+  if(!current.unbound)body+='<p>含容差的名义范围 <b>'+days(range.minDays)+' 至 '+(range.maxDays===null?'无有限上界':days(range.maxDays))+'</b>，全窗均流 '+fmt(range.lo,6)+' 至 '+(range.hi===null?'无上界':fmt(range.hi,6))+' mA。'+(range.hi===null?'缺测电流无上限，续航没有正下界。':'')+'</p>';
+  if(r.pulses.length)body+=table(['起点 '+unit,'宽度 '+unit,'峰值 mA','电量 µC','边界'],r.pulses.map(v=>[T(v.start),T(v.end-v.start),fmt(v.peak),fmt(v.q),v.clipped?'截断':'完整']));
+ }else if(tab==='gap'){
+  body='<p>共 '+r.switches+' 次换挡，排除 '+T(r.missing)+' '+unit+'。相邻异常区间不插值，重叠原因不重复计时。填补电流和缺测上限分别用于模型与极值范围。</p>';
+  body+=r.gaps.length?table(['起点 '+unit,'终点 '+unit,'时长 '+unit,'原因'],r.gaps.map(v=>[T(v.start),T(v.end),T(v.end-v.start),v.reason])):'<b>全窗连续覆盖</b>';
+ }else if(tab==='voltage'){
+  if(model){
+   const s=model.summary;
+   body='<p><b>'+(s.reason==='cutoff'?'首次欠压':'容量耗尽')+'</b> · 第 '+(s.cycle_index+1)+' 周期内 '+fmt(s.phase_s*1000)+' ms。比名义值提前 '+days(s.gap_days)+'，剩余 SOC '+fmt(s.soc*100,3)+'%。</p><p>开路 '+fmt(s.ocv_v,6)+' V，欧姆压降 '+fmt(s.current_ma*cell.r0_ohm)+' mV，极化压降 '+fmt(s.polarization_v*1000)+' mV，端电压 '+fmt(s.voltage_v,6)+' V。</p>';
+   try{body+='<b>匹配平均端口功率</b>'+table(['负载','均功率 mW','时间 / 天','偏差 ppm'],matchPower(current).map((a,i)=>[['恒流','三段矩形','当前波形'][i],fmt(a.p,8),fmt(a.days,6),fmt(a.err*1e6,5)]))+'<small>各组自满电至停止的端口输出能量除以各自时间，按固定三段示例与恒流分别调幅。</small>'}catch(e){body+='未匹配等功率对照。'+e.message}
+  }else body=current.warning;
+ }else if(tab==='scan'){
+  if(grid.length)body+='<h3>睡眠 × 唤醒时长 · 名义天数</h3>'+table(['睡眠 / 唤醒','50%','100%','150%'],[0,3,6].map(k=>[grid[k].s*100+'%',...grid.slice(k,k+3).map(v=>fmt(v.days,4))]))+'<button id="gridCSV">导出时长表 CSV</button>';
+  if(model&&r.levels.length<=600){try{
+   const {rows:cases,accepted,rejected}=scanReport(current);
+   exportable=accepted;
+   body+='<p>45 组场景，按当前容量与电流倍率缩放。列为截止电压 V，结果为运行天数。</p>';
+   if(rejected.length){
+    const messages=new Set(rejected.map(v=>v.reason==='电流超限'?
+     v.current_factor+'× 峰值 '+v.display+' mA 超出温区上限 '+v.limit_ma+' mA':v.reason));
+    body+='<p id="scanWarning" role="status"><b>可用 '+accepted.length+' 组，拒绝 '+rejected.length+' 组。</b> '+[...messages].join('。')+'。越界项不求解、不导出。</p>';
+   }
+   body+=table(['容量 / 电流',...cases.slice(0,5).map(v=>fmt(v.cutoff_v,3))],Array.from({length:9},(_,k)=>[fmt(cases[k*5].capacity_mah,3)+' mAh / '+fmt(cases[k*5].current_factor,2)+'×',...cases.slice(k*5,k*5+5).map(v=>v.days===undefined?'<strong class="denied">'+v.reason+'</strong>':fmt(v.days,3))]));
+   if(accepted.length)body+='<button id="'+(rejected.length?'validScanCSV':'scanCSV')+'">导出 '+accepted.length+' 组可用结果 CSV</button>';
+  }catch(e){body+='<p>扫描不可用。'+e.message+'</p>'}
+  }else body+='<p>场景扫描需完成欠压求解且不超过 600 个阶梯段。</p>';
+ }else{
+  body='<p>'+(current.unbound?'请先关联温区。':current.profile?'使用温区 OCV，容量 '+o.capacity+' mAh。':'使用 25 °C 合成 OCV 与 220 mAh 标定容量，仅供演示。')+'按整条记录区分拟合和留出。上传前先匿名化。</p><div class="buttons"><button id="fitSample">拟合合成脉冲</button><button id="fitFile">导入标定 CSV</button></div>';
+  if(fit){
+   body+='<p>最近拟合采用 '+fit.training.length+' 条训练和 '+fit.tests.length+' 条留出。留出 RMSE <b>'+fmt(fit.rmse,5)+' mV</b>。当前模型为 '+$('model').selectedOptions[0].textContent+'。</p>';
+   body+=table(['参数','估计','近似 95% 区间'],[fit.cell.r0_ohm,fit.cell.r1_ohm,fit.cell.tau_s*1000].map((v,i)=>[['R₀ Ω','R₁ Ω','τ ms'][i],fmt(v,5),fit.ci[i].map(n=>fmt(n,5)).join(' – ')]));
+   body+='<p>逐条残差 / mV · 横轴为采样序号，灰线为零。区间来自拟合雅可比局部线性化。</p>';
+   for(const [i,g] of [...fit.training,...fit.tests].entries()){
+    body+='<small>'+(i<fit.training.length?'拟合':'留出')+' · RMSE '+fmt(g.rms)+' mV</small><svg viewBox="0 0 460 54"><path d="M0 27H460" stroke="gray"/><polyline stroke="var(--teal)" stroke-width="1.5" fill="none" points="'+g.err.map((e,j)=>[j*460/(g.err.length-1),27-e*23/Math.max(1,...g.err.map(Math.abs))].join(',')).join(' ')+'"/></svg>';
+   }
+  }
+  body+='<p class="muted">表头 run_id,split,temp_c,soc0,time_ms,current_ma,voltage_v。每条以零电流开始，以两个零电流点结束。fit 至少 20 点，holdout 独立，每条至少 8 点。时间严格递增，温差 ≤'+(current.profile?.settings.temperature_tolerance_c??.5)+' °C。最多 3000 点。对数扫描 τ，线性最小二乘拟合阻值，逐条 RMSE 超过 '+(current.profile?.settings.max_rmse_mv??2)+' mV 则拒绝。</p>';
+ }
+ if(tab==='gap'||tab==='pulse')body+='<button id="diagnostics">导出断采与脉冲 CSV</button>';
+ $('analysis').innerHTML=body;
+ if($('diagnostics'))$('diagnostics').onclick=()=>download('diagnostics.csv',diagnostics(current));
+ if($('fitSample')){
+  $('fitSample').hidden=!!current.profile||current.unbound;
+  $('fitSample').onclick=()=>attempt(()=>calibrateCSV(samples.calibration));
+  $('fitFile').disabled=current.unbound;
+ }
+ if($('fitFile'))$('fitFile').onclick=()=>pick('fit');
+ if($('gridCSV'))$('gridCSV').onclick=()=>exportRows(grid);
+ if($('scanCSV'))$('scanCSV').onclick=()=>exportRows(exportable,'scenarios.csv');
+ if($('validScanCSV'))$('validScanCSV').onclick=()=>exportRows(exportable,'scenarios-valid.csv');
+ plot();
+}
+function exportRows(rows,name='sensitivity.csv'){download(name,[Object.keys(rows[0]).join(','),...rows.map(r=>Object.values(r).join(','))].join('\r\n'))}
+function commit(result,msg='',nextTab=tab){
+ current=result;tab=nextTab;zoom=false;
+ const {r,model,options:o,input,summary:s,range,fit}=current;
+ for(const k of Object.keys(fields))$(k).value=o[k]??'';
+ showCurve();$('model').options[2].disabled=!fit||!!result.profile;$('model').value=o.model;
+ $('source').value=input.csv;
+ const editable=input.segments?.map(a=>a[0]).join()===states.join();
+ $('edit').hidden=!editable;
+ $('edit').innerHTML=editable?'<span></span><small>时长 ms</small><small>电流 mA</small>'+input.segments.map(([k,t],j)=>'<span>'+['睡眠','广播','唤醒'][j]+'</span><input type="number" step="any" aria-label="'+k+' ms" id="dt'+j+'" value="'+t+'"><input type="number" step="any" aria-label="'+k+' mA" id="ma'+j+'" value="'+input.currents[j]+'">').join(''):'';
+ put('title',({trace:'采样轨迹',stage:'恒流分段',template:'脉冲模板'})[input.type]);
+ $('metrics').innerHTML=[['模型运行时间',days(s.stop_days)],['电量名义值',days(current.nominal)],['有效均流',fmt(r.mean,6)+' mA'],['断采与换挡',r.gaps.length+' 段']].map(([label,v])=>'<div><span>'+label+'</span><b>'+v+'</b></div>').join('');
+ put('quality','覆盖 '+fmt(r.valid/r.span*100,4)+'%　周期 '+fmt(r.span/factors[input.unit],6)+' '+input.unit+'　有效 '+fmt(r.valid,6)+' ms　峰值 '+fmt(r.peak,3)+' mA');
+ const peak=fit?.peak??data.trainMax,soc=fit?.soc??data.trainSOC;
+ put('caution',[current.warning,model&&r.gaps.length&&o.fill!==null?'缺口按 '+fmt(o.fill*o.rate,6)+' mA 估算模型。':'',(o.model==='fit'||!!fit)&&model&&(model.summary.peak_ma>peak||model.summary.soc<Math.min(...soc)||model.summary.soc>Math.max(...soc))?'模型外推：峰值或截止 SOC 超出拟合记录范围。':''].filter(Boolean).join(' '));
+ panel();alertUser(msg);
+}
+function options(){
+ const o={model:$('model').value};
+ for(const k of Object.keys(fields))o[k]=$(k).value===''?null:$(k).valueAsNumber;
+ for(const k of ['rate','pulse','fill','ceiling'])if(o[k]!==null)verifySetting($(k).value,o[k]);
+ return o;
+}
+function apply(){
+ let csv=current.input.csv;
+ if(!$('edit').hidden)csv=['state,duration_ms,current_ma',...states.map((v,j)=>[v,$('dt'+j).value,$('ma'+j).value].join(','))].join('\n');
+ const o=options();
+ let ctx=null;
+ if(o.model==='curve'){
+  ctx=curveContext(current.context.library,$('loadTemp').valueAsNumber,$('ramp').valueAsNumber);
+  need(selectCurve(ctx.library,ctx.temp)===current.profile,'切换温区请重新导入曲线');
+ }
+ const keep=ctx||o.model==='custom';
+ commit(compute(csv,o,keep?current.pack.calibration:'',current.pack.template,ctx),'复算完成');
+}
+function loadCSV(text){
+ const o={...current.options,model:'unbound',capacity:standard.capacity,cut:standard.cut};
+ if(parseLoad(text).type==='trace'){o.fill=null;o.ceiling=null}
+ commit(compute(text,o),'已载入 CSV，时间归零并解除原模型，仅积分','pulse');
+}
+function calibrateCSV(text){need(!current.unbound,'请先选择模型');const ctx=current.context;
+ if(ctx)need(ctx.temp===$('loadTemp').valueAsNumber&&ctx.steps===$('ramp').valueAsNumber,'请先应用当前温度和分段');
+ commit(compute(current.input.csv,{...current.options,model:ctx?'curve':'custom'},text,current.pack.template,ctx),'校验通过，已应用拟合参数','fit')}
+function pick(type){mode=type;$('file').value='';$('file').click()}
+function linkInfo(){put('eeInfo',ee?'已关联匿名工程 · '+ee.records.length+' 条记录':'未关联。直接导出将创建 pulse-demo 工程。')}
+$('file').onchange=async()=>{
+ const f=$('file').files[0];if(!f)return;
+ try{
+  const csv=/\.csv$/i.test(f.name);
+  need(csv||/\.json$/i.test(f.name),'请选择 CSV 或 JSON');
+  need(f.size<=(csv?524288:1048576),'输入文件超过上限');
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+  if(mode==='curve'){need(!csv,'请选择曲线 JSON');useCurves(parseStudyText(text));return}
+  if(mode==='ee'){
+   need(!csv,'请选择 EE JSON');const p=project(JSON.parse(text),ee);mergeEE(p,current);ee=p;linkInfo();alertUser('工程已关联，保留其他记录');return;
+  }
+  if(mode==='fit'){need(csv,'请选择标定 CSV');calibrateCSV(text);return}
+  if(csv)loadCSV(text);
+  else{
+   const obj=parseStudyText(text);
+   if(obj.schema==='cell-curves/1'){useCurves(obj);return}
+   if(obj.schema===schema){
+    const x=decode(text),csv=['state,duration_ms,current_ma',...states.map((v,j)=>[v,x.duration_ms[j],x.current_ma[j]].join(','))].join('\n');
+    commit(compute(csv,{...standard,model:x.model,cut:x.cutoff_v,rate:x.rate},'',x.shape==='trace'),'原脉冲复算核对通过','voltage');
+   }else if(obj.schema==='pcb10.cell-workflow.v1')commit(importWorkflow(obj),'原工作流已重新拟合与复算，未指定缺测上限','fit');
+   else commit(replay(obj),'复算摘要核对通过','pulse');
+  }
+ }catch(e){alertUser('导入失败，保留原结果 · '+e.message,true)}
+};
+$('tabs').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;zoom=false;panel()}};
+$('apply').onclick=()=>attempt(apply);
+$('read').onclick=()=>attempt(()=>loadCSV($('source').value));
+$('sample').onclick=()=>commit(compute(samples.trace),'已载入合成断采示例','pulse');
+$('segments').onclick=()=>commit(compute(samples.steps),'已载入三段恒流','scan');
+$('template').onclick=()=>commit(compute(samples.steps,standard,'',true),'已载入合成脉冲模板','voltage');
+$('curves').onclick=()=>pick('curve');
+$('exportCurves').onclick=()=>download('cell-curves.json',JSON.stringify(current.context.library,null,2));
+$('open').onclick=()=>pick('load');$('loadEE').onclick=()=>pick('ee');
+$('unlink').onclick=()=>{ee=null;linkInfo();alertUser('已解除工程关联')};
+$('saveEE').onclick=()=>attempt(()=>download('ee-project.json',JSON.stringify(mergeEE(ee??{schema:'ee-project/1',projectId:'pulse-demo',records:[]},current))));
+$('zoom').onclick=()=>{zoom=!zoom;plot()};
+$('csv').onclick=()=>download('load.csv',current.input.csv);
+$('save').onclick=()=>download(current.context?'study-v2.json':'pulse-study.json',JSON.stringify(current.pack));
+window.addEventListener('resize',plot);
+linkInfo();commit(compute(samples.trace),'内置合成记录 · 所有输入仅在本页处理');
+
+</script></body></html>

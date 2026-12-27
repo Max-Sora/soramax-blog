@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>ADC spectrum lab · EE portfolio</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./engine.js"></script>
+  <script defer src="./fixtures.js"></script>
+  <script defer src="./viewer.js"></script>
+<link rel="stylesheet" href="../common.css"></head>
+<body data-pagefind-body><div class="cross"><a href="../index.html" data-no-swup>← ADC calibration</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></div>
+  <header><div class="wrap flex">EE Portfolio / ADC lab <small>OFFLINE · SYNTHETIC ONLY</small></div></header>
+  <main class="wrap">
+    <p>Browser lab only. The standalone package is not included.</p>
+    <div class="flex lead"><div><h1>ADC spectrum lab</h1><p>Follow a sampled tone from integer codes to its folded harmonics.</p></div>
+      <label class="file">Import CSV or JSON<input type="file" id="file" accept=".json,.csv"></label>
+    </div>
+    <nav id="cases" aria-label="Synthetic examples">
+      <button id="clean">Quantized sine</button><button id="distortion">Harmonic distortion</button>
+      <button id="alias">Above Nyquist</button><button id="offgrid">Off grid</button>
+    </nav>
+    <p role="status" id="status">Enable JavaScript and keep the local kit files together.</p>
+    <div id="summary"></div>
+    <div class="grid">
+      <section>
+        <div class="flex"><h2>One-sided spectrum</h2><button id="zoom">Zoom to tone</button></div>
+        <p id="description"></p>
+        <div id="plot"></div>
+        <label class="cursor">Inspect bin <input id="bin" type="range" min="0" step="1"></label>
+        <output id="readout"></output>
+        <h3>Time domain · first 64 codes</h3><div id="wave"></div>
+      </section>
+      <aside>
+        <h2>Tone map</h2><div id="map"></div>
+        <div id="notes"></div>
+      </aside>
+    </div>
+    <div class="flex downloads"><b>Export locally</b><div class="buttons">
+      <button id="codes">Codes CSV ↓</button><button id="spectrum">Spectrum CSV ↓</button>
+      <button id="report">Replay JSON ↓</button></div></div>
+    <details><summary>Where the DC offset comes from</summary><div id="reference"></div></details>
+    <details><summary>Methods, import format and limits</summary>
+      <p>Import a synthetic unsigned record with 128–16,384 uniformly spaced samples in a power of two. Use the header <code>bits,fs_hz,tone_hz,code</code> and repeat the metadata on every row. Try the Codes CSV button above. Report JSON is checked by recalculating every bin.</p>
+      <p>The FFT removes the sample mean. Coherent records use a rectangular window. Off-grid records use a periodic Hann window with amplitude corrected by the sum of its weights. Levels are peak dBFS referenced to half the code range and floored at −180 dBFS for display.</p>
+      <p>H2–H5 are folded into the first Nyquist zone. SNR excludes these bins. SINAD includes all nonfundamental AC power. ENOB = (SINAD − 1.76) / 6.02, without amplitude correction. Estimates depend on input level and record length. No converter performance was measured.</p>
+    </details>
+    <footer>Static kit · no uploads · <a href="../index.html#method">Study guide</a></footer>
+  </main>
+</body>
+</html>

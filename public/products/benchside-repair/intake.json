@@ -1,0 +1,15 @@
+{
+  "schema": "repair-intake/1",
+  "caseId": "demo",
+  "findings": [
+    "display"
+  ],
+  "parts": [
+    {
+      "sku": "p1",
+      "quantity": 1,
+      "unitCents": 100
+    }
+  ],
+  "currency": "USD"
+}

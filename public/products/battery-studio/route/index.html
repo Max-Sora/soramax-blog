@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Pulse Studio · 小车回充路径实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f4;color:#173746;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:22px}header,.row,.controls,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3.4vw,35px);letter-spacing:.02em}h2{font-size:18px}small,.sub{color:#526b77;font-size:13px}
+.eyebrow{font-weight:750;color:#006d63;font-size:12px;letter-spacing:2px}a,button{font:inherit;border-radius:8px;border:1px solid #b7cbd1;background:#fff;color:#254a57;padding:7px 12px;cursor:pointer;text-decoration:none}
+button:enabled:hover,a:hover{border-color:#006b61;color:#00564e}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:#086b60;color:white;border-color:#086b60;font-weight:700}button.primary:hover:enabled{background:#09564e;color:#fff}
+:focus-visible{outline:3px solid #eb9337;outline-offset:3px}.controls{justify-content:flex-start;margin:17px 0}
+.panel{background:white;border-radius:16px;padding:20px;border:1px solid #dce5e6;min-width:0}
+.grid{display:grid;grid-template-columns:1.58fr 1fr;gap:15px;margin-bottom:15px}
+.map{background:#102d3e;color:white;border-color:#102d3e;display:flex;flex-direction:column;justify-content:space-between}
+.map small{color:#c7dee8}svg{display:block;width:100%}#map{margin:10px 0;touch-action:manipulation}
+#map [role=button]{cursor:pointer}#map [role=button]:hover,#map [role=button]:focus{stroke:#ffe298;stroke-width:3;outline:none}
+.legend{justify-content:flex-start;gap:8px 18px;font-size:13px}.legend i{display:inline-block;width:19px;height:0;border-top:4px solid;margin-right:5px;vertical-align:middle}
+.legend i.dash{border-top-style:dashed}#status{border-radius:9px;padding:6px 11px;font-weight:750;background:#ddf4eb;color:#006045}
+#status.bad{background:#ffede4;color:#a03815}#reason{margin:13px 0;min-height:3.2em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}.box{border-radius:10px;background:#edf5f4;padding:10px 12px}
+.box b{display:block;font-size:21px;line-height:1.5}.box small{display:block}.slider{display:block;margin-top:12px}
+output{font-weight:bold;color:#006b61}input{width:100%;accent-color:#0a7b6f;margin:6px 0}
+#travel,#reserveInfo{margin-top:10px}.actions{display:flex;gap:8px;margin-top:14px}.actions button{flex:1}
+#trace{min-width:600px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{padding:9px 12px;border-bottom:1px solid #deeaed}th:first-child,td:first-child{text-align:left}th{color:#486775;font-weight:600;font-size:13px}
+#inspect{background:#eaf3f4;padding:10px 14px;border-radius:10px;margin-top:5px}
+details{margin-top:14px;color:#435e6b}summary{font-weight:700;cursor:pointer}details p{margin-top:9px}
+footer{padding:16px 2px;color:#755131}#warning{margin:10px 0 0;color:#8e4d15;font-size:13px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}main{padding:12px}.panel{padding:15px}.box b{font-size:18px}.controls{gap:6px}.controls button{font-size:13px}}
+@media(prefers-color-scheme:dark){body{background:#10222d;color:#dceef2}.panel:not(.map){background:#172f41;border-color:#40627a}.box{background:#244052}small,.sub,th,details,footer,#warning,output{color:#c0dadf}#trace{background:#f4f9f9}button,a{background:#e6f5f5;color:#163745}#inspect{color:#123}#matrix button{color:#15293d}}</style></head><body data-pagefind-body><main><nav style="margin-bottom:18px;display:flex;flex-wrap:wrap;gap:8px"><a href="../" data-no-swup>← 电池实验</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav>
+<header><div><div class="eyebrow">Pulse Studio　/　移动负载　·　离线教学仿真</div><h1>小车回充路径实验室</h1></div>
+<input id="restore" type="file" hidden accept=".json"><button id="reload">导入路线</button><span id="message" role="status"></span><a id="download" download="route.json">导出当前方案 JSON</a></header>
+<div class="controls" id="presets"><strong>实验场景</strong>
+<button data-demo="base">基准绕行</button><button data-demo="reroute">封下通道</button>
+<button data-demo="unsafe">只留重载通道</button><button data-demo="closed">阻断回充</button>
+<button data-demo="reserve">裕度不足</button><button data-demo="high">高电量直行</button></div>
+<div class="grid">
+<section class="panel map">
+<div class="row"><h2>任务点 J → 回充站 D</h2><small>点击道路增减障碍，立即重算</small></div>
+<svg id="map" viewBox="0 0 650 450" aria-label="二维路网，S 出发，J 任务点，D 回充站"></svg>
+<div class="legend"><span><i style="color:#65e4c0"></i>可行路线</span><span><i class="dash" style="color:#ffbc76"></i>最短路</span>
+<span style="color:#ffca8c">H 重载</span><span style="color:#ffaca3">× 临时障碍</span><span>白圈 小车</span></div>
+<small id="travel"></small>
+</section>
+<section class="panel">
+<div class="row"><h2>接单与返程检查</h2><span aria-live="polite" id="status"></span></div>
+<p id="reason" aria-live="polite"></p>
+<div class="pair"><div class="box"><small>剩余路线</small><b id="distance"></b></div>
+<div class="box"><small>预计输出能量</small><b id="energy"></b></div>
+<div class="box"><small>抵站 SOC</small><b id="arrival"></b></div>
+<div class="box"><small>最低电压裕度</small><b id="margin"></b></div></div>
+<p id="reserveInfo" class="sub"></p>
+<label class="slider"><span class="row">初始电量 SOC <output id="socVal"></output></span><input type="range" id="soc" min="15" max="90" step=".1" value="37"></label>
+<label class="slider"><span class="row">抵站保留电量 <output id="reserveVal"></output></span><input type="range" id="reserve" min="0" max="60" step=".1" value="35"></label>
+<label class="slider"><span class="row">后续负载倍率 <output id="scaleVal"></output></span><input type="range" id="scale" min="60" max="150" value="100"></label>
+<div class="actions"><button class="primary" id="step">前进一格</button><button id="restart">回到起点</button></div>
+<p class="sub" style="margin-top:8px">途中改障碍、保留量或负载会保留已耗电量。切换预设会重置全程。</p>
+</section></div>
+<section class="panel">
+<div class="row"><h2>距离、能耗与欠压对照</h2><small id="cut"></small></div>
+<div class="scroll"><table><thead><tr><th>候选路线</th><th>全程格数</th><th>已计算格数</th><th>输出 mWh</th><th>耗电 mAh</th><th>最低电压 V</th><th>结果</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="sub">失败路线只试算至首个违规格，包含该格的假想完整负载。橙色虚线为最短路，绿色实线为可行路线。</p>
+<div class="scroll"><svg id="trace" viewBox="0 0 940 201" role="img" aria-label="每格最低端电压与截止线对照"></svg></div>
+<label>查看沿途格点<input type="range" min="1" max="1" value="1" id="cursor"></label>
+<p id="inspect"></p><p id="warning"></p>
+<details><summary>模型、地图与拒单规则</summary>
+<p id="model"></p>
+<p>四邻接网格，每格距离相同。先到 J，再到 D。最短路忽略负载，可行路线在每一步检查电压及电量，优先格数少，其次耗电量低。抵站必须保有设定 SOC。无法到站时不执行下一格，取消障碍或调整实验条件后可重新检查。</p>
+<p>每格使用合成负载最后 10 ms 的启动脉冲，再按虚构工况恒流行驶 90 s。普通格取半幅脉冲与 4 mA，H 格取全幅与 8 mA。滑块同时缩放两者。单温度、单 RC、初始零极化，不模拟停留、实际电机、碰撞、充电过程或保护延时。</p>
+</details></section>
+<footer>仅验证虚拟路网与合成电池模型。没有实车或电池测试，不能用于设备控制、保护设定或电池选型。</footer>
+</main><script>
+"use strict";
+// Pure ESM. Coordinates are row-major cell indices. Units: s, mA, mAh, V, mWh.
+const layout = [
+  "#############",
+  "#.....#.....#",
+  "#.###.#.###.#",
+  "#...#...###.#",
+  "#S.....J.H.D#",
+  "#.##.##.###.#",
+  "#....#......#",
+  "#.#....#.##.#",
+  "#############"
+];
+
+function ocv(cell,soc){
+  const points=cell.ocv;
+  for(let k=1;k<points.length;k++){
+    const [x0,y0]=points[k-1], [x1,y1]=points[k];
+    if(soc<=x1) return y0+(y1-y0)*(soc-x0)/(x1-x0);
+  }
+  return points.at(-1)[1];
+}
+
+// Exact one-RC response. Within a linear OCV interval terminal voltage is
+// decreasing or concave, so both endpoints and every crossed knot suffice.
+function hold(cell,state,ma,seconds){
+  if(!(Number.isFinite(ma)&&ma>=0&&Number.isFinite(seconds)&&seconds>0))
+    throw Error("需要非负电流和正时长");
+  const {soc,vp}=state;
+  const dq=ma*seconds/3600;
+  const end=soc-dq/cell.capacity_mah;
+  if(end<0) return {empty:true};
+  const target=ma*cell.r1_ohm/1000, drop=ma*cell.r0_ohm/1000;
+  const polar=t=>target+(vp-target)*Math.exp(-t/cell.tau_s);
+  const last=polar(seconds);
+  let minV=ocv(cell,soc)-drop-vp, area=0, z=soc;
+  const knots=cell.ocv.map(p=>p[0]).filter(x=>end<x&&x<soc).reverse();
+  for(const next of [...knots,end]){
+    area+=(ocv(cell,z)+ocv(cell,next))*(z-next)/2;
+    const t=next===end?seconds:(soc-next)*cell.capacity_mah*3600/ma;
+    minV=Math.min(minV,ocv(cell,next)-drop-polar(t));
+    z=next;
+  }
+  const intVp=target*seconds+(vp-target)*cell.tau_s*(-Math.expm1(-seconds/cell.tau_s));
+  const mWh=cell.capacity_mah*area-dq*drop-ma*intVp/3600;
+  return {soc:end,vp:last,minV,mAh:dq,mWh};
+}
+
+function profile(src,factor){
+  const levels=[];
+  for(let j=1;j<src.pulse.length;j++){
+    const [a,x]=src.pulse[j-1], [b,y]=src.pulse[j];
+    const n=x===y?1:src.steps;
+    for(let k=0;k<n;k++) levels.push([(b-a)/1000/n, factor*(x+(y-x)*(k+.5)/n)]);
+  }
+  // Synthetic cruising load for a time-compressed teaching experiment.
+  levels.push([90,8*factor]);
+  return levels;
+}
+
+function makeWorld(src,rows=layout,scale=1){
+  if(!Array.isArray(rows)||!rows.length||!rows[0].length||
+      rows.some(r=>typeof r!=="string"||r.length!==rows[0].length||/[^SJD.H#]/.test(r)))
+    throw Error("地图须为矩形并只含 S J D . H #");
+  const cells=rows.join(""), w=rows[0].length;
+  for(const marker of "SJD") if(cells.split(marker).length!==2) throw Error("地图需要唯一的 S、J 和 D");
+  if(!Number.isFinite(scale)||scale<=0||scale>3) throw Error("负载倍率须在 (0,3] 内");
+  return {cells,w,h:rows.length,start:cells.indexOf("S"),job:cells.indexOf("J"),
+          dock:cells.indexOf("D"),cell:src.cell,scale,
+          normal:profile(src,.5*scale),heavy:profile(src,scale)};
+}
+
+function initial(world,soc=.37,reserve=.35){
+  return {at:world.start,soc,vp:0,reserve,served:false,spent:0,moved:0};
+}
+
+function neighbors(world,id){
+  const {w,cells}=world, x=id%w;
+  return [x<w-1?id+1:-1,id+w,id-w,x>0?id-1:-1].filter(n=>n>=0&&n<cells.length&&cells[n]!=="#");
+}
+
+function move(world,state,to){
+  if(!neighbors(world,state.at).includes(to)) throw Error("不可跨格或穿过障碍");
+  const heavy=world.cells[to]==="H", loads=heavy?world.heavy:world.normal;
+  let s=state,minV=Infinity,mWh=0,mAh=0;
+  for(const [seconds,ma] of loads){
+    s=hold(world.cell,s,ma,seconds);
+    if(s.empty) return {to,reason:"empty",heavy};
+    minV=Math.min(minV,s.minV);
+    mWh+=s.mWh;mAh+=s.mAh;
+  }
+  const reason=minV<=world.cell.cutoff_v?"cutoff":s.soc<state.reserve?"reserve":null;
+  // The state of a failed edge is diagnostic only. It must never be committed.
+  return {to,heavy,minV,mWh,mAh,reason,
+    state:{...state,soc:s.soc,vp:s.vp,at:to,served:state.served||to===world.job,
+           spent:state.spent+mWh,moved:state.moved+1}};
+}
+
+function shortest(world,from,to){
+  const queue=[from], parent=new Map([[from,null]]);
+  for(let j=0;j<queue.length;j++){
+    const at=queue[j];
+    if(at===to){
+      const ids=[];
+      for(let a=at;a!==null;a=parent.get(a)) ids.push(a);
+      return ids.reverse();
+    }
+    for(const n of neighbors(world,at)) if(!parent.has(n)){
+      parent.set(n,at);queue.push(n);
+    }
+  }
+  return null;
+}
+
+// A rejected candidate includes the attempted edge for diagnostics only.
+function evaluate(world,state,path){
+  if(path[0]!==state.at) throw Error("路线起点与当前状态不一致");
+  const edges=[];
+  let s=state, mWh=0,mAh=0,minV=null;
+  for(const to of path.slice(1)){
+    const edge=move(world,s,to);
+    edges.push(edge);
+    if(edge.state){
+      minV=Math.min(minV??Infinity,edge.minV);
+      mWh+=edge.mWh; mAh+=edge.mAh;
+    }
+    if(edge.reason) return {path,edges,minV,mWh,mAh,reason:edge.reason,failedAt:to,final:null};
+    s=edge.state;
+  }
+  return {path,edges,minV,mWh,mAh,reason:null,final:s};
+}
+
+function search(world,start){
+  // FIFO levels minimize steps. For a given (position, service phase), a label
+  // with at least as much SOC and no greater polarization can follow every
+  // suffix of an inferior label without worsening its voltage or reserve.
+  const key=s=>s.at*2+Number(s.served);
+  const root={s:start,parent:null,d:0};
+  const frontier=new Map([[key(start),[root]]]);
+  let layer=[root],reached=start.served;
+  const dominates=(a,b)=>a.d<=b.d&&a.s.soc>=b.s.soc&&a.s.vp<=b.s.vp;
+  while(layer.length){
+    const ends=layer.filter(l=>l.s.served&&l.s.at===world.dock);
+    if(ends.length){
+      let best=ends.reduce((a,b)=>a.s.soc>=b.s.soc?a:b);
+      const route=[];
+      while(best){route.push(best.s.at);best=best.parent;}
+      return {route:route.reverse(),reached:true};
+    }
+    const next=[];
+    for(const prior of layer){
+      if(!frontier.get(key(prior.s)).includes(prior)) continue;
+      for(const to of neighbors(world,prior.s.at)){
+        const edge=move(world,prior.s,to);
+        if(edge.reason) continue;
+        const s=edge.state, label={s,parent:prior,d:prior.d+1};
+        reached ||= s.served;
+        const k=key(s), list=frontier.get(k)??[];
+        if(list.some(old=>dominates(old,label))) continue;
+        frontier.set(k,[...list.filter(old=>!dominates(label,old)),label]);
+        next.push(label);
+      }
+    }
+    layer=next;
+  }
+  return {route:null,reached};
+}
+
+function plan(world,state){
+  const {at,soc,vp,reserve,served}=state;
+  if(!Number.isInteger(at)||!world.cells[at]||world.cells[at]==="#"||
+      ![soc,vp,reserve,state.spent,state.moved].every(Number.isFinite)||
+      soc<0||soc>1||vp<0||reserve<0||reserve>1||typeof served!=="boolean")
+    throw Error("无效的小车位置或电池状态");
+  const reject=(code,shortestPath=null)=>({accepted:false,code,shortest:shortestPath,selected:null});
+  if(!served&&at===world.job) throw Error("任务点状态不一致");
+  const out=served?[at]:shortest(world,at,world.job);
+  if(!out) return reject("job_blocked");
+  const back=shortest(world,out.at(-1),world.dock);
+  if(!back) return reject("dock_blocked");
+  const direct=evaluate(world,state,[...out,...back.slice(1)]);
+  if(soc<reserve) return reject("below_reserve",direct);
+  if(served&&at===world.dock) return {accepted:true,code:"docked",shortest:direct,selected:direct};
+  const best=search(world,state);
+  if(best.route){
+    const selected=evaluate(world,state,best.route);
+    return {accepted:true,code:served?"returning":"accepted",shortest:direct,selected};
+  }
+  // Classify globally: the first failing edge of a BFS route alone cannot
+  // establish why all possible routes fail.
+  const relaxed=reserve>0?search(world,{...state,reserve:0}):best;
+  const stage=(relaxed.route?best:relaxed).reached?"return":"outbound";
+  return reject(stage+(relaxed.route?"_reserve":"_voltage"),direct);
+}
+
+function advance(world,state){
+  // Recompute here to ensure a route from before an obstacle edit cannot be used.
+  const result=plan(world,state);
+  if(!result.accepted||!result.selected.edges.length) return state;
+  return result.selected.edges[0].state;
+}
+
+const source={"cell":{"capacity_mah":220,"cutoff_v":2.65,"ocv":[[0,2.35],[0.08,2.64],[0.22,2.81],[0.55,2.99],[0.9,3.11],[1,3.2]],"r0_ohm":12.993379076873312,"r1_ohm":8.005199330690186,"tau_s":0.007990759541835408},"trainPeak":12,"trainSOC":[0.46,0.93],"temperature":25,"steps":12,"pulse":[[0,0.01],[0.14999999999997726,8],[2.7000000000000455,8],[5.7999999999999545,8],[5.9500000000000455,0.01],[6,0.01],[6.100000000000023,15],[8.649999999999977,15],[9.899999999999977,15],[10,0.01]]};
+const $=id=>document.getElementById(id);
+const txt=(id,value)=>{$(id).textContent=value;};
+const fmt=(value,digits=3)=>value==null?"—":value.toFixed(digits);
+const pct=v=>fmt(v*100,2)+"%";
+const green="#65e4c0", gold="#ffbc76";
+const issues={cutoff:"触及欠压线",empty:"电量耗尽",reserve:"侵占保留量"};
+const reasons={
+  job_blocked:"障碍隔断了前往任务点的道路。",
+  dock_blocked:"任务点或当前位置到回充站已无连通道路。",
+  below_reserve:"当前电量已低于抵站保留量。",
+  outbound_voltage:"即使不保留电量，也没有能在欠压或耗尽前抵达任务点的路线。",
+  outbound_reserve:"到达任务点前就会侵占保留量。不设保留量时存在完整路线。",
+  return_voltage:"可以到达任务点，但即使不保留电量，回充途中仍会欠压或耗尽。",
+  return_reserve:"能到任务点，但不存在满足抵站保留量的完整回程。不设保留量时可以到站。",
+  docked:"已到回充站。实验到此结束，不模拟充电。"
+};
+let world,state,result,blocked=new Set(),trail=[],cursor=1;
+const point=id=>[id%world.w*50+25,Math.floor(id/world.w)*50+25];
+const gridName=id=>"("+((id%world.w)+1)+", "+(Math.floor(id/world.w)+1)+")";
+function drawMap(){
+  const mark=(result.selected??result.shortest)?.edges[cursor-1]?.to;
+  let floor="",labels="",targets="";
+  const fixed=layout.join("");
+  for(let i=0;i<fixed.length;i++){
+    const [x,y]=point(i), t=fixed[i], shut=blocked.has(i);
+    const color=t==="#"?"#1c3949":shut?"#813c40":t==="H"?"#82501c":"#335467";
+    floor+='<rect x="'+(x-23)+'" y="'+(y-23)+'" width="46" height="46" rx="8" fill="'+color+'"/>';
+    const tag=shut?"×":t==="."||t==="#"?"":t;
+    if(tag){
+      const ink=t==="H"?gold:shut?"#ffaba5":"white";
+      labels+='<circle cx="'+x+'" cy="'+y+'" r="16" fill="#142f41"/><text text-anchor="middle" x="'+x+'" y="'+(y+6)+'" fill="'+ink+'" font-weight="700" font-size="18">'+tag+'</text>';
+    }
+    if((t==="."||t==="H")&&i!==state.at){
+      targets+='<rect role="button" tabindex="0" data-cell="'+i+'" aria-pressed="'+shut+'" aria-label="'+gridName(i)+(shut?" 移除":" 添加")+'障碍" x="'+(x-22)+'" y="'+(y-22)+'" width="44" height="44" rx="7" fill="transparent"/>';
+    }
+  }
+  function line(path,color,width,dash="",shift=0){
+    if(!path||path.length<2)return "";
+    const coords=path.map(id=>point(id).map(v=>v+shift).join(",")).join(" ");
+    return '<polyline points="'+coords+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+dash+'"/>';
+  }
+  let routes=line(trail,"#aab8cc",4,"3 6")+line(result.shortest?.path,gold,4,"8 7",-5)+line(result.selected?.path,green,6,"",4);
+  if(mark!=null){
+    const [x,y]=point(mark);
+    routes+='<rect x="'+(x-21)+'" y="'+(y-21)+'" width="42" height="42" rx="8" stroke="#fff" fill="none" stroke-width="2"/>';
+  }
+  const [x,y]=point(state.at);
+  labels+='<circle cx="'+x+'" cy="'+y+'" r="20" stroke="#fff" stroke-width="3" fill="none"/>';
+  if(fixed[state.at]===".")labels+='<circle cx="'+x+'" cy="'+y+'" r="9" fill="#fff"/>';
+  $("map").innerHTML=floor+routes+labels+targets;
+}
+function compareRow(name,r){
+  if(!r)return '<tr><th>'+name+'</th><td colspan="6">无可用路线</td></tr>';
+  const label=r.reason?issues[r.reason]+" "+gridName(r.failedAt):"通过";
+  return "<tr><th>"+name+"</th>"+[r.path.length-1,r.edges.length,fmt(r.mWh),fmt(r.mAh,4),fmt(r.minV,4),label].map(v=>"<td>"+v+"</td>").join("")+"</tr>";
+}
+function drawChart(){
+  const paths=[result.shortest,result.selected];
+  const values=paths.flatMap(r=>r?.edges.map(e=>e.minV).filter(Number.isFinite)??[]);
+  if(!values.length){$("trace").innerHTML="";return;}
+  const cut=world.cell.cutoff_v, high=Math.max(cut,...values)+.02,low=Math.min(cut,...values)-.02;
+  const n=Math.max(2,...paths.map(r=>r?.edges.length??0));
+  const X=j=>80+813*j/(n-1), Y=v=>156-128*(v-low)/(high-low);
+  let svg="";
+  for(const val of [high,cut,low]){
+    svg+='<path d="M80 '+Y(val)+' H900" stroke="'+(val===cut?"#ae3c2b":"#dbe7e9")+'" stroke-dasharray="5 4"/><text x="72" y="'+(Y(val)+4)+'" text-anchor="end">'+fmt(val)+' V</text>';
+  }
+  for(let i=0;i<n;i++)if(i%Math.ceil(n/20)===0)svg+='<text x="'+X(i)+'" y="180" text-anchor="middle">'+(i+1)+'</text>';
+  svg+='<path d="M'+X(cursor-1)+' 24 V160" stroke="#375464"/><text x="80" y="15">每格最低端电压</text><text x="898" y="197" text-anchor="end">剩余路段序号</text>';
+  paths.forEach((r,k)=>{
+    if(!r)return;
+    const color=k?"#007366":"#c06a1d";
+    const coords=r.edges.flatMap((e,i)=>e.minV==null?[]:[[X(i),Y(e.minV)]]);
+    svg+='<polyline fill="none" stroke="'+color+'" stroke-width="'+(k?2.5:4)+'" stroke-dasharray="'+(k?"":"7 6")+'" points="'+coords.map(p=>p.join(",")).join(" ")+'"/>';
+    coords.forEach(([x,y],i)=>{svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===cursor-1?5:k?2.8:4)+'" fill="'+color+'"/>';});
+  });
+  $("trace").innerHTML='<g fill="#425c6b" font-size="13">'+svg+'</g>';
+}
+function inspect(){
+  const path=result.selected??result.shortest;
+  const e=path?.edges[cursor-1];
+  txt("inspect",e?(result.selected?"可行路线":"最短路试算")+" · 第 "+cursor+" 格 "+gridName(e.to)+(e.heavy?" 重载":" 普通")+
+    "　最低 "+fmt(e.minV,4)+" V　输出 "+fmt(e.mWh,4)+" mWh　格末 SOC "+(e.state?pct(e.state.soc):"耗尽")+
+    (e.reason?"　"+issues[e.reason]+"，不执行":""):"当前没有待行驶格。");
+  drawMap();drawChart();
+}
+function refresh(){
+  const map=layout.map((row,y)=>[...row].map((c,x)=>blocked.has(y*row.length+x)?"#":c).join(""));
+  world=makeWorld(source,map,+$("scale").value/100);
+  if(!state){ state=initial(world,+$("soc").value/100);trail=[state.at]; }
+  state={...state,reserve:+$("reserve").value/100};
+  result=plan(world,state);
+  const {selected:r,shortest:b,code,accepted}=result;
+  $("soc").disabled=state.moved>0;
+  txt("socVal",$("soc").value+"%");txt("reserveVal",pct(state.reserve));txt("scaleVal",$("scale").value+"%");
+  txt("travel","当前 SOC "+pct(state.soc)+"　已走 "+state.moved+" 格 · 已输出 "+fmt(state.spent)+" mWh　"+(state.served?"任务已完成":"尚未抵达 J"));
+  txt("status",code==="docked"?"已抵站":accepted?(state.served?"返程可行":"可以接单"):(state.moved?"暂停行驶":"拒接任务"));
+  $("status").className=accepted?"":"bad";
+  const reason=reasons[code]??(b.reason?"距离最短路在 "+gridName(b.failedAt)+" "+issues[b.reason]+"。绕行多走 "+(r.path.length-b.path.length)+" 格，满足返程要求。":"最短距离可满足欠压与返程保留量约束。");
+  txt("reason",state.served&&code==="return_voltage"?"当前返程即使不保留电量也会欠压或耗尽。":state.served&&code==="return_reserve"?"现有返程无法满足抵站保留量。":reason);
+  txt("distance",r?r.edges.length+" 格":"—");txt("energy",r?fmt(r.mWh)+" mWh":"—");
+  txt("arrival",r?pct(r.final.soc):"—");txt("margin",r?.minV!=null?fmt((r.minV-world.cell.cutoff_v)*1000,1)+" mV":"—");
+  const atJob=state.served?state:r?.edges.find(e=>e.to===world.job)?.state;
+  txt("reserveInfo",r?"回程需 "+fmt((atJob.soc-r.final.soc)*world.cell.capacity_mah)+" mAh，抵站后高于保留量 "+
+     fmt((r.final.soc-state.reserve)*world.cell.capacity_mah)+" mAh。":"没有完整可行方案，当前电量保持不变。");
+  $("step").disabled=!r?.edges.length;
+  $("rows").innerHTML=compareRow("距离最短",b)+compareRow("负载可行",r);
+  const path=r??b, n=path?.edges.length??0;
+  cursor=Math.max(1,n);$("cursor").max=String(cursor);$("cursor").value=String(cursor);$("cursor").disabled=n<2;
+  const flags=[];
+  if((path?.final?.soc??state.soc)<source.trainSOC[0]||state.soc>source.trainSOC[1])flags.push("SOC 超出拟合记录的初始范围");
+  if((b?.edges.some(e=>e.heavy)||r?.edges.some(e=>e.heavy)?15:7.5)*world.scale>source.trainPeak)flags.push("候选负载峰值超过拟合峰值");
+  txt("warning",flags.length?"模型外推　"+flags.join("，")+"。":"");
+  txt("cut","欠压线 "+fmt(world.cell.cutoff_v)+" V");
+  const c=world.cell;
+  txt("model","沿用 电池实验 合成数据，"+source.temperature+" °C，容量 "+c.capacity_mah+" mAh，R₀ "+fmt(c.r0_ohm)+" Ω，R₁ "+fmt(c.r1_ohm)+" Ω，τ "+fmt(1000*c.tau_s)+" ms。按电量积分更新 SOC，分段线性插值 OCV，极化跨格连续。");
+  $("download").href="data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify({schema:"cell-route/1",simulation:true,initialPct:Number($("soc").value),map,scale:world.scale,state,trail,result},null,2));
+  inspect();
+}
+function start(){state=null;refresh();}
+function preset(name){
+  blocked.clear();
+  if(["reroute","unsafe","closed"].includes(name))blocked.add(87);
+  if(["unsafe","closed"].includes(name))blocked.add(22);
+  if(name==="closed")blocked.add(61);
+  $("soc").value=name==="reserve"?"35.6":name==="high"?"60":"37";
+  $("scale").value="100";$("reserve").value="35";start();
+}
+$("presets").addEventListener("click",e=>{const b=e.target.closest("[data-demo]");if(b)preset(b.dataset.demo);});
+$("restart").addEventListener("click",start);
+$("step").addEventListener("click",()=>{
+  const next=advance(world,state);
+  if(next!==state){state=next;trail.push(state.at);refresh();}
+});
+$("soc").addEventListener("input",start);
+for(const key of ["reserve","scale"])$(key).addEventListener("input",refresh);
+$("cursor").addEventListener("input",()=>{cursor=+$("cursor").value;inspect();});
+function toggle(e){
+  const cell=e.target.closest("[data-cell]");if(!cell)return;
+  const id=Number(cell.dataset.cell);
+  if(id===state.at||!".H".includes(layout.join("")[id]))return;
+  if(blocked.has(id))blocked.delete(id);else blocked.add(id);
+  refresh();
+  if(e.type==="keydown")$("map").querySelector('[data-cell="'+id+'"]').focus();
+}
+$("map").addEventListener("click",toggle);
+$("map").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(e);}});
+preset("base");
+
+$("reload").onclick=()=>$("restore").click();
+$("restore").onchange=async()=>{
+ try{
+  const f=$("restore").files[0];if(!f)return;
+  if(f.size>1048576)throw Error();
+  const d=JSON.parse(await f.text()),s=d.state;
+  const clean=layout.join(""), flat=d.map.join("");
+  if(d.schema!=="cell-route/1"||d.simulation!==true||!Number.isFinite(d.initialPct)||d.initialPct<15||d.initialPct>90||d.map.length!==layout.length||
+    d.map.some(r=>typeof r!=="string"||r.length!==13)||
+    [...flat].some((v,i)=>v!==clean[i]&&!(v==="#"&&".H".includes(clean[i])))||
+    !Number.isFinite(d.scale)||d.scale<.6||d.scale>1.5||!Number.isFinite(s.reserve)||s.reserve<0||s.reserve>.6||
+    !Array.isArray(d.trail)||d.trail.length!==s.moved+1||s.moved<0||s.spent<0||
+    d.trail[0]!==world.start||d.trail.at(-1)!==s.at||s.served!==d.trail.includes(world.job)||
+    d.trail.some((v,i)=>!Number.isInteger(v)||!clean[v]||clean[v]==="#"||i&&
+     Math.abs(v%13-d.trail[i-1]%13)+Math.abs(Math.floor(v/13)-Math.floor(d.trail[i-1]/13))!==1))throw Error();
+  const restored={at:s.at,soc:s.soc,vp:s.vp,reserve:s.reserve,served:s.served,spent:s.spent,moved:s.moved};
+  const w=makeWorld(source,d.map,d.scale),p=plan(w,restored);
+  if(p.code!==d.result.code||JSON.stringify(p.selected?.path)!==JSON.stringify(d.result.selected?.path))throw Error();
+  blocked=new Set([...flat].flatMap((v,i)=>v!==clean[i]?[i]:[]));
+  state=restored;trail=d.trail;$("scale").value=Math.round(d.scale*100);$("reserve").value=s.reserve*100;
+  $("soc").value=d.initialPct;
+  refresh();txt("message","路线已重算，历史状态为输入快照");
+ }catch{txt("message","无效路线，保留原方案");}
+ finally{$("restore").value="";}
+};
+
+</script></body></html>

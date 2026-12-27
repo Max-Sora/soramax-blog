@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>ADC calibration · Measurement lab</title>
+<link href="./lab.css" rel="stylesheet"><script defer src="./browser.js"></script>
+</head><body data-pagefind-body>
+<header><nav><b>EE / Measurement lab</b><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav></header>
+<main>
+<div class="intro"><div><p class="kicker">01 &nbsp; / &nbsp; Time-domain analysis</p><h1>ADC drift calibration</h1></div>
+<p>Estimate the changing offset between an ADC and a reference. Test the correction on samples kept out of the fit.</p></div>
+<div class="bar">
+<label class="upload">Open CSV or JSON<input type="file" id="file" accept=".csv,.json"></label>
+<button id="demo">Drift example</button><select aria-label="Synthetic paired group" id="group"></select><button id="paired">Load pairs</button><button id="new">New project</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="conflict" aria-labelledby="conflictTitle" hidden>
+<h2 id="conflictTitle">Review incoming changes</h2>
+<p id="counts"></p>
+<p id="explain"></p>
+<div class="scroll" tabindex="0" aria-label="Review affected records"><table><thead><tr><th>Record ID</th><th>Current</th><th>Proposed</th></tr></thead><tbody id="diff"></tbody></table></div>
+<label for="ack"><input id="ack" type="checkbox" autocomplete="off"> I reviewed the differences and approve this batch.</label>
+<div class="bar"><button id="cancel">Keep current project</button><button id="apply" disabled>Apply reviewed changes</button></div>
+</section>
+<div class="bench">
+<section class="editor">
+<p class="kicker">Input &nbsp; / &nbsp; seconds · volts</p>
+<h2><label for="rows">Paired readings</label></h2>
+<p id="origin"></p>
+<textarea id="rows" spellcheck="false" autocapitalize="off" wrap="off" aria-describedby="help"></textarea>
+<p id="help">Paste 5–1,000 rows in time order. Mark at least 3 as <b>fit</b> and 2 as <b>holdout</b>. Range ±10 V. Files ≤1 MiB.</p>
+<button id="run">Estimate &amp; verify →</button>
+<p id="project"></p>
+</section>
+<section class="analysis">
+<div class="heading"><h2>Holdout check</h2><b id="verdict"></b></div>
+<div id="waiting" hidden>Run the edited samples to see a new estimate.</div>
+<div id="result">
+<div class="metrics"><div>Drift · mV/s<strong id="slope"></strong></div><div>Raw RMSE · mV<strong id="before"></strong></div><div>Adjusted · mV<strong id="after"></strong></div></div>
+<div class="legend"><span>● Fit</span><span>○ Held out</span><span>― Estimate</span><span>◆ Corrected</span></div>
+<div id="plot"></div>
+<p id="finding"></p><p id="domain"></p>
+</div>
+</section></div>
+<section id="review">
+<div class="heading"><h2>Validation report</h2>
+<div class="bar"><button id="csv">Input CSV</button><button id="report">Report JSON</button><button id="save">EE project</button><button id="print">Print</button></div></div>
+<p id="summary"></p>
+<div class="scroll" tabindex="0" aria-label="Holdout data, scroll for all values"><table>
+<thead><tr><th>Time · s</th><th>Ref · V</th><th>ADC · V</th><th>Raw · mV</th><th>Estimate · mV</th><th>Adjusted · V</th><th>Error · mV</th></tr></thead><tbody id="values"></tbody></table></div>
+</section>
+<section id="method"><p class="kicker">02 &nbsp; / &nbsp; Method</p>
+<h2>What does the fit remove?</h2>
+<div class="cols"><p>Each pair gives an error of 1,000 × (ADC − reference) in mV. Least squares fits a straight line to training errors over elapsed seconds. Subtract its prediction from each held-out ADC value and compare root mean squared error (RMSE), bias and peak absolute error. Smaller RMSE indicates improvement on this split only.</p>
+<p>Time, reference and raw ADC must each stay inside their training range. This checks separate ranges, not joint coverage. Load changes can mimic drift. This model cannot separate gain, temperature or reference errors. Pair examples hold out the middle load and do not apply the bench’s static trim.</p>
+<p>Open a paired bench EE project to use its selected run. Linked rows refresh on import. Editing creates an independent series. A report carries samples and recalculated results. Files for the same project merge by ID. Omitted records from other tools stay attached. Conflicts reject the whole batch unless you review and approve value changes. Unit, type or source changes require corrected input. Use anonymous inputs only. Nothing persists after reload. Save before leaving.</p></div>
+</section>
+<section class="paths"><p class="kicker">03 &nbsp; / &nbsp; Follow the evidence</p><h2>Related experiments</h2>
+<a href="./engineering-lab/index.html#bias12">Replay the ADC offset, buck ripple or RF sweep <span>Reproduce ↗</span></a>
+<a href="./lab-comparison/index.html">Compare two sweep versions and locate threshold crossings <span>Compare ↗</span></a>
+<a href="./lab-evidence/index.html#en/bias12/pitch">Trace the bundled bias figures in an interview <span>Explain ↗</span></a>
+<a href="./adc-lab-kit/index.html">Analyze synthetic ADC codes for distortion and aliasing <span>Spectrum ↗</span></a>
+<a href="./ddr-transfer/index.html">Check board, revision and channel before timing analysis <span>Transfer ↗</span></a>
+<a href="./ddr-workbench/index.html">Load a verified DDR route and compare estimated margins <span>Timing ↗</span></a>
+<p>These tools use their own examples and file formats. They do not read your calibration session.</p></section></main></body></html>

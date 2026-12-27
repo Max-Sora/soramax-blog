@@ -1,0 +1,36 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f9;color:#182d40;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#112d42;color:#dae8f0;padding:15px 0}
+header b{color:white;font-size:16px;margin-right:12px}
+main,header>div{width:min(1410px,94%);margin:auto}
+.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header small,h1,h2{margin:0 auto 0 0}
+header small{margin:0 0 0 auto;color:#8ce3d0}
+h1{font-size:25px}h2{font-size:16px}h2 small{color:#60788a}
+main>.line{margin:24px 0 16px}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #bfced8;border-radius:6px;padding:7px 11px;cursor:pointer}
+button:hover,select:hover{border-color:#007b72;background:#eefaf8}
+button.primary,button.active{background:#006e68;color:white;border-color:#006e68}
+#stats,section{background:white;border:1px solid #d9e3ea;border-radius:11px;margin-bottom:15px;overflow:hidden}
+#stats{display:grid;grid-template-columns:repeat(6,1fr);padding:16px 0}
+#stats div{padding:0 20px;color:#496173;border-right:1px solid #e6edf1}
+#stats b{display:block;font:600 27px/1.35 "Segoe UI",sans-serif;color:#123952}
+#stats div:nth-child(3) b,#result{color:#00786e}
+.compare{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;padding:20px 24px}
+.compare .line{margin:12px 0}
+#result{font-size:18px}
+#plot{width:100%;max-height:142px;display:block}
+p,footer,#count{color:#526a7d;font-size:13px;margin:6px 0 0}
+.bar,.note{padding:14px 18px}
+.scroll{overflow:auto;max-height:52vh}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap;text-align:left}
+th,td{padding:8px 11px;border-bottom:1px solid #edf1f5}
+th{position:sticky;top:0;background:#e8eff4;color:#344e62}
+td button{padding:1px 5px;margin-right:4px}
+tr.changed{background:#ecf9f5}
+tr:hover{background:#eef5fc}
+.warn,#alert{color:#a34a13;font-weight:bold}
+.good{color:#00695d;font-weight:bold}
+#alert{padding:10px;margin-bottom:14px;background:#fff2e5}
+footer{margin:16px 0 30px}
+@media(max-width:820px){.compare{grid-template-columns:1fr;padding:14px}#stats{grid-template-columns:repeat(3,1fr);row-gap:15px}#stats div{padding:0 10px}h1{width:100%}.line{gap:6px}}

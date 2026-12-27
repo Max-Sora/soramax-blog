@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'">
+<title>虚拟仪表工作台 · SCPI × 一致性</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="bench.js"></script><script defer src="charts.js"></script><script defer src="app.js"></script>
+<style>.return{display:flex;gap:18px;padding:8px 5%;align-items:center;background:#132737;font:600 15px/42px system-ui}.return a{color:#fff} @media(prefers-color-scheme:dark){html{background:#111;filter:invert(.91) hue-rotate(180deg)}.return{filter:invert(1) hue-rotate(180deg)}}</style></head><body data-pagefind-body><div class="return"><a data-no-swup href="../">← 电路对照台</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></div><main>
+<header><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#4936b6"/><path d="M6 19h6l3-10 6 18 3-8h6" fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round"/></svg> TEST LAB <i>/</i> 03</div>
+<span class="offline">●　离线模拟　 ·　 无仪器连接</span></header>
+<div class="intro"><div><h1>虚拟仪表工作台</h1><p>虚拟 DMM 掉线回放　/　ADC 与 DMM 配对偏差</p></div>
+<div class="actions"><label class="file">复算 JSON<input type="file" id="file" accept=".json" aria-label="导入并复算证据"></label><button id="pairs">配对 CSV</button><button id="events">事件 CSV</button><button class="primary" id="json">↓ 导出证据</button></div></div>
+<div id="message" role="status">正在校验原始记录。如未显示，请检查本地文件。</div>
+<div id="ui" hidden>
+<nav id="presets" aria-label="实验情景"></nav>
+<section class="panel controls">
+<div><label for="retries">重试上限</label><div class="step"><button id="minus" aria-label="减少重试">−</button><input type="number" id="retries" min="0" max="10" value="1"><button id="plus" aria-label="增加重试">+</button></div></div>
+<div><label for="start">故障起始请求</label><input type="number" id="start" min="1" max="60" value="3"></div>
+<div><label for="burst">连续延迟次数</label><input type="number" id="burst" min="0" max="60" value="1"></div>
+<div><label for="delay">响应延迟 <output id="delayV"></output></label><input id="delay" type="range" min="1" max="500"></div>
+<div><label for="timeout">超时时限 <output id="timeoutV"></output></label><input id="timeout" type="range" min="1" max="500"></div>
+<div><label for="limit">均差阈值 <output id="limitV"></output></label><input id="limit" type="range" min="0" max="50" step=".1"></div>
+</section>
+<div class="grid">
+<section class="panel dark">
+<div class="head"><h2>请求时序</h2><span id="source"></span></div>
+<div class="kpis" id="timing"></div>
+<div id="latency" class="chart"></div>
+<div class="legend"><span>● 正常</span><span>● 超时</span><span>● 重试成功</span><span>┄ 时限</span></div>
+<div class="rail"><b id="sample"></b><button id="jump">定位事件 ↓</button></div>
+<div id="trace"></div><p id="clock"></p>
+</section>
+<section class="panel error">
+<div class="head"><h2>配对误差</h2><select id="group" aria-label="样品与轮次"></select></div>
+<div class="kpis" id="agreement"></div>
+<div id="diff" class="chart"></div>
+<p id="explain"></p>
+<div id="offsets"></div>
+</section>
+</div>
+<section class="panel">
+<div class="head"><h2>故障前后对照</h2><span class="state" id="decision" role="status"></span></div>
+<p id="focus"></p>
+<div class="scroll"><table><thead><tr><th>情景</th><th>耗时 ms</th><th>配对</th><th>DMM / V</th><th>ADC / V</th><th>差值 mV</th><th>本档均差 mV</th><th>本档结论</th></tr></thead><tbody id="compare"></tbody></table></div>
+<p id="conclusion"></p>
+</section>
+<section class="panel">
+<div class="head"><h2>采样计划</h2><span class="muted">按样本键回溯　·　空缺保持缺测</span></div>
+<div id="plan"></div>
+</section>
+<section class="panel" id="ledger">
+<div class="head"><h2 tabindex="-1" id="logtitle">原始事件与复算</h2><button id="back">回到选点 ↑</button></div>
+<div class="filters"><select id="logsource" aria-label="记录来源"><option value="live">当前回放</option><option value="0">原始 · retry0_events.csv</option><option value="1">原始 · retry1_events.csv</option></select>
+<select id="filter" aria-label="筛选事件"><option value="sample">当前样本</option><option value="timeouts">所有超时</option><option value="all">全部请求</option></select></div>
+<p id="loghint"></p>
+<div class="scroll logs"><table><thead><tr><th>请求号</th><th>运行编号</th><th>样本</th><th>轮次</th><th>尝试</th><th>SCPI</th><th>延迟 ms</th><th>时限 ms</th><th>状态</th><th>读数 V</th></tr></thead><tbody id="log"></tbody></table></div>
+</section>
+<details class="panel"><summary>计算规则与归档来源</summary>
+<p>仅虚拟命令 MEAS:VOLT:DC? 计入请求。正常响应 1 ms。指定延迟按全局请求号连续注入，重试也消耗请求号。超过时限的响应无读数，时限相等时成功。串行耗时按每次响应时间与时限的较小值相加，不含通信开销。</p>
+<p>差值为 ADC − DMM。每档须有 5 对，绝对均差严格大于阈值才触发偏移复核。任一缺测阻断整批，保留已有配对供观察。相关系数和一致性界限均不作放行依据。此实验只做完整性和偏移筛查。</p>
+<p>原始事件表的请求号从 1 开始，与 CSV 数据行顺序一致。延迟为依据原脚本还原的模拟值。自定义故障不改写原表。每份 JSON 包含参数、样本、事件与一致性统计，可导入重算。两个 CSV 为分表导出。</p><p id="id"></p></details>
+</div></main></body></html>

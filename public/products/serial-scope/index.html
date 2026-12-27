@@ -15,7 +15,7 @@
 <button id="export" class="primary">↓ 导出脱敏报告</button>
 </div></header>
 <main class="wrap"><div class="line hero"><div><h1>时钟与串口采集诊断</h1><p>从采集块追到写入槽，区分传输截断、入口拒收与生产覆盖。</p></div>
-<div class="line right"><select id="fixture" aria-label="仿真输入"><option value="kit">双路丢帧</option><option value="uart">半包与乱码</option><option value="drift">回绕与漂移</option><option value="restart">双重启</option></select><button id="resetSource">载入示例</button><button id="importSource">导入采集</button><input type="file" id="sourceFile" accept=".json" hidden><button id="saveSource">导出便携输入</button><span>离线包暂不可用，仍可导出本地输入。</span></div></div>
+<div class="line right"><select id="fixture" aria-label="仿真输入"><option value="kit">双路丢帧</option><option value="uart">半包与乱码</option><option value="drift">回绕与漂移</option><option value="restart">双重启</option></select><button id="resetSource">载入示例</button><button id="importSource">导入采集</button><input type="file" id="sourceFile" accept=".json" hidden><button id="saveSource">导出便携输入</button><a class="portable" data-no-swup id="portable" href="/offline-kits/capture-kit.zip" download>下载离线包 ↓</a> <a href="/offline-kits/capture-kit.zip.sha256" download>SHA-256</a></div></div>
 <section class="panel config">
 <form id="setup">
 <label>采样时钟 · Hz<input id="rate" value="30000/1001" required></label>

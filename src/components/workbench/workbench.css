@@ -1,0 +1,92 @@
+.wb {
+  --wb-ink: light-dark(#192e40, #e0ecf4);
+  --wb-muted: light-dark(#526578, #b4c6d6);
+  --wb-accent: light-dark(#255e85, #96d1f6);
+  --wb-line: color-mix(in srgb, var(--wb-muted) 27%, transparent);
+  --wb-fill: color-mix(in srgb, var(--wb-accent) 6%, transparent);
+  color-scheme: light;
+  color: var(--wb-ink);
+  border-top: 3px solid var(--primary, #6086aa);
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2.2rem);
+  overflow-wrap: anywhere;
+  margin-bottom: 1rem;
+  container: directory / inline-size;
+}
+.dark .wb, [data-theme="dark"] .wb {color-scheme: dark}
+.wb :is(h1,h2,p,ol,figure,pre) {margin:0;line-height:1.55}
+.wb h1 {font-size:clamp(1.7rem,5cqi,2.8rem);font-weight:750;letter-spacing:-.045em;line-height:1.13;margin:.85rem 0 .55rem}
+.wb h2 {font-size:1.18rem;font-weight:700;letter-spacing:-.015em}
+.wb p {color:var(--wb-muted);font-size:.96rem}
+.wb small,.wb-mark {font:600 .76rem/1.55 var(--font-jetbrains-mono,monospace);color:var(--wb-muted)}
+.wb-mark {letter-spacing:.08em;text-transform:uppercase}
+.wb-mark:before {content:"";display:inline-block;height:.75rem;width:.42rem;transform:skew(-16deg);background:#bd8834;margin-right:.55rem}
+.wb .wb-top,.wb .wb-row,.wb .wb-find {display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.wb .wb-top {justify-content:space-between}
+.wb .wb-row,.wb .wb-find {margin-top:.85rem}
+.wb .wb-find input {flex:1;min-width:8rem}
+.wb a {font-weight:650;color:var(--wb-accent);text-underline-offset:.23em}
+.wb a:hover {text-decoration:underline}
+.wb :is(button,input,textarea,select,.wb-chip,.wb-upload) {display:inline-flex;align-items:center;max-width:100%;min-width:0;min-height:2.6rem;color:inherit;background:var(--wb-fill);border:1px solid var(--wb-line);border-radius:.45rem;padding:.55rem .82rem;font-size:.88rem;line-height:1.4}
+.wb :is(button,.wb-chip,.wb-upload) {cursor:pointer;font-weight:650}
+.wb :is(button,.wb-chip,.wb-upload):hover {border-color:var(--wb-accent);text-decoration:none}
+.wb :is(button[aria-pressed=true],.wb-primary) {color:white;background:#265d80;border-color:#265d80}
+.wb :is(input,select,textarea) {width:100%;font-size:1rem}
+.wb :is(select,option) {background-color:light-dark(white,#1c2733)}
+.wb textarea,.wb pre {resize:vertical;white-space:pre-wrap;word-break:break-word;font: .88rem/1.55 var(--font-jetbrains-mono,monospace)}
+.wb :is(a,input,select,summary,textarea,button):focus-visible,.wb .wb-upload:focus-within {outline:2px solid var(--wb-accent);outline-offset:2px}
+.wb .wb-search,.wb .wb-fields,.wb .wb-metrics,.wb .wb-cards,.wb .wb-workflows {display:grid;gap:.85rem;margin-top:1.15rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+.wb .wb-search {grid-template-columns:2fr 1.2fr 1fr}
+.wb .wb-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+.wb .wb-fields label:not(.wb-upload) {display:grid;gap:.3rem;font-weight:600;font-size:.86rem}
+.wb .wide {grid-column:1/-1}
+.wb .wb-upload {position:relative;overflow:hidden}
+.wb .wb-upload input {position:absolute;inset:0;opacity:0;cursor:pointer}
+.wb .wb-cards {grid-template-columns:repeat(auto-fill,minmax(min(100%,16.5rem),1fr))}
+.wb .wb-cards article {display:flex;flex-direction:column;gap:.48rem;border:1px solid var(--wb-line);border-radius:.7rem;padding:1rem;background:linear-gradient(148deg,var(--wb-fill),transparent 66%)}
+.wb .wb-cards article:hover {border-color:var(--wb-accent)}
+.wb .wb-cards p {flex:1}
+.wb .wb-star {font-size:1.4rem;padding:.16rem .56rem;min-height:2.4rem}
+.wb .wb-star[aria-pressed=true] {color:#ffcd78;background:#353744}
+.wb .wb-tag {font-size:.78rem;min-height:2rem;padding:.3rem .55rem}
+.wb details {border-top:1px solid var(--wb-line);font-size:.9rem;padding-top:.6rem}
+.wb summary {cursor:pointer;font-weight:650}
+.wb ol:not(.wb-stages) {list-style:decimal;padding-left:1.3rem;margin:.55rem 0}
+.wb .wb-guide {margin:1rem 0 .45rem;padding:.6rem .9rem;border-left:3px solid #bb853b;background:var(--wb-fill);font-size:.93rem}
+.wb .wb-metrics {grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.5rem}
+.wb .wb-metrics div {display:grid;gap:.35rem;border:1px solid var(--wb-line);padding:.8rem;background:var(--wb-fill)}
+.wb .wb-metrics strong {font-size:1.13rem;font-variant-numeric:tabular-nums}
+.wb .wb-table,.wb pre {max-width:100%;max-height:21rem;overflow:auto;margin-top:1rem}
+.wb table {font-size:.85rem;width:100%;text-align:left;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.wb td,.wb th {padding:.6rem .35rem;border-bottom:1px solid var(--wb-line)}
+.wb th {color:var(--wb-muted)}
+.wb .wb-plot {margin-top:1rem;background:#12293b;border-radius:.5rem;padding:.9rem;color:#c5dae9}
+.wb .wb-plot svg {width:100%;height:auto}
+.wb .wb-plot small {color:#c5dae9}
+.wb figcaption {display:flex;gap:1rem;flex-wrap:wrap;font-weight:650;font-size:.87rem}
+.wb figcaption span:first-child {color:#6de2e8}
+.wb figcaption span:last-child {color:#ffbe68}
+.wb .wb-stages {display:flex;gap:.35rem;flex-wrap:wrap;font-size:.82rem;margin-top:1rem}
+.wb .wb-stages li {padding:.4rem;border-bottom:3px solid var(--wb-line)}
+.wb .wb-stages .done {border-color:#37947b}
+.wb .wb-stages [aria-current] {background:var(--wb-fill);border-color:#bb853b;font-weight:700}
+.wb [role=alert] {color:light-dark(#983820,#ffb896);padding:1rem 0}
+.wb .wb-next {display:inline-block;margin-top:1.3rem}
+.wb.wb-entry {padding:1.2rem}
+.wb .wb-workflows h2 {font-size:1rem}
+.wb .wb-workflows .wb-row {margin-top:.4rem}
+@container directory (max-width: 34rem) {
+  .wb .wb-search {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wb .wb-search input {grid-column:1/-1}
+  .wb .wb-fields {grid-template-columns:minmax(0,1fr)}
+  .wb .wb-search select {padding:.5rem .2rem;font-size:.9rem}
+  .wb .wb-fields input {min-height:2.8rem}
+}
+.wb .wb-base {background:var(--wb-fill);box-shadow:inset 0 0 0 2px var(--wb-accent)}
+.wb .wb-study {margin:1rem 0;border-left:3px solid var(--wb-accent);padding:.75rem 1rem;background:var(--wb-fill)}
+.wb .wb-chart {display:flex;align-items:end;gap:clamp(1px,.7cqi,7px);height:8rem;margin:.85rem 0;border-bottom:1px solid var(--wb-line)}
+.wb .wb-chart span {flex:1;background:var(--wb-accent);min-height:2px}
+.wb .wb-chart span[data-highlight=true] {background:#c28736}
+@container directory (max-width: 27rem) {
+  .wb .wb-table table[aria-label="Runtime sensitivity"] :is(th,td,small) {font-size:.72rem;padding:.25rem}
+}

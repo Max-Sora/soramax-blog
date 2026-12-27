@@ -7,5 +7,11 @@ import MainGridLayout from "@/layouts/MainGridLayout.astro";
 	title="EE Intelligence"
 	description="A public, read-only Event Intelligence and Signal Lab demo with provenance, uncertainty and leakage-safe backtesting."
 >
+	<nav class="card-base mb-4 flex flex-wrap gap-4 p-5 font-bold" aria-label="Sampling labs">
+		<a href="/tools/ee-intelligence/scope-lab/" data-no-swup>Scope lab</a>
+		<a href="/tools/ee-intelligence/adc-spectrum/" data-no-swup>ADC spectrum</a>
+		<a href="/tools/ee-intelligence/uart-replay/" data-no-swup>UART replay</a>
+		<a href="/tools/" data-no-swup>All tools</a>
+	</nav>
 	<EEIntelligence client:load />
 </MainGridLayout>

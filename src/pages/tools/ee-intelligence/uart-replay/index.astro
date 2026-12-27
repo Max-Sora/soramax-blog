@@ -1,0 +1,7 @@
+---
+import Sampling from "@/components/workbench/Sampling.svelte";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+---
+<MainGridLayout title="UART capture replay" description="Find the first UART frame loss and compare DMA events with calibrated receive times.">
+  <Sampling client:load kind="uart-replay" />
+</MainGridLayout>

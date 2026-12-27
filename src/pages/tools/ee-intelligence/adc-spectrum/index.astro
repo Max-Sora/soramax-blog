@@ -1,0 +1,7 @@
+---
+import Sampling from "@/components/workbench/Sampling.svelte";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+---
+<MainGridLayout title="ADC spectrum lab" description="Explore quantization, harmonics and aliasing, then recompute a synthetic ADC record.">
+  <Sampling client:load kind="adc-spectrum" />
+</MainGridLayout>

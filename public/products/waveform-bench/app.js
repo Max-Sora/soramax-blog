@@ -381,3 +381,25 @@ function openPanel(){
 }
 openPanel();
 window.addEventListener("hashchange",openPanel);
+if(location.hash==="#from-scope"){
+ const key="soramax.dual.scope.once";
+ try{
+  const raw=sessionStorage.getItem(key);
+  sessionStorage.removeItem(key);
+  need(raw&&raw.length<1200000,"Capture missing or expired.");
+  const {a,b}=JSON.parse(raw);
+  const traces=[a,b].map(csv=>{
+   need(typeof csv==="string"&&csv.length<=524288,"Invalid scope trace.");
+   const parsed=E.parse(csv,"s","V");
+   need(parsed.length===1,"Expected one channel.");
+   return parsed[0];
+  });
+  need(traces[0].length===traces[1].length&&traces[0].every(([t],i)=>t===traces[1][i][0]),"Unequal time bases.");
+  commit(session(traces,"view"),"Dual-channel scope");
+  tab("measure");
+  notice("Scope capture imported. Times in seconds, amplitudes in volts.");
+ }catch{
+  tab("input");notice("No valid scope transfer. Showing synthetic example instead.");
+ }
+ history.replaceState(null,"",location.pathname);
+}

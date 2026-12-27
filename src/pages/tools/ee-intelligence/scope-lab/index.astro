@@ -1,0 +1,7 @@
+---
+import Sampling from "@/components/workbench/Sampling.svelte";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+---
+<MainGridLayout title="Dual-channel scope" description="Normalize two voltage channels, inspect a waveform and reproduce a scope measurement offline.">
+  <Sampling client:load kind="scope-lab" />
+</MainGridLayout>

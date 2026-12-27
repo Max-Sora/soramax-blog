@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <title>书屿 · 书目批处理</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./borrow/bookisle-core.js"></script>
+  <script defer src="./catalog.js"></script>
+  <script defer src="./file-encoding.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body data-pagefind-body>
+  <header><div class="frame header-row">
+    <div><p class="brand">BOOKISLE 书屿</p><h1>书目批处理</h1></div>
+    <nav aria-label="站点导航">
+      <a href="/projects/" data-no-swup>项目</a><a href="/tools/" data-no-swup>工具</a>
+      <a href="./borrow/">借还演示</a>
+    </nav>
+  </div></header>
+  <main class="frame">
+    <section class="intro" aria-label="操作说明">
+      <p>导入或粘贴两份书目，修正冲突并下载合并 CSV。再到借还页预览并确认入库。</p>
+      <button id="sample" type="button">载入演示样例</button>
+    </section>
+    <form id="review">
+      <div class="inputs">
+        <section class="panel">
+          <div class="heading"><h2><label for="baseline">现有书目</label></h2><span>可选</span></div>
+          <label class="file">打开现有书目 CSV <input id="baseline-file" type="file" accept=".csv,text/csv"></label>
+          <textarea id="baseline" spellcheck="false" rows="7" placeholder="留空可只在待处理书目内去重"></textarea>
+        </section>
+        <section class="panel">
+          <div class="heading"><h2><label for="incoming">待处理书目</label></h2></div>
+          <label class="file">打开待处理书目 CSV <input id="incoming-file" type="file" accept=".csv,text/csv"></label>
+          <textarea id="incoming" spellcheck="false" rows="7" placeholder="isbn,title,author,categoryName,shelfCode"></textarea>
+        </section>
+      </div>
+      <div class="controls"><button id="analyze">检查并合并</button><button id="export" type="button" disabled>下载合并 CSV</button>
+        <a href="./borrow/#inventory">打开库存导入</a></div>
+    </form>
+    <p id="feedback" role="status">支持 UTF-8 CSV，每份最多 512 KiB、1,000 条书目。</p>
+    <section class="panel results" aria-labelledby="result-title" hidden>
+      <h2 id="result-title">对账结果</h2>
+      <dl id="stats" class="stats"></dl>
+      <h3>错误和冲突</h3><ul id="issues"></ul>
+      <h3>合并预览</h3><ul id="records" class="records"></ul>
+    </section>
+    <details class="panel">
+      <summary>支持的字段与处理规则</summary>
+      <a href="./example-input.csv" download>下载 CSV 输入样例</a>
+      <p>表头为 <code>isbn,title,author,categoryName,shelfCode</code>，顺序可调。可加 <code>totalStock</code> 列，填写 0–1000 册或留空。</p>
+      <p>识别通过校验的 ISBN-10、ISBN-13 和演示编号。ISBN-10 统一转换为 ISBN-13。同编号且字段相同的记录合并，字段不同则标出所在行与对照行。</p>
+      <p>引号可包住逗号与跨行内容。所有错误修正后才能导出。更改输入后请重新检查。</p>
+    </details>
+  </main>
+</body>
+</html>

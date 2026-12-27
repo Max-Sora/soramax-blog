@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <title>书屿 · 图书与设备借还演示套件</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./bookisle-core.js"></script>
+  <script defer src="./equipment-core.js"></script>
+  <script defer src="../catalog.js"></script>
+  <script defer src="../file-encoding.js"></script>
+  <script defer src="./inventory.js"></script>
+  <script defer src="./kit-core.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body data-pagefind-body>
+  <header><div class="frame masthead">
+    <div><p class="brand">BOOKISLE 书屿</p><h1>图书与设备借还套件</h1><p>本地离线仿真</p></div>
+    <div class="tools">
+      <label>恢复事件备份 <input id="import" type="file" accept=".json,application/json"></label>
+      <button id="export" type="button">下载事件备份</button>
+    </div>
+  </div></header>
+  <nav class="frame site-links" aria-label="导航"><a href="../">书目批处理</a><a href="/projects/" data-no-swup>项目</a><a href="/tools/" data-no-swup>工具</a><a href="./example-events.json" download>下载借还演示样例</a></nav>
+  <main class="frame">
+    <div class="toolbar">
+      <label>演示读者 <select id="reader"><option>B</option><option>A</option><option>C</option></select></label>
+      <p id="feedback" role="status" aria-live="polite">可切换读者，演示两个模块的借还流程。</p>
+    </div>
+    <section class="panel" aria-labelledby="summary-title">
+      <h2 id="summary-title">匿名待办</h2>
+      <div id="summary" class="summary"></div>
+    </section>
+    <section class="panel" id="inventory" aria-labelledby="inventory-title">
+      <h2 id="inventory-title">将合并书目导入借还库存</h2>
+      <p>选择书目批处理导出的 CSV，核对新增和库存变更，再确认入库。</p>
+      <p class="site-links"><a href="./example-inventory.csv" download>下载库存样例</a><a href="./example-inventory-backup.json" download>下载入库与借阅备份样例</a></p>
+      <div class="tools">
+        <label>选择合并 CSV <input id="inventory-file" type="file" accept=".csv,text/csv"></label>
+        <button id="inventory-confirm" type="button" disabled>确认入库</button>
+      </div>
+      <p id="inventory-status" role="status">未载入文件。</p>
+      <ul id="inventory-changes" class="inventory-changes"></ul>
+    </section>
+    <div class="columns">
+      <section class="panel" aria-labelledby="books-title">
+        <h2 id="books-title">图书借还</h2>
+        <label>书目检索 <input id="search" type="search" placeholder="书名、作者或演示编号"></label>
+        <label>分类 <select id="category"><option value="">全部</option></select></label>
+        <div id="catalog"></div>
+        <h3>当前读者的借阅与预约</h3>
+        <div id="book-records"></div>
+        <h3>图书借阅统计</h3>
+        <label>统计范围 <select id="period"><option value="7">近 7 天</option><option value="30">近 30 天</option></select></label>
+        <p id="book-trend" class="muted"></p>
+        <details><summary>每日借阅与热门图书</summary><div id="book-breakdown"></div></details>
+      </section>
+      <section class="panel" aria-labelledby="equipment-title">
+        <h2 id="equipment-title">设备借还</h2>
+        <form id="clock" class="tools compact">
+          <label>设备演示时钟（UTC） <input id="time" type="datetime-local" required></label><button>推进</button>
+        </form>
+        <form id="schedule" class="tools compact">
+          <label>设备实例 <select id="unit"></select></label>
+          <label>开始时间 <input id="start" type="datetime-local" value="2026-12-25T09:00" required></label>
+          <label>结束时间 <input id="end" type="datetime-local" value="2026-12-25T11:00" required></label>
+          <button>预约设备</button>
+        </form>
+        <h3>设备与附件</h3>
+        <div id="units"></div>
+        <h3>当前读者的时段与借单</h3>
+        <div id="equipment-records"></div>
+        <h3>附件损耗记录</h3>
+        <div id="incidents"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

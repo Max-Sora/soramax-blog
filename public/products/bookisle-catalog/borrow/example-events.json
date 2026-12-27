@@ -1,0 +1,109 @@
+{
+  "kind": "bookisle-offline-kit",
+  "schemaVersion": 1,
+  "simulation": true,
+  "streams": {
+    "books": [
+      {
+        "domain": "books",
+        "id": "E1",
+        "action": {
+          "type": "reserve",
+          "readerId": "B",
+          "bookId": 1
+        }
+      },
+      {
+        "domain": "books",
+        "id": "E2",
+        "action": {
+          "type": "return",
+          "readerId": "A",
+          "loanId": 1
+        }
+      },
+      {
+        "domain": "books",
+        "id": "E3",
+        "action": {
+          "type": "borrow",
+          "readerId": "B",
+          "bookId": 1
+        }
+      },
+      {
+        "domain": "books",
+        "id": "E4",
+        "action": {
+          "type": "return",
+          "readerId": "C",
+          "loanId": 2
+        }
+      }
+    ],
+    "equipment": [
+      {
+        "domain": "equipment",
+        "id": "E1",
+        "action": {
+          "type": "reserve",
+          "actor": "B",
+          "equipmentId": "CAM-01",
+          "start": "2026-12-25T09:00",
+          "end": "2026-12-25T11:00"
+        }
+      },
+      {
+        "domain": "equipment",
+        "id": "E2",
+        "action": {
+          "type": "checkout",
+          "actor": "B",
+          "reservationId": "E1"
+        }
+      },
+      {
+        "domain": "equipment",
+        "id": "E3",
+        "action": {
+          "type": "advance",
+          "now": "2026-12-25T11:01"
+        }
+      },
+      {
+        "domain": "equipment",
+        "id": "E4",
+        "action": {
+          "type": "return",
+          "actor": "B",
+          "loanId": "E2",
+          "items": [
+            {
+              "itemId": "battery",
+              "outcome": "RETURNED"
+            },
+            {
+              "itemId": "body",
+              "outcome": "RETURNED"
+            }
+          ]
+        }
+      },
+      {
+        "domain": "equipment",
+        "id": "E5",
+        "action": {
+          "type": "return",
+          "actor": "B",
+          "loanId": "E2",
+          "items": [
+            {
+              "itemId": "strap",
+              "outcome": "MISSING"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

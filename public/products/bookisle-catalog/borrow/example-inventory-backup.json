@@ -1,0 +1,36 @@
+{
+  "kind": "bookisle-offline-kit",
+  "schemaVersion": 2,
+  "simulation": true,
+  "streams": {
+    "books": [
+      {
+        "domain": "books",
+        "id": "E1",
+        "action": {
+          "type": "catalogImport",
+          "rows": [
+            {
+              "isbn": "DEMO-006",
+              "title": "岛屿笔记，第一辑",
+              "author": "演示编者",
+              "categoryName": "文学小说",
+              "shelfCode": "A02",
+              "totalStock": 2
+            }
+          ]
+        }
+      },
+      {
+        "domain": "books",
+        "id": "E2",
+        "action": {
+          "type": "borrow",
+          "readerId": "B",
+          "bookId": 6
+        }
+      }
+    ],
+    "equipment": []
+  }
+}

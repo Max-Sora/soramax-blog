@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waveform bench · EE Intelligence</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css">
+<script defer src="./engine.js"></script><script defer src="./examples.js"></script><script defer src="./report.js"></script><script defer src="./app.js"></script></head>
+<body data-pagefind-body><header><nav><a href="/tools/ee-intelligence/" data-no-swup><svg viewBox="0 0 32 30" width="32" height="30" fill="none" stroke="currentColor" stroke-width="2.7"><path d="M1 16h7l4-12 7 22 4-14 2 4h6"/></svg> EE Intelligence</a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav></header>
+<main>
+<div class="heading"><div><h1>Waveform bench</h1><span id="source"></span></div>
+<div class="actions"><label>Example<select id="case"><option value="kit">Calibrated step</option><option value="mixed">Mixed units</option><option value="pulse">Pulse pair</option><option value="rc">Probe load</option><option value="ring">Free ringing</option><option value="delay">Clock drift</option></select></label><button id="load">Load example</button></div></div>
+<div class="layout">
+<section class="instrument" aria-label="Waveform">
+<div class="tracebar"><span id="aLegend"></span><span id="bLegend"></span><span id="cLegend"></span><span id="dLegend"></span><small id="viewInfo"></small></div>
+<div id="scope"><svg id="plot" role="img" aria-label="Voltage traces and movable time cursors"></svg></div>
+<div class="controls"><button id="fit">Full span</button><button id="zoom">Zoom to cursors</button><button id="residual" disabled>Residuals</button><button id="svg">Save SVG</button></div>
+<div id="cursors"><label>Ⅰ<input id="c1" type="range" min="0" max="10000" aria-label="Cursor one"><output id="o1"></output></label><label>Ⅱ<input id="c2" type="range" min="0" max="10000" aria-label="Cursor two"><output id="o2"></output></label></div>
+<div id="inspect"></div>
+<details id="samples"><summary>Inspect original sample</summary>
+<div class="row"><label>Channel<select id="sampleChannel"><option>A</option><option>B</option></select></label><label>Sample index · zero based<input id="sampleIndex" type="number" min="0" step="1" value="0"></label></div>
+<input id="sampleSlider" aria-label="Inspect sample" type="range" min="0" step="1" value="0"><div id="sampleText"></div></details>
+</section>
+<aside>
+<div id="tabs"><button data-pane="input">Import</button><button data-pane="probe">Probe</button><button data-pane="measure">Measure</button><button data-pane="export">Export</button></div>
+<div role="status" id="notice" aria-live="polite"></div>
+<section id="input">
+<h2>Import traces</h2><p>Choose up to four records in file and column order. Each file needs a time column. Values are converted to seconds and volts.</p>
+<label>First CSV<input type="file" id="fileA" accept=".csv"></label>
+<label>Additional CSVs · optional<input type="file" id="fileB" multiple accept=".csv"></label>
+<div class="row"><label>Missing time<select id="time"><option value="">Reject</option><option>s</option><option>ms</option><option>us</option><option>ns</option><option>ps</option></select></label>
+<label>Missing voltage<select id="volt"><option value="">Reject</option><option>V</option><option>mV</option><option>uV</option><option>nV</option></select></label></div>
+<label class="check"><input type="checkbox" id="gaps">Keep missing voltages as gaps</label><label class="check"><input type="checkbox" id="undated">Treat missing times as lost rows</label>
+<label>Break intervals longer than · µs (0 = off)<input type="number" min="0" step="any" id="gap" value="0"></label>
+<button id="import" class="primary">Import CSV</button>
+<p>UTF-8, 2 MiB per file, 25,000 points per channel. Include units in headers or a second row. For unlabelled kit voltages explicitly choose V.</p>
+<h3>Restore a session</h3><label>Replay or report · JSON / HTML<input type="file" id="restore" accept=".json,.html"></label>
+<p>Bench reports contain the original samples. For a Python joint report.json, import the matching dual CSV first. Reopening recalculates the results.</p>
+</section>
+<section id="probe" hidden>
+<h2>RC probe load</h2><p>Drive a parallel RC load through a series resistor. Compare the node with and without a probe.</p>
+<form id="model"><div class="row" id="fields"></div>
+<button class="primary">Send both traces to waveform</button></form>
+<p>For an ideal comparison set probe capacitance to 0 and enable open circuit.</p><label class="check"><input id="open" type="checkbox">Open probe resistance</label>
+</section>
+<section id="measure" hidden>
+<h2>Measure traces</h2><label>Operation<select id="op">
+<option value="kit">Calibrate + step + ringing</option>
+<option value="step">Step response</option>
+<option value="ring">Ring fit between cursors</option>
+<option value="delay">Clock correction</option>
+<option value="view">Overlay only</option></select></label>
+<div class="row">
+<label data-ops="kit step">Trigger · ms<input id="trigger" type="number" step="any" value="0"></label>
+<label data-ops="kit delay">Max lag · µs<input id="limit" type="number" step="any" value="420"></label>
+<label data-ops="kit delay">Windows · 5 to 100<input id="windows" type="number" min="5" max="100" value="12"></label>
+<label data-ops="kit">Quiet · ms<input id="quiet" type="number" step="any" value="2"></label>
+<label data-ops="kit">Ring span · ms<input id="duration" type="number" step="any" value="3"></label>
+</div>
+<div data-ops="step"><label class="check"><input type="checkbox" id="autoTime">Auto trigger for each record</label>
+<h3>Step references</h3><p>Leave baseline blank for the pre-trigger median. For an RC reference enter both final voltage and τ. Negative steps are supported.</p>
+<div id="references"></div></div><label data-ops="ring" class="check"><input type="checkbox" id="same">Same source, compare rates</label><p id="tip"></p><button class="primary" id="run">Measure original records</button>
+</section>
+<section id="export" hidden><h2>Export &amp; exchange</h2>
+<div class="row"><button id="reportHTML">Offline report</button><button id="reportJSON">Report JSON</button><button id="detailCsv">Analysis CSV</button><button id="modelCsv">Model samples</button><button id="comparisonSVG">Comparison SVG</button><button id="failureJSON" hidden>Last rejection</button></div>
+<p id="reportHint"></p>
+<div class="row"><button id="csvA">CSV · A</button><button id="csvB">CSV · B</button><button id="csvC" hidden>CSV · C</button><button id="csvD" hidden>CSV · D</button><button id="points">Sample flags</button><button id="dual">Dual volts CSV</button><button id="metrics">Metrics CSV</button><button id="session">Save replay</button><button id="fitCsv">Residual CSV</button><button id="clockCsv">Lag windows</button><button id="lagSvg">Lag SVG</button></div>
+<p>Separate CSVs keep corrected times. Dual CSV and replay keep the original input, normalized to SI. Restore replay under Import. For CSV, reapply the gap threshold and enable missing voltages if needed.</p>
+<h3>EE project</h3>
+<label>Open project · JSON<input type="file" accept=".json" id="project"></label>
+<div id="projectInfo"></div>
+<button class="primary" id="saveProject">Export EE project</button>
+<button id="detach">Disconnect project</button>
+<p>Use anonymous IDs. After disconnecting you can open a different project. The project must contain anonymous measurement records only. Percentage and ppm readings are written as dimensionless ratios (unit 1).</p>
+</section>
+</aside>
+<p role="note" id="gap-rule">Breaks counts gaps marked on import, including missing voltages. Setting the interval threshold to 0 disables only manual time-gap marking. Clock correction still excludes windows spanning a gap longer than four median sample intervals.</p><section id="results" aria-label="Results"></section>
+</div>
+<details id="instructions"><summary>How to measure · model, units &amp; limits</summary>
+<p>Load a case or import CSV. A solid line and B dashes retain their own time coordinates. Drag either cursor or use arrow keys on its slider. Zoom to isolate a transient. Voltage readings interpolate linearly. Inverse cursor spacing is a frequency only when the markers span one period.</p>
+<p>CSV accepts comma, semicolon or tab. Use Time [ms], CH1 [V], CH2 [mV] or a second row of units. Time accepts s, ms, us, ns, ps. Amplitude accepts V, mV, uV, nV. Both micro symbols work. Use simple labels such as A [V] or CH2 (mV). Missing units require confirmation. Known times must strictly increase. Enable lost rows to discard observations without a timestamp. No time is inferred. Unknown-time rows prevent joint, clock and ring analysis. To retain empty, NA, N/A, NaN, null or -- voltage fields, enable gaps on import. Colored ticks at the top of the plot mark gaps. No cursor interpolation crosses a break. Step metrics are withheld where a gap could hide a crossing, peak, settling or stable tail. Choose a threshold to mark lost rows, or keep 0 for nonuniform data.</p>
+<p>RC simulation uses R = 1 / (1/Rs + 1/Rl + 1/Rp), final voltage = Vin × R / Rs and τ = R × (Cl + Cp). The voltage follows final × (1 − exp(−t/τ)). This ideal circuit omits bandwidth and inductance. The step tool uses the last fifth of the record for the final estimate, interpolates 10–90% crossings and checks the last entry into a ±2% band. The tail interval uses a linear detrend and a Student t half-width. It excludes systematic errors and incomplete charging. Use zero for a trigger at the time origin.</p>
+<p>For free ringing, mark a decaying segment on both channels with at least 32 samples and three cycles. A spectrum seeds a damped sinusoid fit with linear drift. Per-cycle log decay δ = α/f and Q = √(¼ + π²/δ²). Approximate 95% intervals assume independent equal-variance noise. Interval jitter is RMS deviation from the median interval as a percentage. The ring tool uses measured times and rejects fits near 40% of the median sample rate or if the longest interval spans half a cycle. Under four samples per cycle triggers a warning and blocks joint analysis. Compare only the same source at rates at least 5% apart. Agreement cannot rule out aliasing.</p>
+<p>Clock correction needs the same non-repeating signal on both channels. Choose 5–100 correlation windows to estimate delay and linear skew. Verification uses one fewer window (six for five). Search is limited to 2,000 slow sample intervals. Clock correction skips windows spanning intervals over four median steps. Joint analysis requires all intervals between 0.55 and 1.5 median steps. Neither accepts missing voltages or breaks marked at import. Positive lag means B is late at the start of A. The combined operation requires a shared time column, calibration preamble, quiet interval and ringing step. It corrects B before measuring. Each operation starts from original inputs. If rejected, results remain those of the previous successful operation.</p>
+<p>Replay uses waveform-replay/3, up to 8 MiB, and reads versions 1 and 2. Bench reports up to 32 MiB can be reopened. EE exchange uses ee-project/1, 1 MiB and 5,000 records. Files retain numeric precision as JavaScript doubles. Display values are rounded. All times are relative, no timezone. Only synthetic examples are supplied.</p>
+</details></main></body></html>

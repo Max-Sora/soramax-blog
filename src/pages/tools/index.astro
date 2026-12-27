@@ -1,0 +1,31 @@
+---
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+
+const tools = [
+	["EE Intelligence", "/tools/ee-intelligence/", "Trace a PC fault through example cases, a hardware atlas and diagnostic steps."],
+	["Waveform bench", "/products/waveform-bench/", "Load voltage traces, compare probes and measure ringing or clock drift."],
+	["Repair dispatch", "/products/benchside-repair/dispatch/", "Recalculate a synthetic service schedule and export a revised roster. Larger jobs use a heuristic."],
+	["Library & gear loans", "/products/bookisle-catalog/borrow/", "Try reservations, returns and missing parts with demo readers and equipment."],
+	["Catalog merge", "/products/bookisle-catalog/", "Check two book lists for conflicts before merging them into one CSV."],
+	["Camp replay", "/products/reedbank-camp/timeline/", "Step through a simulated disconnect and replay a saved checkpoint. No live multiplayer."],
+	["Career Navigator", "/tools/career-navigator/", "Turn a job description into skills to practice and a project plan."],
+	["Hardware Projects", "/hardware/", "Inspect seven engineering studies and their design decisions."],
+	["HomePath Site Scout", "/tools/homepath/", "Start a parcel search with an address or parcel number."],
+];
+---
+
+<MainGridLayout title="Tools" description="Engineering workbenches, planning tools and interactive simulations by Max.">
+	<header class="card-base mb-4 p-6">
+		<a href="/projects/" class="text-sm font-bold">Back to projects</a>
+		<h2 class="mt-2 text-3xl font-bold">Tools</h2>
+		<p class="mt-2 text-sm text-[var(--content-meta)]">Try the built-in examples first. Use anonymized files and save your work before leaving a tool.</p>
+	</header>
+	<nav class="grid gap-4 sm:grid-cols-2" aria-label="Tools">
+		{tools.map(([name, href, summary]) => (
+			<a href={href} data-no-swup class="card-base p-6 hover:text-[var(--primary)] focus-visible:outline-2">
+				<h3 class="text-xl font-bold">{name} <span aria-hidden="true">→</span></h3>
+				<p class="mt-2 text-sm text-[var(--content-meta)]">{summary}</p>
+			</a>
+		))}
+	</nav>
+</MainGridLayout>

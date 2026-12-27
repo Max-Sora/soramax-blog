@@ -27,6 +27,12 @@ const len = page.data.length;
 			<span class="text-sm text-[var(--content-meta)]">7 engineering studies →</span>
 		</a>
 	)}
+	{page.currentPage === 1 && (
+		<a class="card-base flex items-center justify-between gap-3 px-5 py-3 mb-4 font-bold" href="/tools/" data-no-swup>
+			<span>Tools</span>
+			<span class="text-sm text-[var(--content-meta)]">Open workbenches and demos →</span>
+		</a>
+	)}
 	{page.currentPage === 1 && <ShopPromo />}
 	{page.currentPage === 1 && <Explore />}
   <PostPage page={page} />

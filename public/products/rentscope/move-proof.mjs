@@ -23,5 +23,5 @@ export function checkSolution(doc){
  }
  if(usedItems.size!==items.length||usedVehicles.size!==it.objective.used_vehicles)throw Error('遗漏物件或车辆数不符');const expense=exportExpense(basis);
  if(expense.result.fleetCents!==it.objective.total_cost_cents)throw Error('总成本不守恒');for(let i=0;i<it.trips.length;i++)if(JSON.stringify(it.trips[i].shares_cents)!==JSON.stringify(expense.result.allocations[i].shares))throw Error('分账不符');
- const moves=Object.fromEntries(expense.result.participants.map(p=>[p.participant,p.moves]));if(JSON.stringify(moves)!==JSON.stringify(it.calendar_moves_by_participant))throw Error('个人日期费用不符');return {checks,expense,limits:['仅验证包内已给定约束与行程一致，不能证明原报价或全局最优；最优求解仍在本机原Python模型。','去标识不保证匿名；日期、负载与金额仍可能敏感。']};
+ const moves=Object.fromEntries(expense.result.participants.map(p=>[p.participant,p.moves]));if(JSON.stringify(moves)!==JSON.stringify(it.calendar_moves_by_participant))throw Error('个人日期费用不符');return {checks,expense,limits:['仅验证包内已给定约束与行程一致，不能证明原报价或全局最优；本页有限求解仅适用于明确合成模型；不证明现实报价或路线。','去标识不保证匿名；日期、负载与金额仍可能敏感。']};
 }

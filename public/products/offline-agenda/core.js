@@ -17,7 +17,7 @@ function solve(rows,minutes,routes=[],strategy='xagenda'){
  const optional=rows.filter(e=>!e.required&&mandatory.every(m=>!reasons(e,m).length));let chosen=[];
  const cmp=(a,b)=>{const x=Array.from(a,c=>c.codePointAt(0)),y=Array.from(b,c=>c.codePointAt(0));for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]!==y[i])return x[i]-y[i];return x.length-y.length};
  let method='weighted_interval_dp',upper=null;
- if(strategy==='xevent'&&rows.length>20)throw Error('X-EVENT 精确策略最多 20 条；请缩小配置或选择 X-AGENDA');
+ if(strategy==='xevent'&&rows.length>20)throw Error('字典序精确 精确策略最多 20 条；请缩小配置或选择 区间优先');
  if(strategy==='xevent'||rows.some(e=>e.group)||routes.length){
   if(rows.length>20){method='greedy_bounded';let selected=[...mandatory];for(const e of rows.filter(x=>!x.required&&x.weight>0).sort((a,b)=>b.weight-a.weight||Date.parse(a.end)-Date.parse(b.end)||cmp(a.id,b.id))){if(selected.every(x=>!reasons(e,x).length))selected.push(e)}chosen=selected.filter(x=>!x.required);upper=mandatory.reduce((n,e)=>n+e.weight,0)+rows.filter(e=>!e.required).reduce((n,e)=>n+Math.max(0,e.weight),0);
   }else{method='exact_search';let best=[],bestScore=-1,stack=[];const suffix=Array(optional.length+1).fill(0);for(let i=optional.length-1;i>=0;i--)suffix[i]=suffix[i+1]+optional[i].weight;

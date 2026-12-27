@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工程计算室 · 调度与偏差</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#152e37;font:16px/1.65 system-ui,sans-serif}
+main,header{width:min(1140px,92vw);margin:auto}header,nav,footer,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{padding:20px 0 30px;justify-content:space-between}header b,small{font:600 12px monospace;letter-spacing:.11em}
+a{color:#046357}nav a,button,.action{padding:10px 15px;text-decoration:none;border:1px solid #bfcac6;border-radius:7px;background:#fff;color:#123e41;font:inherit;cursor:pointer;min-height:44px}nav a[aria-current],.action,#run{background:#0a594e;color:white;border-color:#0a594e}button:hover,nav a:hover{outline:2px solid #289784}h1{font-size:clamp(27px,4vw,43px);letter-spacing:-.02em;line-height:1.22;margin:28px 0 10px}h2{font-size:19px;margin:0 0 14px}p{max-width:78ch;margin:10px 0 20px}.grid{display:grid;grid-template-columns:minmax(290px,36%) minmax(0,1fr);align-items:start;gap:20px}
+section{background:white;min-width:0;border:1px solid #d3ded7;padding:22px;border-radius:12px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-size:14px;min-width:0}input,select,textarea{display:block;width:100%;min-width:0;border:1px solid #aebebd;border-radius:6px;background:#fbfdfb;color:inherit;font:16px/1.5 monospace;padding:8px;margin-top:4px}textarea{resize:vertical;min-height:98px}form .wide,form button{grid-column:1/-1}
+#msg{margin:12px 0 0;min-height:24px;font-size:14px;color:#995020}
+#hero{background:#10393e;color:#f5ffff;border-radius:9px;padding:20px;margin-bottom:14px}
+#hero strong{font:600 clamp(24px,4vw,38px)/1.4 monospace;display:block;overflow-wrap:anywhere;color:#9af6cd}
+svg{display:block;width:100%;height:auto;margin:10px 0}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font:14px/1.5 monospace}td,th{padding:8px;border-bottom:1px solid #dae0df}td:first-child,th:first-child{text-align:left}th{background:#e6efeb;position:sticky;top:0}#sheet{overflow:auto;max-height:390px}#help{font-size:14px}code{display:block;padding:10px;background:#ecf3ef;overflow-wrap:anywhere}footer{margin:18px 0 40px}#kit{margin-top:18px}#kit a{display:inline-block}summary{cursor:pointer}#file{max-width:100%}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:12px}section{padding:15px}header{padding-bottom:14px}nav{display:grid;grid-template-columns:1fr 1fr}nav a{text-align:center;padding:9px 3px}header b{width:100%}}
+</style>
+<header><b>SORAMAX / ENGINEERING</b><nav><a href="/products/circuit-bench/" data-no-swup>电路对照台</a><a href="/projects/">项目</a><a href="/tools/">工具</a></nav></header>
+<main>
+<nav id="tabs"><a href="#water">连续调度</a><a href="#peak">离散启停</a><a href="#timing">DDR 时序</a><a href="#matching">电流镜失配</a></nav>
+<h1 id="title"></h1><p id="intro"></p>
+<div class="grid"><section><h2>输入参数</h2><form id="form" novalidate></form><div id="msg" role="status"></div>
+<div class="line"><button id="reset">还原示例</button><button id="save">导出参数</button></div>
+<label>回读本页参数 JSON<input type="file" id="file" accept=".json"></label></section>
+<section><div id="hero" aria-live="polite"></div><div id="chart"></div><p id="detail"></p>
+<div id="sheet"></div><footer><button id="csv">导出表格 CSV</button><button id="svg">保存图形 SVG</button></footer><details open><summary>计算方法与使用范围</summary><p id="help"></p></details></section></div>
+<section id="kit" hidden></section>
+<footer>仅限匿名教学仿真。文件在当前设备处理。</footer>
+</main><script src="./samples.js"></script><script src="./lab.js"></script></html>

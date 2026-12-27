@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>视频体积预算 · SizeBudget</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./app.js"></script>
+</head>
+<body data-pagefind-body>
+<header><nav><a href="/tools/" data-no-swup>← 工具中心</a><strong><i></i> SizeBudget</strong><a href="#kit">本机压缩 ↓</a></nav></header>
+<main>
+<div class="intro"><div><h1>视频体积预算</h1><p>输入文件上限和片长，算出可用的视频码率。全程无需上传视频。</p></div>
+<button id="reset">载入 3 秒示例</button></div>
+<section aria-label="预算计算器" class="board">
+<form id="budget" novalidate>
+<h2>设置预算</h2>
+<label for="cap">文件上限</label>
+<div class="field"><input id="cap" inputmode="decimal" value="100000" maxlength="22" autocomplete="off" required>
+<select id="units" aria-label="文件大小单位"><option>B</option><option>MB</option><option>MiB</option></select></div>
+<small id="sizeNote">1 MB = 1,000,000 B</small>
+<div class="pair">
+<div><label for="seconds">片长（秒）</label><input id="seconds" inputmode="decimal" value="3" maxlength="10" required></div>
+<div><label for="audio">音频（kb/s）</label><input id="audio" inputmode="numeric" value="0" maxlength="3" required></div>
+</div>
+<small>片长精确到毫秒。无声填 0，保留音轨填 32–320。</small>
+<p id="problem" role="alert"></p>
+<button class="primary" type="submit">计算预算 <span aria-hidden="true">→</span></button>
+</form>
+<div id="result" aria-live="polite" aria-atomic="true">
+<h2>建议视频码率</h2><div class="rate"><strong id="rate">—</strong> kb/s</div>
+<p id="total">等待计算</p>
+<div class="bar" aria-hidden="true"><b></b><b></b><b></b></div>
+<dl><div><dt>视频</dt><dd id="video">—</dd></div><div><dt>音频</dt><dd id="sound">—</dd></div><div><dt>封装预留</dt><dd id="reserve">—</dd></div></dl>
+<button id="export" disabled>下载预算 JSON ↓</button>
+</div>
+</section>
+<p class="note">预算是估算值。编码后需检查实际字节数，超限时本机工具会降低码率并有限重试。</p>
+<section id="kit">
+<div class="title"><div><h2>在本机压缩 MP4</h2><p>浏览器只做预算。编码和回读需在电脑上运行源码工具。</p></div>
+<a class="primary" id="zip" href="./sizebudget.zip" download="sizebudget.zip" data-no-swup>下载源码 ZIP ↓</a></div>
+<div class="checksum"><span>9,276 B · SHA-256</span> <code id="sha">64e9f2be44b25da06b257aac3716a4e92c2c5465d3ef057b0a89f4bf89756529</code></div>
+<ol>
+<li><strong>准备环境</strong><p>使用 Python 3.10+、支持 libx264 和 AAC 的 FFmpeg 及 ffprobe，将工具加入 PATH。ZIP 不含二进制程序。解压后在 run.py 所在目录打开终端。</p></li>
+<li><strong>试跑无声样例</strong><p>逐行运行。第一行生成 3 秒、60 fps 的测试图形，后续命令压到 100,000 B 以内并完整解码。示例参数固定。</p>
+<pre>python -B run.py sample demo.mp4
+python -B run.py plan demo.mp4 --bytes 100000
+python -B run.py compress demo.mp4 small.mp4 --bytes 100000 --retries 2
+python -B run.py check demo.mp4 small.mp4 --bytes 100000</pre>
+<p>成片位于 work 目录。确认 decoded 为 true、frames 为 180。已有文件不会覆盖，重复运行请换名。</p></li>
+<li><strong>使用上方预算</strong><p>把可信视频副本命名为 input.mp4 放入 work。先用 plan 核对实际时长和音轨。音频填 0 会移除音轨。目标已达成时无需再压缩。</p>
+<pre id="commands">请先计算预算。</pre></li>
+</ol>
+<details><summary>预算规则和适用范围</summary><p>预留 2048 字节、每毫秒 1 字节及上限的 2%（向上取整），再扣除音频预算。视频码率范围为 48–200000 kb/s。实际编码默认最多重试两次。超限候选会留在输出目录。</p><p>适用于不超过 24 小时、宽高为偶数的单视频轨文件。输出 H.264 MP4，可保留首条音轨为双声道 AAC。按输入帧时间编码，校验分辨率、帧数与时长。字幕和多余音轨不会转入成片。</p></details>
+</section>
+</main></body></html>

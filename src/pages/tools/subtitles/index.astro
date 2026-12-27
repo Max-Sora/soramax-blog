@@ -1,0 +1,7 @@
+---
+import Subtitles from "@/components/workbench/Subtitles.svelte";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+---
+<MainGridLayout title="Bilingual subtitles" description="Calibrate, align and review Chinese and English SRT or WebVTT tracks locally.">
+  <Subtitles client:load />
+</MainGridLayout>

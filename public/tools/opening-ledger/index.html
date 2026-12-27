@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>开局资源对账 · 双轨回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:#192f32;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main,header>div{width:min(1130px,94%);margin:auto}header{background:#0d3035;color:white;padding:22px 0 28px}header p{color:#c1dbd6}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,37px);letter-spacing:.03em;margin:12px 0 2px}h2{font-size:19px}h3{font-size:16px}button,select,input,textarea{font:inherit;min-width:0;max-width:100%;color:inherit}button,select,input:not([type=range]),.upload{background:#fff;border:1px solid #c8d5cf;border-radius:9px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:550}button:hover,.upload:hover{background:#e5f4f0;border-color:#68b8a4;color:#133}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,.upload:focus-within{outline:3px solid #ed9958;outline-offset:2px}header button{background:#21484e;border-color:#497177}header select,.upload{color:#123d3d;background:#acf1d7;border-color:transparent}.upload{position:relative;overflow:hidden}.upload input{position:absolute;opacity:0;inset:0;width:100%}.row,.split{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.split{justify-content:space-between}.brand{font:bold 12px monospace;letter-spacing:2px;color:#aff5db}.logo{display:inline-flex;gap:4px;align-items:center;height:29px}.logo i{width:5px;border-radius:4px;background:#aff5db;height:13px;transform:skew(-15deg)}.logo i:nth-child(2){height:24px}.logo i:last-child{background:#fdba88;height:18px}main{padding:16px 0 44px}main>*,section>*,details>*{margin-bottom:12px}main>:last-child,section>:last-child,details>:last-child{margin-bottom:0}section,details,.tile{background:#fff;border:1px solid #dbe3dc;border-radius:15px;padding:18px}summary{cursor:pointer;font-weight:650;line-height:1.9}small,.muted{font-size:13px;color:#526a6c}.pill{padding:4px 11px;border-radius:18px;background:#d7f2e6;color:#08644d;font-weight:650;font-size:14px}.bad{background:#ffebdf;color:#943715}.cards,.duo{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.tile{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.tile strong{display:block;font-size:21px}.tile span{color:#086a60}.tile small{display:block}.solid,button.active{background:#0c625c;color:white;border-color:#0c625c}.a{color:#007464}.b{color:#ae460d}.num{font:600 14px ui-monospace,monospace;overflow-wrap:anywhere}.nav{background:#f2f6f4;padding:10px;border-radius:10px}.nav input{flex:1;min-width:70px;accent-color:#087267;min-height:40px}.plot{display:block;width:100%;height:110px;cursor:crosshair;margin:0}table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:right;font-size:14px}td,th{padding:9px 6px;border-bottom:1px solid #e5ece9;overflow-wrap:anywhere}th{color:#526a6c;font-size:13px}td:first-child,th:first-child{text-align:left;width:36%}tbody tr:last-child td{border-bottom:0}td small{display:block}tr.chosen{background:#f1f8f4}.tag{font-size:12px;border-radius:6px;padding:2px 6px;background:#f2f4ef;color:#314f52}.event{padding:12px;border-radius:10px;background:#f5f8f6;overflow-wrap:anywhere}.event p{margin:5px 0}.list{max-height:330px;overflow:auto}.list button{display:block;width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}textarea{width:100%;padding:12px;border:1px solid #b8cec8;border-radius:9px;resize:vertical;font:13px/1.5 monospace}#notice{padding:9px 13px;border-radius:9px}#notice:empty{display:none}#replay{scroll-margin-top:10px}#jump{width:115px}.legend b{font-size:14px}.legend{gap:16px}.controls{margin-top:15px}#frame{font-size:16px}.caption{font-size:13px;color:#597173}footer{padding-top:6px}code{overflow-wrap:anywhere}
+@media(max-width:670px){main,header>div{width:93%}header{padding:14px 0 18px}section,details,.tile{padding:12px}body{font-size:14px}.duo{grid-template-columns:1fr}.cards{gap:7px}.tile strong{font-size:17px}.tile span,.tile small{font-size:12px}.row,.split{gap:7px}button,select,input:not([type=range]),.upload{padding:8px 10px}.num{font-size:12px}td,th{padding:8px 4px;font-size:12px}td small{font-size:11px}h2{font-size:17px}.nav{padding:5px}.legend{width:100%;justify-content:space-between}.controls button,.controls select,.upload{flex:auto;text-align:center}.plot{height:93px}#resource{width:100%}.brand{letter-spacing:1.5px}}
+</style>
+<header><div>
+<div class="split"><div class="row brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span> RESOURCE LEDGER</div><span class="brand">本地计算 · 离线可用</span></div>
+<h1>开局资源对账</h1><p>同一队伍，两种开局。看清第一笔差异发生在哪一帧。</p>
+<div class="row controls"><select aria-label="合成示例" id="sample"><option value="pair">示例 · 满能与零能</option><option value="unknown">示例 · 未知与零</option><option value="missing">示例 · 缺少回调</option><option value="wrong">示例 · 余额异常</option></select><button id="reset">重载示例</button><label class="upload">导入 JSON<input id="file" type="file" accept=".json,application/json" aria-label="导入 JSON"></label><button id="edit">编辑数据</button></div>
+</div></header>
+<main>
+<details id="editor"><summary>输入格式与数据编辑</summary>
+<p>选择示例后修改下方数据，或导入一份匿名输入。两条路线须包含相同成员，按原始刻度和同刻顺序对齐。示例中每刻 0.1 秒。完整报告用于查看，重新计算请导入「输入 JSON」。</p>
+<p class="muted">runs.full / zero 分别记录满能、零能；可附 payment、spend、override 对照。team 使用匿名四位编号 1xxx 与位置 0–3。timeline.snapshots 必须从 tick 0 开始，数组按位置排列。events 记录动作，changes 是无时间戳的绝技回调，boundary 是独立起止值。缺失值用 null。只导入匿名数值，限 4 MiB、共 5000 帧、1000 个动作。</p>
+<textarea rows="11" spellcheck="false" aria-label="编辑输入 JSON" id="raw"></textarea>
+<div class="row"><button id="run" class="solid">重新对账</button><button id="cancel">放弃编辑</button></div></details>
+<p role="alert" id="notice" class="bad"></p>
+<div class="split"><div class="row"><b id="origin"></b><span id="status" class="pill"></span></div><small id="stats"></small></div>
+<div class="cards"><button id="balance" class="tile"></button><button id="change" class="tile"></button></div>
+<section id="replay"><div class="split"><h2>双轨回放</h2><select id="resource" aria-label="观察资源"></select></div>
+<div class="split"><b id="frame" class="num" aria-live="polite"></b><div class="row legend"><b class="a" id="full"></b><b class="b" id="zero"></b></div></div>
+<svg id="plot" class="plot" aria-label="按帧序绘制的余额变化，点击定位" role="img" viewBox="0 0 1000 100" preserveAspectRatio="none"></svg>
+<div class="split caption"><span>按帧序排列 · 点击曲线定位</span><span id="pos"></span></div>
+<div class="row nav"><button id="prev">上一帧</button><input id="slider" aria-label="当前帧" type="range" min="0" step="1"><button id="next">下一帧</button></div>
+<form class="row" id="finder"><input id="jump" aria-label="帧编号" placeholder="f-2-1" maxlength="20"><button>跳转</button><small id="hint" role="status"></small></form>
+<div id="board"></div><div class="duo" id="actions"></div>
+<p class="muted">括号内为相对上一帧的变动。库存净变化不能证明动作耗弹，未上报时显示「未知」。</p></section>
+<details id="audit"><summary>独立复算与异常定位 <span id="issues"></span></summary><div id="findings" class="list"></div><div id="checks"></div><p class="muted">无时戳回调只核对累计顺序是否可达及最终余额。动作重叠可能无法单独归因。数值一致只说明输入内部相符。</p></details>
+<details id="extras"><summary>其他开局与自定义对照</summary><div id="controls"></div></details>
+<section><div class="split"><h2>保存与复算</h2><div class="row"><button id="input">输入 JSON</button><button id="output">报告 JSON</button><button id="md">轨迹 Markdown</button></div></div><p class="muted">仅保留规范化数值和必要标识。报告保留原始精度，页面最多显示 8 位小数。未连接外部引擎或账号。</p></section>
+<footer class="muted">示例为自造数据，用于演示对账流程。请勿输入个人信息。</footer>
+</main><script>
+'use strict';
+
+const tracks=['ultimate','reactor','primary','secondary','auxiliary','reserve']
+const fields=['slotUlt','slotReactor','slotResource','slotSecondaryResource','slotAuxiliaryResource','slotReserveResource']
+const eps=1e-8
+const near=(a,b,t=eps)=>a!==null&&b!==null&&Math.abs(a-b)<=t
+const equal=(a,b)=>a===b||near(a,b)
+function need(ok,code='invalid_input'){if(!ok)throw TypeError(code)}
+const num=v=>{if(v==null)return null;need(Number.isFinite(v)&&Math.abs(v)<=1e10,'expected_number');return v}
+const int=(v,max=1e8)=>{need(Number.isSafeInteger(v)&&v>=0&&v<=max,'expected_nonnegative_integer');return v}
+const slot=v=>int(v,3)
+function id(v){need(typeof v==='string'&&/^1\d{3}$/.test(v),'invalid_character');return v}
+function track(v){need(tracks.includes(v),'invalid_track');return v}
+function list(v,max){need(Array.isArray(v)&&v.length<=max,'invalid_list');return v}
+const make=(keys,fn)=>Object.fromEntries(keys.map(k=>[k,fn(k)]))
+const key=(m,t)=>m.characterId+'.'+t
+const stateRow=r=>make(tracks,k=>num(r?.[k]))
+function values(v){if(v==null)return [null,null,null,null];list(v,4);return Array.from({length:4},(_,s)=>num(v[s]))}
+function boundaryRows(v){if(v!=null)list(v,4);return Array.from({length:4},(_,s)=>stateRow(v?.[s]))}
+
+function projectV6(x) {
+  need(x&&['full','zero','custom'].includes(x.mode),'invalid_mode')
+  const team=list(x.team,4).map(m=>{
+    const ammoTracks=list(m.ammoTracks??[],4).map(track)
+    need(ammoTracks.every(t=>tracks.indexOf(t)>1)&&ammoTracks.length===new Set(ammoTracks).size,'bad_ammo_track')
+    return {slot:slot(m.slot),characterId:id(m.characterId),constellation:m.constellation==null?null:int(m.constellation,6),ammoTracks}
+  }).sort((a,b)=>a.slot-b.slot)
+  const slots=new Set(team.map(m=>m.slot))
+  need(team.length>0&&slots.size===team.length&&new Set(team.map(m=>m.characterId==='1002'?'1001':m.characterId)).size===team.length,'invalid_team')
+  function member(s){const found=team.find(m=>m.slot===slot(s));need(found,'empty_slot');return found}
+  const initial=make(team.map(m=>m.characterId),c=>stateRow(x.initial?.[c]))
+  const tl=x.timeline
+  need(tl&&typeof tl==='object','missing_timeline')
+  const snapshots=list(tl.snapshots,50000).map(h=>{
+    const base={tick:int(h.tick),visualTick:h.visualTick==null?null:int(h.visualTick),
+      activeSlot:h.activeSlot==null?null:member(h.activeSlot).slot,reactorMax:num(h.reactorMax)}
+    for(const f of fields){
+      base[f]=values(h[f])
+      if(f!=='slotReactor')base[f+'Max']=values(h[f+'Max'])
+    }
+    return base
+  })
+  need(snapshots.length&&snapshots[0].tick===0,'missing_initial_snapshot')
+  need(snapshots.every((h,i)=>!i||h.tick>=snapshots[i-1].tick),'clock_reversal')
+  const events=list(tl.events??[],20000).map(e=>{
+    const actor=member(e.slot)
+    need(e.characterId===actor.characterId,'event_binding')
+    const p=e.reactorPayment,spent=num(e.ammoSpent)
+    need(spent===null||spent>=0,'negative_spend')
+    const out={slot:actor.slot,characterId:actor.characterId,actionKey:e.actionKey==null?null:int(e.actionKey),
+      startTick:int(e.startTick),endTick:int(e.endTick),visualStartTick:e.visualStartTick==null?null:int(e.visualStartTick),
+      ultBefore:num(e.ultBefore),ultAfter:num(e.ultAfter),reactorBefore:num(e.reactorBefore),reactorAfter:num(e.reactorAfter),
+      reactorPayment:p?{slot:member(p.slot).slot,before:num(p.before),after:num(p.after)}:null,
+      ammoSpent:spent,blocked:e.weaponResourceBlocked===true||e.blocked===true,
+      warningCount:e.warnings==null?int(e.warningCount??0):list(e.warnings,1000).length}
+    need(out.endTick>=out.startTick,'action_clock_reversal')
+    return out
+  })
+  const totalTicks=int(tl.totalTicks??snapshots.at(-1).tick)
+  need(snapshots.at(-1).tick<=totalTicks&&events.every((e,i)=>e.startTick<=totalTicks&&(!i||e.startTick>=events[i-1].startTick)),'invalid_time_range')
+  const reference=x.reference==null?null:list(x.reference,24).map(r=>{
+    const m=member(r.slot)
+    need(m.characterId===r.characterId,'reference_binding')
+    return {characterId:m.characterId,slot:m.slot,resource:track(r.resource),start:num(r.start),end:num(r.end)}
+  })
+  if(reference)need(new Set(reference.map(r=>key(r,r.resource))).size===reference.length,'duplicate_reference')
+  return {mode:x.mode,team,initial,timeline:{totalTicks,snapshots,events,
+      warningCount:tl.warnings==null?int(tl.warningCount??0):list(tl.warnings,50000).length},
+    boundary:x.boundary?{start:boundaryRows(x.boundary.start),end:boundaryRows(x.boundary.end)}:null,
+    changes:x.changes==null?null:list(x.changes,150000).map(c=>{
+      const delta=num(c.delta);need(delta!==null)
+      return {slot:member(c.slot).slot,delta}
+    }),reference}
+}
+function value(h,m,t){return h[fields[tracks.indexOf(t)]][m.slot]}
+function cap(h,m,t){return t==='reactor'?h.reactorMax:h[fields[tracks.indexOf(t)]+'Max'][m.slot]}
+const anchor=(tick,order)=>'f-'+tick+'-'+order
+const numericDelta=(a,b)=>a===null||b===null?null:b-a
+function audit(input) {
+  const x=projectV6(input),tl=x.timeline,{snapshots,events}=tl,opening=snapshots[0]
+  const bySlot=slot=>x.team.find(m=>m.slot===slot)
+  const issues=[]
+  const report=(severity,code,at,resource=null)=>issues.push({severity,code,at,resource})
+  const fail=(...a)=>report('error',...a)
+  const uncertain=(...a)=>report('unverified',...a)
+  const dimensions=[]
+  for(const m of [...x.team].sort((a,b)=>a.characterId.localeCompare(b.characterId)))for(const t of tracks){
+    const capacity=cap(opening,m,t),start=value(opening,m,t)
+    const k=key(m,t)
+    if(capacity===0&&!['ultimate','reactor'].includes(t)){
+      if(m.ammoTracks.includes(t)||snapshots.some(s=>Math.abs(value(s,m,t)??0)>eps||cap(s,m,t)>0))fail('unavailable_track_has_value','f-0-0',k)
+      continue
+    }
+    const override=x.initial[m.characterId][t]
+    const expected=override!==null?capacity===null?null:Math.min(capacity,Math.max(0,override))
+      :t==='ultimate'?(x.mode==='full'?capacity:x.mode==='zero'?0:null):null
+    const source=override!==null?'override':t==='ultimate'?x.mode:t==='reactor'?'personal-reactor':'character'
+    if(expected!==null&&start!==null&&!near(expected,start))fail('opening_mismatch','f-0-0',k)
+    if(capacity===null)uncertain('unknown_cap','f-0-0',k)
+    else if(capacity<=0)fail('invalid_cap','f-0-0',k)
+    dimensions.push({key:k,slot:m.slot,track:t,capacity,start,source,expected,ammo:m.ammoTracks.includes(t)})
+  }
+  const keys=dimensions.map(d=>d.key)
+  const first=Object.fromEntries(dimensions.map(d=>[d.key,d.start]))
+  const latest={...first}
+  const changesByTick=new Map()
+  const timeline=[]
+  let order=-1
+  for(let index=0;index<snapshots.length;index++){
+    const snap=snapshots[index]
+    order=index&&snapshots[index-1].tick===snap.tick?order+1:0
+    const at=anchor(snap.tick,order),changes=[]
+    for(const d of dimensions){
+      const m=bySlot(d.slot),k=d.key,n=value(snap,m,d.track),p=latest[k],max=cap(snap,m,d.track)
+      if(max!==null&&d.capacity!==null&&!near(max,d.capacity))uncertain('cap_changed',at,k)
+      if(n===null){
+        if(!index||p!==null)uncertain('unknown_balance',at,k)
+      }else if(n< -eps||(max!==null&&n>max+eps))fail('out_of_bounds',at,k)
+      if(index&&p!==n)changes.push({key:k,before:p,delta:numericDelta(p,n),after:n})
+      latest[k]=n
+    }
+    const rec={at,index,tick:snap.tick,order,visualTick:snap.visualTick,
+      actor:bySlot(snap.activeSlot)?.characterId??null,changes}
+    timeline.push(rec)
+    if(!changesByTick.has(snap.tick))changesByTick.set(snap.tick,[])
+    changesByTick.get(snap.tick).push(index)
+  }
+  if(timeline.at(-1).tick!==tl.totalTicks)uncertain('no_terminal_snapshot',timeline.at(-1).at)
+  if(tl.warningCount)fail('timeline_warning','f-0-0')
+
+  const claimed=new Set()
+  const starts=events.map(e=>{
+    const hits=(changesByTick.get(e.startTick)??[]).filter(i=>i>0&&!claimed.has(i)&&snapshots[i].activeSlot===e.slot)
+    const matches=hits.filter(i=>e.visualStartTick!==null&&snapshots[i].visualTick===e.visualStartTick)
+    const idx=matches[0]??hits[0]
+    if(idx!==undefined)claimed.add(idx)
+    return idx
+  })
+  const actionChecks=events.map((e,i)=>{
+    const mid=starts[i],actor=bySlot(e.slot)
+    const at=mid==null?null:timeline[mid].at
+    const out={index:i,at,actor:e.characterId,actionKey:e.actionKey,
+      startTick:e.startTick,endTick:e.endTick,ammoSpent:e.ammoSpent,
+      ammoStatus:e.ammoSpent===null?'unknown':'reported',payment:null,checks:[]}
+    if(e.blocked||e.warningCount)fail('invalid_action',at)
+    if(mid===undefined){uncertain('no_cast_sample',at);return out}
+    const pre=snapshots[mid-1],cast=snapshots[mid]
+    let finish=mid
+    while(finish+1<snapshots.length&&snapshots[finish+1].tick<=e.endTick&&finish+1!==starts[i+1])finish++
+    const post=snapshots[finish]
+    const overlap=(i>0&&events[i-1].endTick>e.startTick)||(i+1<events.length&&events[i+1].startTick<e.endTick)
+    const bothSameTick=(i>0&&events[i-1].startTick===e.startTick)||(i+1<events.length&&events[i+1].startTick===e.startTick)
+    const compare=(m,track,phase,actual,expected,precise=true,unclear=false)=>{
+      const k=key(m,track)
+      const status=actual===null||expected===null||unclear?'unverified':
+        near(actual,expected,precise?eps:0.05+eps)?'matched':'mismatch'
+      out.checks.push({key:k,phase,hud:actual,reported:expected,status})
+      if(status==='mismatch')fail('action_disagrees',at,k)
+      if(status==='unverified')uncertain('ambiguous_action',at,k)
+    }
+    for(const [t,prefix] of [['ultimate','ult'],['reactor','reactor']]){
+      compare(actor,t,'before',value(pre,actor,t),e[prefix+'Before'],false,bothSameTick)
+      compare(actor,t,'after',value(post,actor,t),e[prefix+'After'],false,bothSameTick||overlap||post.tick<e.endTick)
+    }
+    const p=e.reactorPayment
+    if(p){
+      const payer=bySlot(p.slot)
+      out.payment={actor:payer.characterId,before:p.before,after:p.after,debit:numericDelta(p.after,p.before)}
+      if(p.before!==null&&p.after!==null&&p.before+eps<p.after)fail('negative_payment',at,key(payer,'reactor'))
+      if(pre.activeSlot!==null&&p.slot!==pre.activeSlot)fail('wrong_payer',at,key(payer,'reactor'))
+      compare(payer,'reactor','payer-before',value(pre,payer,'reactor'),p.before,false,bothSameTick)
+      compare(payer,'reactor','payer-after',value(cast,payer,'reactor'),p.after,false,bothSameTick||p.slot===actor.slot)
+    }
+    return out
+  })
+  const ends=timeline.at(-1).at
+  const reference=new Map((x.reference??[]).map(r=>[key(r,r.resource),r]))
+  function cross(k,where,a,b,code){
+    if(a===null||b==null)uncertain('unavailable_'+code,where,k)
+    else if(!near(a,b))fail('mismatch_'+code,where,k)
+  }
+  for(const d of dimensions) {
+    const k=d.key
+    for(const [side,at,raw] of [['start','f-0-0',first[k]],['end',ends,latest[k]]]){
+      if(x.boundary)cross(k,at,raw,x.boundary[side][d.slot][d.track],'boundary')
+      if(x.reference)cross(k,at,raw,reference.get(k)?.[side],'reference')
+    }
+  }
+  if(!x.boundary&&!x.reference)uncertain('no_boundary_reference',ends)
+
+  const callbackBalances=[]
+  for(const m of x.team){
+    const k=key(m,'ultimate'),max=cap(opening,m,'ultimate')
+    let now=first[k],gain=0,cost=0,clipped=0,deficit=0
+    const deltas=x.changes?.filter(z=>z.slot===m.slot).map(z=>z.delta)??null
+    if(!deltas||max===null||now===null){uncertain('no_ultimate_trace',ends,k);continue}
+    const history=[now]
+    for(const delta of deltas){
+      const next=now+delta
+      gain+=Math.max(delta,0);cost+=Math.max(-delta,0)
+      clipped+=Math.max(0,next-max);deficit+=Math.max(0,-next)
+      now=Math.min(max,Math.max(0,next))
+      history.push(now)
+    }
+
+
+
+    let cursor=0,reachable=0
+    for(const frame of timeline){
+      const recorded=value(snapshots[frame.index],m,'ultimate')
+      if(recorded===null)continue
+      while(cursor<history.length&&!near(history[cursor],recorded))cursor++
+      if(cursor===history.length){fail('unreachable_ultimate_sample',frame.at,k);break}
+      reachable++
+    }
+    if(deficit>eps)fail('overspent_ultimate',ends,k)
+    cross(k,ends,latest[k],now,'ultimate_replay')
+    callbackBalances.push({key:k,start:first[k],capacity:max,count:deltas.length,reachable,gain,cost,clipped,deficit,end:now})
+  }
+  const test={initial:first,final:latest,timeline}
+  const replayed=replay(test)
+  for(const k of keys)cross(k,ends,latest[k],replayed[k],'replay')
+  const errors=issues.filter(i=>i.severity==='error').length
+  return {schema:'sp.resource-ledger/1',mode:x.mode,team:x.team,dimensions,...test,actions:actionChecks,
+    callbackBalances,issues,status:errors?'failed':issues.length?'partial':'verified',
+    counts:{snapshots:timeline.length,actions:actionChecks.length,
+      changes:timeline.reduce((n,f)=>n+f.changes.length,0),errors,unverified:issues.length-errors,
+      unknownAmmoSpent:actionChecks.filter(a=>a.ammoSpent===null).length}}
+}
+
+function replay(ledger,until=null) {
+  const state={...ledger.initial}
+  for(const [i,f] of ledger.timeline.entries()){
+    need(f.index===i&&f.at===anchor(f.tick,f.order),'frame_order')
+    const prev=ledger.timeline[i-1]
+    need((prev?f.tick>=prev.tick:f.tick===0)&&f.order===(f.tick===prev?.tick?prev.order+1:0),'frame_order')
+    const seen=new Set()
+    for(const m of f.changes) {
+      need(i>0&&!seen.has(m.key)&&Object.hasOwn(state,m.key)&&equal(state[m.key],m.before),'invalid_prestate')
+      seen.add(m.key)
+      if(m.delta===null)need(m.before===null||m.after===null,'missing_delta')
+      else need(m.before!==null&&m.after!==null&&Number.isFinite(m.delta)&&near(m.before+m.delta,m.after),'invalid_delta')
+      state[m.key]=num(m.after)
+    }
+    if(f.at===until)return state
+  }
+  need(until===null,'unknown_frame')
+  if(ledger.final)need(Object.keys(state).every(k=>equal(state[k],ledger.final[k])),'terminal_mismatch')
+  return state
+}
+const difference=(left,right)=>{
+  const keys=[...new Set([...Object.keys(left),...Object.keys(right)])].sort()
+  for(const key of keys){
+    const a=left[key],b=right[key]
+    if(a===undefined||b===undefined)return {kind:'track',key,left:a??null,right:b??null}
+    if(!equal(a,b))return {kind:a===null||b===null?'knowledge':'numeric',key,left:a,right:b}
+  }
+  return null
+}
+function movement(frame,keys) {
+  const values=make(keys,()=>0)
+  for(const row of frame.changes)values[row.key]=row.delta
+  return values
+}
+function orderFrames(a,b){return a.tick-b.tick||a.order-b.order}
+function actorList(x){return x.team.map(t=>t.characterId).sort().join(',')}
+function frameLoc(f){return f?{at:f.at,index:f.index,tick:f.tick,order:f.order}:null}
+
+function compare(left,right) {
+  need(actorList(left)===actorList(right),'different_teams')
+  replay(left);replay(right)
+  const a=left.timeline,b=right.timeline,ka=Object.keys(left.initial),kb=Object.keys(right.initial)
+  let i=0,j=0
+  const status=left.status==='failed'||right.status==='failed'?'failed':left.status==='partial'||right.status==='partial'?'partial':'verified'
+  const out={status,sameSlots:left.team.every(m=>right.team.some(n=>n.slot===m.slot&&n.characterId===m.characterId)),
+    samePotentials:left.team.every(m=>right.team.some(n=>n.characterId===m.characterId&&m.constellation===n.constellation)),
+    firstBalance:null,firstChange:null,firstSchedule:null,firstInput:null,firstAmmoObservation:null}
+  const initial=difference(left.initial,right.initial)
+  if(initial)out.firstBalance={...initial,leftFrame:frameLoc(a[0]),rightFrame:frameLoc(b[0])}
+  const ls={...left.initial},rs={...right.initial}
+  while(i<a.length||j<b.length){
+    const l=a[i],r=b[j],order=!l?1:!r?-1:orderFrames(l,r)
+    const one=order<=0?l:null,two=order>=0?r:null
+    const at={leftFrame:frameLoc(one),rightFrame:frameLoc(two)}
+    const mark=kind=>({kind,...at})
+    if(one){i++;for(const m of one.changes)ls[m.key]=m.after}
+    if(two){j++;for(const m of two.changes)rs[m.key]=m.after}
+    if(!one||!two){
+      out.firstSchedule??=mark('missing_frame')
+      out.firstChange??=mark('missing_frame')
+
+      continue
+    }
+    if(one.actor!==two.actor||one.visualTick!==two.visualTick)out.firstSchedule??=mark('clock_or_actor')
+    if(!out.firstBalance){
+      const data=difference(ls,rs)
+      if(data)out.firstBalance={...data,...at}
+    }
+    if(!out.firstChange&&one.index&&two.index){
+      const data=difference(movement(one,ka),movement(two,kb))
+      if(data)out.firstChange={...data,...at}
+    }
+  }
+  for(let n=0;n<Math.max(left.actions.length,right.actions.length);n++){
+    const l=left.actions[n],r=right.actions[n]
+    const at={actionIndex:n,leftFrame:l?.at??null,rightFrame:r?.at??null}
+    if(!l||!r||l.actor!==r.actor||l.startTick!==r.startTick||l.actionKey!==r.actionKey)
+      out.firstInput??={...at,kind:'input'}
+    else if(l.actionKey===null)out.firstInput??={...at,kind:'unknown_action'}
+    if(l&&r&&!equal(l.ammoSpent,r.ammoSpent))
+      out.firstAmmoObservation??={...at,kind:l.ammoSpent===null||r.ammoSpent===null?'knowledge':'numeric',
+        left:l.ammoSpent,right:r.ammoSpent}
+  }
+  return out
+}
+function locate(ledger,at){
+  const frame=ledger.timeline.find(f=>f.at===at)
+  need(frame,'unknown_frame')
+  return {frame,balances:replay(ledger,at),actions:ledger.actions.filter(x=>x.at===at)}
+}
+
+const names=['full','zero','payment','spend','override']
+function summarize(input,observed=false){
+  if(!input?.runs?.full||!input?.runs?.zero)throw Error('pair_required')
+  const runs={}
+  for(const k of names)if(input.runs[k])runs[k]=audit(input.runs[k])
+  if(runs.full.mode!=='full'||runs.zero.mode!=='zero')throw Error('pair_order')
+  if(observed&&names.some(k=>!runs[k]))throw Error('missing_control')
+  const combine=k=>Object.values(runs).reduce((sum,r)=>sum+r.counts[k],0)
+  const group=Object.values(runs)
+  const comparison=compare(runs.full,runs.zero)
+  const status=group.some(r=>r.status==='failed')?'failed':group.some(r=>r.status==='partial')?'partial':'verified'
+  return {schema:'sp.opening-report/1',kind:observed?'offline-engine-controlled':'provided-unverified',
+    engineSha256:observed&&/^[0-9a-f]{64}$/.test(input.engineSha256)?input.engineSha256:null,
+    status,comparison,
+    counts:{runs:group.length,actions:combine('actions'),snapshots:combine('snapshots'),changes:combine('changes'),
+      unreportedAmmoSpent:combine('unknownAmmoSpent'),errors:combine('errors'),unverified:combine('unverified'),
+      callbacks:group.flatMap(r=>r.callbackBalances).reduce((n,row)=>n+row.count,0)},
+    runs}
+}
+function jump(report,target='change'){
+  const match=target==='balance'?report.comparison.firstBalance:target==='change'?report.comparison.firstChange:null
+  const manual=/^f-\d{1,8}-\d{1,6}$/.test(target)
+  if(!manual&&!['balance','change'].includes(target))throw TypeError('bad_anchor')
+  if(!manual&&!match)return {match:null,full:null,zero:null}
+  const get=(key,side)=>{
+    const anchor=manual?target:match[side]?.at
+    return anchor&&report.runs[key].timeline.some(f=>f.at===anchor)?locate(report.runs[key],anchor):null
+  }
+  const full=get('full','leftFrame'),zero=get('zero','rightFrame')
+  if(!full&&!zero)throw Error('missing_frame')
+  return {match,full,zero}
+}
+
+const el=id=>document.getElementById(id)
+const label={ultimate:'绝技',reactor:'个人反应釜',primary:'主资源',secondary:'副资源',auxiliary:'辅助资源',reserve:'储备'}
+const sources={full:'满能',zero:'零能',custom:'自定义',override:'显式设置','personal-reactor':'个人独立',character:'自带'}
+const states={verified:'数值一致',failed:'发现异常',partial:'待核对'}
+const why={no_ultimate_trace:'缺少绝技回调',unreachable_ultimate_sample:'回调无法到达此余额',mismatch_ultimate_replay:'绝技回调终值不符',unknown_balance:'余额未知',unknown_cap:'上限未知',out_of_bounds:'余额越界',action_disagrees:'动作与快照不一致',mismatch_boundary:'起止余额不符',no_boundary_reference:'缺少独立起止值',opening_mismatch:'开局设置不符',ambiguous_action:'动作归因不明',no_cast_sample:'缺少施放帧',wrong_payer:'付款位置不符',overspent_ultimate:'绝技透支',invalid_action:'动作受阻或警告',no_terminal_snapshot:'缺少末帧',timeline_warning:'轨迹含警告'}
+const title=k=>k?k.split('.')[0]+' · '+(label[k.split('.')[1]]||'资源'):''
+const fmt=n=>n==null?'未知':n!==0&&Math.abs(n)<1e-8?n.toExponential(3):String(+n.toFixed(8))
+const sign=n=>(n>0?'+':'')+fmt(n)
+const both=['full','zero']
+const tag={full:'满能',zero:'零能',override:'自定义',payment:'支付对照',spend:'消耗对照'}
+function sample(type){
+ const runs={}
+ for(const mode of ['full','zero','custom']){
+  const start=mode==='full'?100:mode==='zero'?0:35, other=mode==='full'?80:mode==='zero'?0:12
+  const ammo=type==='unknown'&&mode==='full'?null:4
+  const snap=(tick,activeSlot,u,r,a)=>({tick,activeSlot,slotUlt:[u,other],slotUltMax:[100,80],slotReactor:[r,6],reactorMax:10,slotResource:[a,0],slotResourceMax:[6,0],slotSecondaryResourceMax:[0,0],slotAuxiliaryResourceMax:[0,0],slotReserveResourceMax:[0,0]})
+  const end=Math.min(100,start+27),mid=Math.min(100,start+12)
+  const snapshots=[snap(0,0,start,8,ammo),snap(2,0,start,8,ammo),snap(2,0,mid,8,ammo),snap(4,0,mid,8,ammo),snap(6,1,mid,5,ammo),snap(9,1,mid,5,ammo),snap(12,0,mid,5,ammo),snap(14,0,end,5,2),snap(18,0,end,5,2)]
+  const events=[{slot:0,characterId:'1901',actionKey:1,startTick:2,endTick:4,ultBefore:start,ultAfter:mid,reactorBefore:8,reactorAfter:8,ammoSpent:mode==='full'?null:0},
+  {slot:1,characterId:'1902',actionKey:2,startTick:6,endTick:9,ultBefore:other,ultAfter:other,reactorBefore:6,reactorAfter:6,reactorPayment:{slot:0,before:8,after:5},ammoSpent:0},
+  {slot:0,characterId:'1901',actionKey:3,startTick:12,endTick:18,ultBefore:mid,ultAfter:end,reactorBefore:5,reactorAfter:5,ammoSpent:2}]
+  const endpoint=(ultimate,reactor,primary)=>[{ultimate,reactor,primary},{ultimate:other,reactor:6}]
+  runs[mode==='custom'?'override':mode]={mode,team:[{slot:0,characterId:'1901',ammoTracks:['primary']},{slot:1,characterId:'1902'}],
+    initial:mode==='custom'?{'1901':{ultimate:start},'1902':{ultimate:other}}:{},timeline:{snapshots,events},changes:[{slot:0,delta:12},{slot:0,delta:15}],boundary:{start:endpoint(start,8,ammo),end:endpoint(end,5,2)}}
+ }
+ if(type==='missing')delete runs.zero.changes
+ if(type==='wrong')runs.zero.timeline.snapshots[2].slotUlt[0]=19
+ return {schema:'sp.opening-input/1',runs}
+}
+let input,result,frames,maps,keys,idx=0,origin='',gen=0
+const max=4194304
+function apply(x,name){
+ if(x?.schema!=='sp.opening-input/1'||!x.runs?.full||!x.runs.zero)throw Error('需要含 full 和 zero 的输入 JSON，请勿导入报告。')
+ let ns=0,ne=0
+ const runs={}
+ for(const [key,run] of Object.entries(x.runs)){
+  if(!names.includes(key))throw Error('存在未支持的对照组。')
+  ns+=run.timeline.snapshots.length;ne+=run.timeline.events?.length||0
+  if(ns>5000||ne>1000)throw Error('超过 5000 帧或 1000 个动作。')
+  runs[key]=projectV6(run)
+ }
+ const data={schema:x.schema,runs}
+ const canonical=JSON.stringify(data)
+ if(new Blob([canonical]).size>max)throw Error('规范化输入超过 4 MiB。')
+ const r=summarize(data)
+ input=data;result=r;origin=name
+ maps=both.map(k=>new Map(r.runs[k].timeline.map(f=>[f.at,f])))
+ frames=[...new Map([...maps[0],...maps[1]]).values()].sort((a,b)=>a.tick-b.tick||a.order-b.order)
+ keys=[...new Set(both.flatMap(k=>Object.keys(r.runs[k].initial)))]
+ el('resource').replaceChildren(...keys.map(k=>new Option(title(k),k)))
+ el('slider').max=frames.length-1
+ el('status').textContent=states[r.status];el('status').className='pill'+(r.status==='verified'?'':' bad')
+ el('origin').textContent=name
+ const c=r.counts
+ el('stats').textContent=c.runs+' 组 · '+c.snapshots+' 帧 · '+c.actions+' 个动作 · '+c.callbacks+' 笔回调 · '+c.unreportedAmmoSpent+' 次耗弹未知'
+ for(const k of ['balance','change']){
+  const m=r.comparison[k==='balance'?'firstBalance':'firstChange'],at=m?.leftFrame??m?.rightFrame
+  el(k).innerHTML='<div><small>首次'+(k==='balance'?'余额':'变动')+'差异</small><strong>'+(m?m.key?title(m.key):'单侧缺帧':'未见差异')+'</strong><small>'+(m?.key?'满能 '+fmt(m.left)+' / 零能 '+fmt(m.right):'按时序核对')+'</small></div><span>'+(m?at.at+' ↗':'—')+'</span>'
+  el(k).disabled=!m
+ }
+ el('raw').value=canonical.length<200000?JSON.stringify(data,null,2):canonical
+ el('editor').open=false
+ dirty(false)
+ detailsView();move(0)
+}
+function dirty(flag,msg='输入已更改，重新对账后可导出。下方保留上次结果。'){
+ el('notice').textContent=flag?msg:''
+ for(const id of ['input','output','md'])el(id).disabled=flag
+}
+function parse(text,name){
+ try{
+ if(new Blob([text]).size>max)throw Error('输入超过 4 MiB。')
+ apply(JSON.parse(text.replace(/^\uFEFF/,'')),name)
+ }catch(e){
+ const note=e.message==='different_teams'?'两条路线的成员不同。':e.message==='clock_reversal'?'帧时钟逆序。':e.message==='pair_order'?'开局模式与路线不符。':/^(需要含|存在未支持|超过 5000|规范化输入|输入超过)/.test(e.message)?e.message:'请检查 JSON 格式、位置、编号与数值。'
+ dirty(true,'未采用新输入。'+note+' 下方仍是上次结果，导出已暂停。')
+ el('editor').open=true
+ }
+}
+function move(n){
+ idx=Math.max(0,Math.min(n,frames.length-1))
+ const f=frames[idx],pair=jump(result,f.at),key=el('resource').value
+ const arr=[pair.full,pair.zero]
+ el('hint').textContent='';el('jump').value=f.at
+ el('prev').disabled=!idx;el('next').disabled=idx===frames.length-1
+ el('frame').textContent='刻度 '+f.tick+' · 序号 '+f.order
+ el('pos').textContent=(idx+1)+' / '+frames.length+' 帧'
+ el('slider').value=idx
+ both.forEach((k,i)=>el(k).textContent=tag[k]+' '+(arr[i]?fmt(arr[i].balances[key]):'缺帧'))
+ const cell=(a,k)=>{
+  if(!a)return '缺帧'
+  if(!Object.hasOwn(a.balances,k))return '无此项'
+  const d=a.frame.changes.find(m=>m.key===k)
+  return fmt(a.balances[k])+(d?'<small>('+sign(d.delta)+')</small>':'')
+ }
+ el('board').innerHTML='<table><thead><tr><th>成员 / 来源</th><th class="a">满能</th><th class="b">零能</th><th>满 − 零</th></tr></thead><tbody>'+keys.map(k=>{
+  const ds=both.map(t=>result.runs[t].dimensions.find(d=>d.key===k))
+  const aa=pair.full?.balances[k],bb=pair.zero?.balances[k]
+  const source=ds.map(d=>d?(sources[d.source]+(d.ammo?'弹药':'')):'无').join(' / ')
+  return '<tr class="'+(key===k?'chosen':'')+'"><td>'+title(k)+'<small>'+(ds[0]?.source===ds[1]?.source&&ds[0]?.ammo===ds[1]?.ammo?source.split(' / ')[0]:source)+'</small></td><td>'+cell(pair.full,k)+'</td><td>'+cell(pair.zero,k)+'</td><td>'+(aa==null||bb==null?'—':sign(aa-bb))+'</td></tr>'
+ }).join('')+'</tbody></table>'
+ el('actions').innerHTML=arr.map((a,i)=>'<div class="event"><b class="'+(i?'b':'a')+'">'+tag[both[i]]+' · '+(a?'当前 '+(a.frame.actor??'未知'):'缺帧')+'</b>'+(a?a.actions.map(t=>'<p>动作 '+(t.actionKey??'未知')+' · 耗弹 '+fmt(t.ammoSpent)+(t.payment?' · '+t.payment.actor+' 支付 '+fmt(t.payment.debit):'')+'</p><small>动作核对 '+t.checks.filter(x=>x.status==='matched').length+' / '+t.checks.length+' 项相符</small>').join('')||'<p>本帧无动作开始</p>':'')+'</div>').join('')
+ draw(key)
+}
+function draw(key){
+ const data=both.map((k,i)=>{
+  let value=result.runs[k].initial[key]
+  return frames.map(f=>{
+   const g=maps[i].get(f.at)
+   if(!g)return null
+   const d=g.changes.find(m=>m.key===key)
+   if(d)value=d.after
+   return value??null
+  })
+ })
+ const vals=data.flat().filter(x=>x!==null),hi=Math.max(1,...vals),lo=Math.min(0,...vals)
+ const X=i=>5+i*990/Math.max(1,frames.length-1),Y=n=>92-84*(n-lo)/(hi-lo)
+ let svg=[8,50,92].map(y=>'<path d="M0 '+y+'H1000" stroke="#dbe3df" stroke-dasharray="5 5"/>').join('')
+ svg+='<path d="M'+X(idx)+' 0V100" stroke="#35484c" stroke-width="2"/>'
+ data.forEach((a,i)=>{
+  const color=i?'#c65319':'#008775'
+  let path=''
+  a.forEach((v,j)=>{if(v!==null)path+=!j||a[j-1]==null?'M'+X(j)+' '+Y(v):'H'+X(j)+'V'+Y(v)})
+  svg+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="3" vector-effect="non-scaling-stroke" '+(i?'stroke-dasharray="6 4"':'')+'/>'
+  if(a[idx]!=null)svg+='<ellipse cx="'+X(idx)+'" cy="'+Y(a[idx])+'" rx="'+(i?4:5)*1000/(el('plot').clientWidth||900)+'" ry="'+(i?4:6)+'" fill="'+color+'"/>'
+ })
+ el('plot').innerHTML=svg
+}
+function detailsView(){
+ const c=result.counts
+ el('issues').textContent='· '+c.errors+' 异常 / '+c.unverified+' 待核对'
+ let notes='',checks='',controls=''
+ for(const [k,r] of Object.entries(result.runs)){
+  for(const issue of r.issues.slice(0,100)){
+   const txt=tag[k]+' · '+(why[issue.code]||issue.code)+' '+title(issue.resource)+' '+(issue.at||'')
+   notes+=both.includes(k)&&issue.at?'<button data-at="'+issue.at+'">'+txt+' ↗</button>':'<p>'+txt+'</p>'
+  }
+  if(r.issues.length>100)notes+='<p>此组仅显示前 100 项，完整列表见报告。</p>'
+  checks+='<h3>'+tag[k]+' · '+states[r.status]+'</h3>'+r.callbackBalances.map(b=>'<p>'+title(b.key)+' · '+b.count+' 笔 · 初始 '+fmt(b.start)+' ＋ 获得 '+fmt(b.gain)+' − 消耗 '+fmt(b.cost)+' − 溢出 '+fmt(b.clipped)+' ＋ 透支 '+fmt(b.deficit)+' → '+fmt(b.end)+'</p>').join('')
+  if(!both.includes(k))controls+='<h3>'+tag[k]+' · '+states[r.status]+'</h3><table><tr><th>资源</th><th>设定</th><th>入战</th><th>末帧</th></tr>'+r.dimensions.map(d=>'<tr><td>'+title(d.key)+'</td><td>'+fmt(d.expected)+'</td><td>'+fmt(d.start)+'</td><td>'+fmt(r.final[d.key])+'</td></tr>').join('')+'</table>'
+ }
+ const x=result.comparison
+ el('checks').innerHTML=checks
+ el('controls').innerHTML=controls;el('extras').hidden=!controls
+ el('findings').innerHTML='<p>位置'+(x.sameSlots?'相同':'不同')+' · 潜能字段'+(x.samePotentials?'相同':'不同')+'</p>'+[["firstSchedule","时序"],["firstInput","动作输入"],["firstAmmoObservation","耗弹记录"]].map(([k,label])=>{
+ const d=x[k];if(!d)return ''
+ const f=d.leftFrame??d.rightFrame,at=typeof f==='string'?f:f?.at
+ const text=label+' · '+({missing_frame:'单侧缺帧',clock_or_actor:'时钟或出场不同',input:'动作不同',unknown_action:'动作序号未知',knowledge:'一侧未知',numeric:'数值不同'}[d.kind])
+ return at?'<button data-at="'+at+'">'+text+' · '+at+' ↗</button>':'<p>'+text+'</p>'
+ }).join('')+(notes||'<p>未发现账本异常。</p>')
+}
+function trace(){
+ const lines=['# 开局资源对账','',states[result.status]+' · 双轨快照，刻度内从 0 编号。未知不代表零。','']
+ for(const [title,d] of [['首次余额差异',result.comparison.firstBalance],['首次变动差异',result.comparison.firstChange]]){
+  const at=(d?.leftFrame??d?.rightFrame)?.at
+  lines.push(d?'['+title+' · '+at+'](#'+at+') '+(d.key?d.key+' '+fmt(d.left)+' / '+fmt(d.right):'缺帧'):title+'未见','')
+ }
+ for(const [k,r] of Object.entries(result.runs)){
+  lines.push('## '+tag[k]+' · '+states[r.status],'')
+  for(const d of r.dimensions)lines.push('- '+title(d.key)+' · '+sources[d.source]+' · '+fmt(d.start)+' → '+fmt(r.final[d.key]))
+  for(const b of r.callbackBalances)lines.push('- '+title(b.key)+' · 获得 '+fmt(b.gain)+' · 消耗 '+fmt(b.cost)+' · 溢出 '+fmt(b.clipped)+' · 结余 '+fmt(b.end))
+  for(const a of r.actions)lines.push('- '+(a.at??'缺采样')+' · '+a.actor+' · 耗弹 '+fmt(a.ammoSpent)+(a.payment?' · '+a.payment.actor+' 支付 '+fmt(a.payment.debit):''))
+  for(const i of r.issues)lines.push('- '+(i.at??'缺采样')+' · '+(why[i.code]||i.code)+' '+title(i.resource))
+  lines.push('')
+ }
+ lines.push('## 双轨变化','','| 刻度与序号 | 满能 | 零能 |','|---|---|---|')
+ for(const f of frames)lines.push('| <a id="'+f.at+'"></a>'+f.at+' | '+maps.map(m=>{
+  const g=m.get(f.at)
+  return g?(g.actor??'未知')+' · '+(g.changes.map(d=>title(d.key)+' '+fmt(d.before)+' → '+fmt(d.after)).join('，')||'无变动'):'缺帧'
+ }).join(' | ')+' |')
+ return lines.join('\n')
+}
+function seek(at,scroll=true){
+ const n=frames.findIndex(f=>f.at===at)
+ if(n<0){el('hint').textContent='找不到该帧，已保留当前位置。';return}
+ move(n);if(scroll)el('replay').scrollIntoView({block:'start'})
+}
+for(const k of ['balance','change'])el(k).onclick=()=>{
+ const d=jump(result,k).match
+ if(d.key)el('resource').value=d.key
+ seek((d.leftFrame??d.rightFrame).at)
+}
+el('findings').onclick=e=>{if(e.target.dataset.at)seek(e.target.dataset.at)}
+el('finder').onsubmit=e=>{e.preventDefault();seek(el('jump').value.trim(),false)}
+el('resource').onchange=()=>move(idx)
+el('slider').oninput=e=>move(+e.target.value)
+el('prev').onclick=()=>move(idx-1)
+el('next').onclick=()=>move(idx+1)
+el('plot').onclick=e=>{const b=el('plot').getBoundingClientRect();move(Math.round(((e.clientX-b.left)/b.width*1000-5)/990*(frames.length-1)))}
+el('raw').oninput=()=>{gen++;dirty(true)}
+el('edit').onclick=()=>{el('editor').open=true;el('raw').focus()}
+el('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value=''
+ const id=++gen;dirty(true,'读取中…')
+ try{
+ if(file.size>max)throw Error()
+ const text=await file.text()
+ if(id!==gen)return
+ el('raw').value=text;parse(text,'本地导入')
+ }catch{if(id===gen){dirty(true,'无法读取或超过 4 MiB，已保留上次结果。');el('editor').open=true}}
+}
+el('run').onclick=()=>{gen++;parse(el('raw').value,'编辑输入')}
+el('cancel').onclick=()=>{gen++;apply(input,origin)}
+el('reset').onclick=el('sample').onchange=()=>{gen++;apply(sample(el('sample').value),'合成示例')}
+for(const id of ['input','output','md'])el(id).onclick=()=>{
+ const md=id==='md'
+ const url=URL.createObjectURL(new Blob([md?trace():JSON.stringify(id==='input'?input:result)],{type:md?'text/markdown;charset=utf-8':'application/json'}))
+ const a=document.createElement('a');a.href=url;a.download=md?'timeline.md':id+'.json';a.click();URL.revokeObjectURL(url)
+}
+el('reset').onclick()
+
+
+</script></html>

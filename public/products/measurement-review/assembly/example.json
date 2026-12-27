@@ -1,0 +1,1 @@
+{"synthetic":true,"work_order":"demo-1","expected":[{"part":"screw-1","slot":"A"},{"part":"screw-2","slot":"B"}],"events":[{"work_order":"demo-1","part":"screw-1","slot":"A"},{"work_order":"demo-1","part":"screw-2","slot":"B"}],"retest":{"work_order":"demo-1","synthetic":true,"comparisons":[{"after":[{"mode":"resistance","reading":{"status":"ok"}}],"issues":[]}]}}

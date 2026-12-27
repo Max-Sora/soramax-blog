@@ -4,15 +4,22 @@
 <body data-pagefind-body><header><nav><b><i>≋</i> Benchside</b><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav></header>
 <main><div class="bar"><div><small>REPAIR DESK　 /　 USD</small><h1>维修工作台</h1></div>
 <div class="row"><label class="upload">导入文件<input type="file" id="file" accept=".json,.html"></label><label class="upload">续接文件 / Resume<input id="resume" type="file" accept=".json,.html"></label><button id="checkpoint">保存断点</button><button id="save">导出工作簿</button></div></div>
+<section id="localDesk" aria-label="本机台账">
+<div><strong>本机台账</strong> <small id="localStatus" role="status">正在检查副本…</small>
+<div class="note" id="localHint">只保存已提交的工单与收支，恢复不授予首次结算权。</div></div>
+<div class="row"><label for="autoOpen"><input type="checkbox" id="autoOpen">刷新后恢复</label>
+<button id="openLocal" disabled>打开本机</button><button class="primary" id="saveLocal" disabled>保存到本机</button></div>
+</section>
 <aside aria-label="结算限制"><strong>仅限模拟，防重只在同一浏览器配置、同一来源（协议、主机和端口）内生效。</strong> 裸台账只供核对。换设备、换配置或清除站点数据后无法跨副本查重。续办请保留完整工作簿和收支档案。</aside><div id="tabs"></div><div role="status" id="notice"></div><div id="panel"></div>
 <details><summary>如何使用 · 操作与计算原理</summary>
 <p>仅限匿名合成数据。导入验机或配件 JSON 后，按数量 × 单价（美分）汇总为配件参考价。配件合计最多 $99,999.00（9,999,900 美分），不含检测、交通和工时。验机发现不自动对应故障。每次载入交接后都要选择症状，选择后按类别载入检测费和建议工时，请核对后再建单。若无匹配症状，请保留交接并暂停报价。空配件列表按待定处理。检测费 + 单程交通 + 工时 × 时薪为小计，逐项四舍五入到美分。</p>
-<p>保存断点包含全簿事件、复测、结算及收支。刷新后用「续接文件」打开断点或双语结算 HTML。同源记录最新断点摘要，拒绝已过期副本。原文件导入仍为独立替换操作。断点不转移首次结算权限。事件回看仅还原当时工单，收支和结算在全簿中核对。</p><p>建单后依次诊断、提交待批、选择是否追加半小时资料迁移。修改或恢复基础报价会清除旧同意。完工后逐项核对，只有当前版本同意追加时才可模拟确认结算，拒绝可直接取机。售后可登记前后两轮跑分，每轮至少三个值才计算中位数差。</p>
-<p>“历史收支”支持导入历史工单及流水 CSV、双语 HTML 和 JSON 存档。上方“导出工作簿”沿用库存月结格式，不含外部收支。请另存双语档案以完整重开。顶部可复核原结算 JSON。导入的历史单缺少结算明细时，状态未知，仅可核对。请导入含结算明细的完整工作簿或双语档案，流水与结算单均不能单独解锁。班表历史在排班的工位页单独保存。</p><p>导入支持 repair-intake/1、估单 JSON、工作簿、原台账及原版英文估单 HTML（仅核对）。每份最多 256 KiB。工作簿可完整恢复，原台账只保留工单事件。切换到排程子页、刷新或退出前请导出，业务内容仅在内存。本浏览器在当前地址保留匿名工单与结算摘要或未知标记，阻止同单异额。刷新后仍需导入原文件。换地址、配置或清除站点数据后无法跨副本查重。没有真实预约、付款或设备连接。</p></details>
+<p>“保存到本机”将当前全簿、选中工单及语言保存在此浏览器的一个位置。只使用匿名模拟数据。勾选“刷新后恢复”并保存，重新访问时会自动打开该次保存的记录。修改后请再次保存。旧窗口不能覆盖较新的保存，遇到冲突请先导出当前工作簿与收支。仅本机副本不能代替文件备份。</p>
+<p>保存断点包含全簿事件、复测、结算及收支。刷新后用「续接文件」打开断点或双语结算 HTML。同源记录最新断点摘要，拒绝已过期副本。原台账只能从一致的事件历史向后续接。完整工作簿仍需单独核对。断点不转移首次结算权限。事件回看仅还原当时工单，收支和结算在全簿中核对。</p><p>建单后依次诊断、提交待批、选择是否追加半小时资料迁移。修改或恢复基础报价会清除旧同意。完工后逐项核对，只有当前版本同意追加时才可模拟确认结算，拒绝可直接取机。售后可登记前后两轮跑分，每轮至少三个值才计算中位数差。</p>
+<p>“历史收支”支持导入历史工单及流水 CSV、双语 HTML 和 JSON 存档。上方“导出工作簿”沿用库存月结格式，不含外部收支。请另存双语档案以完整重开。顶部可复核原结算 JSON。导入的历史单缺少结算明细时，状态未知，仅可核对。请导入含结算明细的完整工作簿或双语档案，流水与结算单均不能单独解锁。班表历史在排班的工位页单独保存。</p><p>导入支持 repair-intake/1、估单 JSON、工作簿、原台账及原版英文估单 HTML（仅核对）。原台账最多 2 MB、5,000 项事件，其余普通导入最多 256 KiB。工作簿可完整恢复，原台账只保留工单事件。切换子页、刷新或退出前，请保存到本机或导出文件。未保存的更改只保留在当前页面。本浏览器在当前地址保留匿名工单与结算摘要或未知标记，阻止同单异额。未保存本机副本时需导入原文件。换地址、配置或清除站点数据后无法跨副本查重。没有真实预约、付款或设备连接。</p></details>
 <details><summary>下载匿名样例 · JSON</summary><div class="row">
 <a href="./intake.json" download data-no-swup>验机交接</a>
 <a href="./estimate.json" download data-no-swup>估单</a>
 <a href="./ledger.json" download data-no-swup>原台账</a>
 <a href="./workshop.json" download data-no-swup>完整工作簿</a>
 <a href="./receipt.json" download data-no-swup>结算明细（仅查看）</a></div></details>
-<footer>BENCHSIDE　/　合成演示 · 数据仅在本页处理 · 刷新清空工作区 · 本机保留查重摘要</footer></main><section id="print"></section><script type="module" src="./ui.mjs"></script></body></html>
+<footer>BENCHSIDE　/　合成演示 · 仅本机处理 · 显式保存全簿 · 另存结算查重摘要</footer></main><section id="print"></section><script type="module" src="./ui.mjs"></script></body></html>

@@ -1,7 +1,24 @@
 import {seal} from './accounts.mjs'
 import {missingEvidence} from './workflow.mjs'
 
-// Only identifiers and settlement fingerprints, never a recovery source.
+import {checkVersion,verifyLocal} from './local-book.mjs'
+
+// The optional user-saved journal has its own key, separate from settlement fingerprints.
+const localKey='local-book/1'
+export async function readLocal(){
+  let db,record
+  try{
+    db=await connect()
+    record=await new Promise((ok,fail)=>{
+      const tx=db.transaction('tickets','readonly')
+      const get=tx.objectStore('tickets').get(localKey)
+      tx.oncomplete=()=>ok(get.result)
+      tx.onabort=()=>fail(Error(unavailable))
+    })
+  }catch{throw Error(unavailable)}
+  finally{db?.close()}
+  return verifyLocal(record)
+}
 const unavailable='无法校验本机结算记录，已停止操作。请使用支持本地存储的同一浏览器及原地址。'
 const conflict='本机已见该工单的其他结算，禁止覆盖。请导入原完整工作簿。'
 const known='本机已有该样例的历史，无法重置结算。请导入原完整工作簿。'
@@ -23,7 +40,7 @@ function connect(){
     request.onsuccess=()=>resolve(request.result)
   })
 }
-export async function protect(w,mode='import',current=null,head=null){
+export async function protect(w,mode='import',current=null,head=null,slot=null){
   if(current){
     for(const o of current.book.orders){
       const next=w.book.orders[o.id-101]
@@ -42,6 +59,15 @@ export async function protect(w,mode='import',current=null,head=null){
       const store=tx.objectStore('tickets')
       tx.oncomplete=resolve
       tx.onabort=()=>reject(Error(why))
+      if(slot){
+        const get=store.get(localKey)
+        get.onsuccess=()=>{
+          try{
+            checkVersion(get.result,slot.expected)
+            if(slot.record)store.put(slot.record,localKey)
+          }catch(e){why=e.message;tx.abort()}
+        }
+      }
       if(head){
         const get=store.get(head.key)
         get.onsuccess=()=>{

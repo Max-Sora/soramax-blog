@@ -8,7 +8,7 @@
 <div class="line hero"><div><h1>帧时间与 SSD 联合验机</h1><p id="origin"></p></div>
 <div class="tools controls"><button id="reset">载入样例</button><button id="import">导入 CSV / JSON</button><input hidden type="file" accept=".csv,.json" id="file">
 <button id="save" class="primary">保存本地复读</button><button id="print">打印</button></div></div>
-<nav id="modes" class="controls" aria-label="分析模式"><button id="jointTab" aria-pressed="false">联合复算</button><button id="singleTab" aria-pressed="true">单次回放</button><button id="reviewTab" aria-pressed="false">原版双窗</button><button id="phaseTab" aria-pressed="false">相位实验</button><button id="pairTab" aria-pressed="false">路线配对</button></nav>
+<nav id="modes" class="controls" aria-label="分析模式"><button id="jointTab" aria-pressed="false">联合复算</button><button id="singleTab" aria-pressed="true">单次回放</button><button id="reviewTab" aria-pressed="false">双窗回放</button><button id="phaseTab" aria-pressed="false">相位实验</button><button id="pairTab" aria-pressed="false">路线配对</button></nav>
 <div role="status" id="success"></div><div role="alert" id="notice"></div>
 <section id="jointLab" hidden>
 <h2>从一条轨迹复核六批运行</h2>
@@ -59,17 +59,42 @@
 <div class="summary"><h2 id="verdict"></h2><p id="pairCounts"></p></div>
 <div id="pairStats"></div><p>同批先平均，批次等权。至少 6 个有效批次才给 2,000 次整批重采样的 95% 区间。排除项存在时结果仅针对可用配对。预热单列，不参与正式判定。</p>
 <h3>逐批差值</h3><div id="batchRows"></div><h3>排除明细</h3><div id="excludedPairs"></div></div></section>
-<section id="reviewLab" hidden><h2>原版事件双窗</h2>
-<p>固定合成记录 · 1900 帧。FIELD、CSV、FRAME 各自按本源分配盘号，不能仅凭同名代号跨源配对。复读文件只保存版本、时钟模式、双窗和游标，不改变单次回放的设置。</p>
-<form id="reviewBounds" class="tools controls">
-<label>A 起点 s<input id="ra0" required></label><label>A 终点 s<input id="ra1" required></label>
-<label>B 起点 s<input id="rb0" required></label><label>B 终点 s<input id="rb1" required></label>
-<label>时钟<select id="rmode"><option value="aligned">校正</option><option value="raw">原始</option></select></label><button id="rapply" class="primary">复算双窗</button>
-</form>
-<div class="summary"><h2 id="rdelta"></h2><p id="rflags"></p></div>
-<div id="rscores"></div><label>A 窗游标<input id="rcursor" type="range" step="1"></label>
-<p id="rread"></p><div class="tools controls"><button id="selectionSave">导出双窗选区 CSV</button><button id="rdefault">恢复选区</button></div>
-<h3>窗口内事件 · 点击秒数定位</h3><div id="revents"></div><p>选择 B 窗事件会交换两个窗口。事件采用参考 UTC。峰值时差以各窗口最慢帧为零点，原始时钟仅用于检查偏移。</p></section>
+<section id="reviewLab" hidden>
+<div class="line"><div><h2>尖峰与基线</h2><p id="rsource"></p></div>
+<div class="tools controls"><input hidden id="rfile" type="file" accept=".csv,.json"><button id="rload">导入轨迹或复读</button><button id="rexport" class="primary">保存完整复读</button></div></div>
+<details id="rimport" class="controls"><summary>输入格式、粘贴 CSV 与本页恢复</summary>
+<p>仅限自造或已脱敏数据。这里的导入只改变双窗。顶部导入仍可打开单次、联合或原始选区文件。</p>
+<p>① 带帧的 trace1 表独立分析，时间戳须在同一参考时钟。使用 clock.json 或联合轨迹可重新对时。单次与联合页也可直接带入，始终读取完整轨迹。</p>
+<div class="tools"><button id="rexample">帧时间 CSV</button><button id="rclock">四路校时 JSON</button><button id="rjoint">联合轨迹 JSON</button><button id="rfromSingle">带入单次</button><button id="rfromJoint">带入联合</button></div>
+<p>② 仅事件表会替换内置合成记录的 CSV 层，保留 FRAME、FIELD、帧和传感器。每行应声明相同采集 CAP-01 和时基 REF-UTC。旧格式同时缺少这两列时，需先核实并勾选下方声明。时间以 2032-06-01T00:00:00Z 为零点。盘号只在单一来源内有效。不同采集或时基请改用单次回放。重复事件合并并保留源行，未知列不导出。模数未知不推算回绕。缺口阈值未知不作唯一配对。下方参数仅用于新导入的事件表。</p>
+<label class="remember"><input id="rconfirm" type="checkbox"> 我确认下一份无时基列的事件表来自 CAP-01、REF-UTC</label>
+<div class="tools"><label>事件计数模数（可空）<input id="rmod" inputmode="numeric" placeholder="未知"></label><label>缺口阈值 s（可空）<input id="rgap" inputmode="numeric" placeholder="未知"></label></div>
+<div class="tools"><button id="rtemplate">下载事件模板</button><button id="rfill">填入事件样例</button></div>
+<label>匿名 CSV，最多 2 MiB<textarea id="rtext" rows="5" spellcheck="false" wrap="off"></textarea></label>
+<div class="tools"><button id="rpaste">应用 CSV</button><button id="rbuiltin">回到原版数据</button><button id="rforget">清除暂存</button></div>
+</details>
+<div class="line controls"><label class="remember"><input id="rremember" type="checkbox"> 在本标签页暂存并于刷新时恢复</label><small id="rstorage">默认关闭。长期保存请导出完整复读。</small></div>
+<p id="rerror" role="alert"></p>
+<div class="summary"><h2 id="rdelta"></h2><span id="revidence"></span></div>
+<div class="tools controls" id="rtools"><button id="rpickA" aria-pressed="true">A 尖峰窗</button><button id="rpickB" aria-pressed="false">B 基线窗</button><button id="rswap">交换 A / B</button><select aria-label="定位尖峰帧" id="rpeak"></select><button id="rzoom">放大选窗</button></div>
+<svg id="rplot" role="img" aria-label="帧时间、频率、磁盘、GPU 状态和按来源分层的事件时间轴"></svg>
+<p class="rlegend"><b class="ac">A 尖峰</b>　<b class="bc">B 基线</b>　紫色为核心频率，绿色为磁盘忙碌率。GPU 色带中橙色为可能受限，灰色为证据不足。空白不补值。</p>
+<p class="controls">选择 A 或 B 后在图上拖动，点按可平移窗口。最短 50 ms。也可输入秒数，最多六位小数。</p>
+<form id="reviewBounds" class="tools controls" novalidate>
+<label class="ac">A 起点 s<input id="ra0" inputmode="decimal" required></label><label class="ac">A 终点 s<input id="ra1" inputmode="decimal" required></label>
+<label class="bc">B 起点 s<input id="rb0" inputmode="decimal" required></label><label class="bc">B 终点 s<input id="rb1" inputmode="decimal" required></label>
+<label>传感器时钟<select id="rmode"><option value="aligned">校正</option><option value="raw">原始</option></select></label><button id="rapply" class="primary">复算双窗</button>
+</form><p id="rboundError" role="alert" class="ac"></p>
+<div class="tools controls"><button id="rplay">循环播放 A</button><label class="range">游标<input id="rcursor" type="range" step="1"></label><button id="rworst">回到最慢帧</button></div>
+<output id="rread"></output>
+<div class="tools controls"><button id="selectionSave">导出双窗选区 CSV</button><button id="rdefault">恢复选区</button></div>
+<p>选区 CSV 仅含版本、窗口、游标和时钟。换设备时请携带完整复读 JSON，包含标准化输入，回读时重新计算。仅导出已应用的设置。顶部保存按钮在原版数据上导出选区，其他来源保存完整复读。</p>
+<div class="rgrid"><div><h3>窗口对照</h3><div id="rscores"></div><p id="rwhere"></p><p id="rflags"></p></div>
+<div><div class="line"><h3>事件与来源</h3><select class="controls" aria-label="事件来源" id="rscope"></select></div><p>选来源只筛事件。点击 B 窗事件会交换窗口。时差相对所在窗的最慢帧。</p><div id="revents"></div></div></div>
+<details id="rpolicy"><summary>校正质量与比较口径</summary><div id="rclocks"></div>
+<p>尖峰阈值为 1/30 秒，区间左开右闭，零点保留。P99 使用最近秩。帧、参考事件与传感器独立计时，原始模式仅用于检查偏移。校正仅在锚点覆盖内有效。已对齐表按输入声明使用，无法反推原始偏移。</p>
+<p>† 表示采样不完整。双窗重叠、基线也有尖峰或传感器缺测时，差值仅供描述。事件与低频共现不能确认根因。</p></details>
+</section>
 <div id="singleLab">
 <details id="guide" class="controls"><summary>复算文件与原版选区</summary>
 <p><a href="./observations.csv" download>多盘别名 CSV</a> · <a href="./wrap.json" download>回绕边界 JSON</a> · <a href="./selection.csv" download>原版双窗选区</a></p>

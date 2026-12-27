@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>脉冲实验室 · 帧序</title><link rel="icon" href="data:,"><link rel="stylesheet" href="lab.css">
+<script defer src="../editor.js"></script><script defer src="../timing.js"></script><script defer src="../align.js"></script><script defer src="../pulse.js"></script><script defer src="../exchange.js"></script><script defer src="lab.js"></script><script defer src="app.js"></script></head>
+<body data-pagefind-body><main>
+<nav><a data-no-swup href="../index.html">← 帧序 · 章节台</a><span>LOCAL / SYNTHETIC</span></nav>
+<h1>脉冲实验室</h1><p>在合成帧上标出脉冲，逐项比较修订前后的误差。切换练习或离开前请保存实验册。</p>
+<section class="tools">
+<select id="case" aria-label="练习"><option value="missing">漏标 · 第五次</option><option value="extra">多标 · 插入点</option><option value="gap">缺帧 · 帧号跳跃</option><option value="drift">漂移 · 末端偏移</option><option value="mixed">综合练习</option><option value="blank">空白标注</option></select>
+<select id="axis" aria-label="时钟"><option value="pts">不等间隔 PTS</option><option value="native">50 → 100 fps</option></select>
+<button id="load">开始练习</button><button id="read">打开实验册 / 断点</button><input type="file" hidden id="file" accept=".json">
+<button id="save" class="primary">保存实验册 ↓</button></section>
+<details id="custom"><summary>自造事件与帧表</summary>
+<p>每行填写事件 ID、时间（毫秒）、参考帧和说明，以空格分隔。参考帧用 - 表示无可见脉冲。帧号从 0 开始。生成时清空旧标记与书签。</p>
+<label>事件表<textarea id="events" rows="4">A 50 1 第一束
+B 140 3 第二束
+C 220 5 收尾</textarea></label>
+<label>帧表 JSON · 每段的 PTS 含最后一帧的结束时间<textarea id="segments" rows="3">[{"first":0,"pts_ms":[0,39,81,120,159,201,240]}]</textarea></label>
+<button id="create">生成空白练习</button></details>
+<div id="status" role="status"></div>
+<div class="layout"><section><div class="readout"><span id="frame"></span><span id="signal"></span></div>
+<canvas id="scope" width="1500" height="320" aria-label="上轨青色为参考脉冲，下轨橙色为标记，白线是当前帧"></canvas>
+<input type="range" min="0" id="seek" aria-label="逐帧滑动">
+<div class="legend"><span>● 参考脉冲</span><span>● 当前标记</span><span id="ms"></span></div>
+<div class="tools"><button id="prev">前帧</button><button id="next">后帧</button><button id="play">回放</button><input type="number" id="number" aria-label="目标帧号" min="0" inputmode="numeric"><button id="jump">定位</button></div>
+<div class="tools"><button id="add" class="primary">在此补标</button><button id="move">移动所选标记</button><button id="remove">撤下所选</button></div>
+<p id="inspect"></p>
+<div class="tools"><button id="undo">撤销</button><button id="redo">重做</button><span id="step"></span></div>
+<input type="range" id="history" min="0" aria-label="修订历史">
+<details id="clock"><summary>时钟校正</summary><p>每行填写事件时间、帧表时间和标准差，单位均为 ms。留空取消校正。示例的末端参考锚点为 4000 4088 1。</p>
+<textarea id="anchors" aria-label="锚点" rows="3"></textarea><div class="tools"><label>抖动 ms <input id="jitter" type="number" step="any"></label><button id="correct">应用锚点</button></div></details>
+</section><section>
+<div class="tools"><h2>逐击对账</h2><button id="issue">下一处复核</button></div>
+<p id="counts"></p><div class="entry head"><span>事件 / 参考</span><span>标记</span><span>残差前 → 后 · ms</span></div>
+<div id="rows"></div>
+<p>残差为帧中心减校正后预测值。单调匹配允许插入与缺失。区间是已配对条件下的后验范围，不能证明事件真实发生。无参考帧时请保留缺口。</p></section></div>
+<section><h2>实验书签</h2><div class="tools"><input id="label" maxlength="40" placeholder="书签名" aria-label="书签名"><button id="bookmark">记录此刻</button><select id="books" aria-label="选择书签"></select><button id="recall">恢复</button><button id="forget">移除书签</button></div>
+<p id="identity"></p><p>最多 8 个书签、100 步编辑。书签保留游标、历史和重做分支。回退后继续编辑将替换当前分支。实验册包含书签和参考表，文件上限 1 MiB。</p>
+<div class="tools"><button id="snapshot">逐击断点 ↓</button><button id="report">对账报告 ↓</button><button id="chapters">章节工程 ↓</button></div>
+<p>逐击断点和报告可在此或章节台的「逐击校对」重开，不含参考表及书签。章节工程请回到章节台「导入与对齐」打开，未配对事件使用预测时间。只在本页内存中处理。</p>
+<h2>回查章节</h2><p>先保存实验册，下载章节工程。在章节台改名、调时或合并，用「保存工程」导出。重开同一实验册后选回传工程，点选章名定位至章首附近的事件。修改标记后关联暂时失效，保存前请在对应步骤记录书签。</p>
+<div class="tools"><button id="receive">校验回传工程</button><input id="returnFile" type="file" accept=".json" hidden><button id="resume">下载已校章节</button></div><div class="tools" id="received"></div></section>
+</main></body></html>

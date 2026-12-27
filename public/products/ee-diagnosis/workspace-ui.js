@@ -54,5 +54,5 @@ $('compare').onclick=()=>safe(()=>action('compare',{before:$('before-binding').v
 $('export-tool').onclick=()=>safe(()=>download($('tool').value+'-replay.json',W.exportTool(documentState,$('tool').value)));
 $('restore-file').onchange=e=>loadFile(e.target,4194304,text=>{$('restore-input').value=text;});
 $('restore-run').onclick=()=>safe(()=>{action('restore',{tool:$('restore-tool').value,input:W.parse($('restore-input').value),beforeRecord:$('restore-before').value,afterRecord:$('restore-after').value,conditionTag:$('restore-condition').value});editors();});
-$('step').oninput=()=>safe(()=>{viewStep=Number($('step').value);render();});$('live').onclick=()=>safe(()=>{viewStep=null;render();});$('event-filter').onchange=render;render();
+$('step').oninput=()=>safe(()=>{viewStep=Number($('step').value);render();});$('live').onclick=()=>safe(()=>{viewStep=null;render();});$('event-filter').onchange=render;document.querySelectorAll('[data-startup]').forEach(el=>el.disabled=false);render();
 })();

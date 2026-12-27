@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; object-src 'none'">
+<title>电路板连接复核 · 信号实验室</title>
+<link rel="stylesheet" href="board.css">
+<script defer src="samples.js"></script><script defer src="engine.js"></script><script defer src="board.js"></script>
+</head>
+<body data-pagefind-body>
+<nav><div class="wrap"><a data-no-swup href="../">← 采集诊断</a><span>信号实验室</span><small>●　仅本机运算</small></div></nav>
+<main class="wrap">
+<header><div><h1>电路板连接复核</h1><p>从供电、复位到调试口，逐条对照网名与物理脚号。</p></div><a class="cta" href="board-lab.zip" download id="zip" data-no-swup>↓　下载离线源码包</a></header>
+<div class="tabs"><a href="#netlist" id="netTab">网表核对</a><a href="#pcb" id="pcbTab">PCB 提取</a><a href="#guide">使用与校验</a></div>
+<section id="netPanel" class="workspace">
+<div class="panel source">
+<h2>输入网表</h2>
+<p>固定使用虚构七脚器件映射。其他设计请用源码包自定义映射。</p>
+<select id="preset" aria-label="选择网表示例"><option value="fault">示例 · 供电与调试错接</option><option value="good">示例 · 正常连接</option><option value="gap">示例 · 复位脚缺证</option><option value="xml">示例 · KiCad XML</option><option value="edit" disabled>本机输入</option></select>
+<div class="bar"><button id="pick">打开网表</button><input hidden id="file" type="file" accept=".net,.xml"><button id="run" class="cta">重新核对</button></div>
+<div class="code"><pre aria-hidden="true" id="nums"></pre><textarea id="source" wrap="off" aria-label="可编辑网表内容" spellcheck="false"></textarea></div>
+<p id="state" role="status"></p>
+<details><summary>查看角色映射</summary><pre id="profile"></pre></details>
+</div>
+<div class="results">
+<div class="row"><h2 id="verdict" aria-live="polite"></h2><button id="export">导出 JSON</button></div>
+<div id="filters" class="bar" aria-label="筛选规则"></div>
+<div id="focus" class="panel"></div>
+<div id="rules" class="panel"></div>
+</div>
+</section>
+<section id="pcbPanel" hidden>
+<div class="workspace">
+<div class="panel">
+<h2>读取 PCB 分配摘要</h2>
+<p>网页只接收汇总 JSON。PcbDoc 文件留在本机，由离线工具处理。</p>
+<div class="bar"><button class="cta" id="loadStats">打开摘要</button><input hidden id="statsFile" type="file" accept=".json"><button id="resetStats">恢复示例</button></div>
+<p id="issue" role="alert"></p>
+<h3>练习提取与回读</h3>
+<p>解压源码包，进入 board-lab 文件夹，运行下列命令。把生成的 demo.json 在此打开，demo.xml 可在“网表核对”中复核。</p>
+<pre>python -B demo.py</pre>
+<h3>只读提取 PcbDoc</h3>
+<p>需要 Windows、KiCad 10.x 及随附的 Python 和 pcbnew。指定只含一个 PcbDoc 的工程目录及 KiCad 工具目录。打开生成的 inventory.json 查看结果。</p>
+<pre>python -B extract.py --project "&lt;工程目录&gt;" --kicad-bin "&lt;bin 目录&gt;" -o inventory.json</pre>
+</div>
+<div class="results"><div class="row"><h2 id="statsTitle"></h2><button id="statsExport">导出摘要</button></div><div id="stats"></div></div>
+</div>
+</section>
+<footer id="guide">
+<h2>使用与校验</h2>
+<div class="columns"><div><h3>浏览器核对</h3><p>打开 UTF-8 的 Protel ASCII .net 或 KiCad .xml（最多 256 KiB），也可修改示例。选择上方计数筛选规则，点规则查看端点，点文本行号返回输入。导出含网名和端点，请只用匿名数据。</p>
+<p>同网仅表明网络分配。缺证可能来自导出省略，不能据此确认开路或硬件功能。</p></div>
+<div><h3>本机工具包 · Python 3.10+</h3><p>完整解压后进入 board-lab。网表复核只用标准库。复制 sample-profile.json 并按同一版设计核实映射，再复核其他型号。</p>
+<pre>python -B -m unittest -v test_kit
+python -B check.py good.net --profile sample-profile.json -o review</pre>
+<p>校验下载文件，用下方值比对命令输出。</p>
+<pre>Get-FileHash board-lab.zip -Algorithm SHA256</pre>
+<a href="board-lab.zip.sha256" download data-no-swup>SHA-256 校验文件</a><code id="digest"></code></div></div>
+</footer>
+</main></body></html>

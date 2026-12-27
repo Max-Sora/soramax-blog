@@ -166,7 +166,7 @@ $("cancel").onclick=()=>{$("csv").value=state.d.csv;message()};
 $("print").onclick=()=>{stop();window.print()};
 $("save").onclick=()=>{
  try{
- if(mode==="joint")return saveJoint();if(mode==="review")return downloadSelection();
+ if(mode==="joint")return saveJoint();if(mode==="review")return dual.save();
  if(mode==="phase")return downloadWork("phase-review.json",labRun);
  if(mode==="pair")return downloadWork("paired-review.json",{...paired,scope:$("scope").value});
  const a=document.createElement("a");a.download="inspection.json";
@@ -261,8 +261,9 @@ $("fit").onclick=()=>{
 };
 
 let mode="single",labRun=null,paired=null;
-const workLabels={joint:"联合复算",review:"原版事件双窗",single:"帧时间与 SSD 联合验机",phase:"采样相位扫描",pair:"帧预算配对基准"};
+const workLabels={joint:"联合复算",review:"帧时间与多源事件回放",single:"帧时间与 SSD 联合验机",phase:"采样相位扫描",pair:"帧预算配对基准"};
 function switchWork(next){
+ if(next!=="review")dual.leave();
  stop();mode=next;
  for(const k of Object.keys(workLabels)){
   $(k+"Lab").hidden=k!==mode;$(k+"Tab").setAttribute("aria-pressed",String(k===mode));
@@ -280,10 +281,11 @@ function downloadWork(name,x,type="application/json"){
 function workImport(t){
  const raw=t.replace(/^\uFEFF/,"");
  if(raw.startsWith(HEADER.split(",")[0]+",revision,")){
-  renderReview(restoreCSV(reviewData,raw));switchWork("review");return true;
+  dual.csvSelect(raw);return true;
  }
  if(!raw.trimStart().startsWith("{"))return false;
  const x=Precision.parse(raw,8388608);
+ if(x.schema==="window-replay/1"){dual.load(raw);return true}
  if(jointImport(x))return true; if(x.schema==="phase-review/1"){
   ensure(x.source==="synthetic","相位实验仅支持合成数据");renderScan(scan(x.options));return true;
  }
@@ -369,49 +371,433 @@ $("limits").onsubmit=e=>{
 };
 $("allTime").onclick=()=>attempt(()=>filterTrace(true));
 
-let selection=restoreCSV(reviewData,seedSelection);
-function renderReview(next){
- const r=compare(reviewData,next);
- selection=next;
- for(const k of ["a","b"])next[k].forEach((t,i)=>$("r"+k+i).value=sec(t));
- $("rmode").value=next.mode;
- $("rcursor").min=next.a[0];$("rcursor").max=next.a[1];$("rcursor").value=next.cursor;
- put("rdelta","P99 · A − B   "+fmt(r.p99Delta)+" ms · "+r.evidence);
- put("rflags",r.flags.join(" · "));
- $("rscores").innerHTML=table(["窗口","帧数","P99 ms","尖峰数","磁盘峰值 %","时差 ms"],["a","b"].map(k=>{
-  const {n,p99,spikes,metrics,worst}=r[k],m=metrics.disk_busy_pct;
-  return [k.toUpperCase(),n,fmt(p99),spikes.length,fmt(m.peak),worst&&m.peak_us!=null?fmt((m.peak_us-worst.us)/1000):"—"];
- }));
- $("revents").innerHTML=table(["窗","秒","来源","类型","行号"],["a","b"].flatMap(k=>r[k].events.map(e=>[
-  k.toUpperCase(),'<button data-pane="'+k+'" data-time="'+e.us+'">'+sec(e.us)+'</button>',
-  e.source+" / "+(e.device??"HOST"),nativeKinds[e.kind]??({alias_change:"别名变化",counter_interval:"计数区间"})[e.kind]??e.kind,referenceText(e.lines)])));
- showReviewCursor();
-}
-function showReviewCursor(){
- const q=inspect(reviewData,selection.cursor,selection.mode);
- put("rread",sec(selection.cursor)+" s · 磁盘 "+fmt(q.readings.disk_busy_pct?.value)+"% · 核心 "+fmt(q.readings.core_mhz?.value)+" MHz · "+(selection.mode==="raw"?"暂停 GPU 判断":q.state?.label??"证据不足"));
-}
-$("rcursor").oninput=e=>{selection.cursor=+e.target.value;showReviewCursor()};
-$("reviewBounds").onsubmit=e=>{
- e.preventDefault();
- attempt(()=>{
-  const pair=k=>[0,1].map(i=>{
-   const v=$("r"+k+i).value;ensure(/^\d+(\.\d{1,6})?$/.test(v),"输入精度至多为微秒");return Math.round(Number(v)*1e6);
+// Normalize each source using the same readers as the single and joint views.
+function makeDual(){
+ const sampleCSV=[
+ "Source,TimeCreated,ProviderName,Id,DeviceKey,Alias,Seq,UnsafeShutdowns,Wrap,Capture,Clock",
+ "synthetic,2032-06-01T00:00:05Z,Lab.Sample,0,SIM-T,V:,1,4,,CAP-01,REF-UTC",
+ "synthetic,2032-06-01T08:00:11.975+08:00,stornvme,129,SIM-T,V:,2,,,CAP-01,REF-UTC",
+ "synthetic,2032-06-01T00:00:11.975Z,stornvme,129,SIM-T,V:,2,,,CAP-01,REF-UTC",
+ "synthetic,2032-06-01T00:00:13Z,Lab.Sample,0,SIM-T,W:,3,5,,CAP-01,REF-UTC"
+ ].join("\n")+"\n";
+ const base={kind:"builtin",rev:reviewRevision};
+ const storeKey="frame-inspector.dual.v1";
+ const initialState=restoreCSV(reviewData,seedSelection);
+ const plot=$("rplot");
+ let ctx={data:reviewData,source:base,title:"原版合成",notes:"",initial:initialState};
+ let s=initialState,pane="a",scope="*",zoomed=false,playing=0,brush=null,view,revisionTicket=0,cacheTimer;
+ const cleanText=t=>t.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n").trimEnd()+"\n";
+ function eventRows(d,origin,source){
+  const span=new Map();
+  for(const e of d.events)if(e.kind==="sample"&&!e.quality){
+   const b=span.get(e.device)??[e.t,e.t];b[1]=e.t;span.set(e.device,b);
+  }
+  return d.events.map(e=>{
+   const b=span.get(e.device);
+   return {device:e.device,source,us:e.t-origin,kind:e.kind,lines:e.refs,
+    ...(e.kind==="controller_reset"?{bounded:!!b&&e.t>b[0]&&e.t<=b[1]}:{})};
   });
-  const a=pair("a"),b=pair("b");
-  renderReview({a,b,cursor:Math.min(a[1],Math.max(a[0],selection.cursor)),mode:$("rmode").value});
- });
-};
-$("revents").onclick=e=>{
- const btn=e.target.closest("[data-pane]");if(!btn)return;
- const {a,b,mode}=selection;
- renderReview({...btn.dataset.pane==="a"?{a,b}:{a:b,b:a},mode,cursor:Number(btn.dataset.time)});
-};
-function downloadSelection(){downloadWork("selection.csv",saveCSV(reviewData,selection),"text/csv")}
-$("selectionSave").onclick=downloadSelection;
-$("rdefault").onclick=()=>renderReview(restoreCSV(reviewData,seedSelection));
-$("reviewTab").onclick=()=>{renderReview(selection);switchWork("review")};
+ }
+ function projectionCSV(text){
+  const csv=cleanText(text);
+  ensure(new TextEncoder().encode(csv).length<=2097152,"CSV 超过 2 MiB");
+  const rows=csvRecords(csv),head=rows[0]?.cells??[];
+  if(head.join()===header){
+   const p=fromTable(csv);
+   ensure(!p.records.some(r=>r.kind==="frame_us"&&(r.flag||r.val===null)),"帧时长缺失或无效");
+   return {kind:"frames",input:p};
+  }
+  const a=head.indexOf("Capture"),b=head.indexOf("Clock");
+  const manual=a<0&&b<0&&$("rconfirm").checked;
+  $("rconfirm").checked=false;
+  ensure(manual||a>=0&&b>=0&&rows.slice(1).every(r=>r.cells[a]==="CAP-01"&&r.cells[b]==="REF-UTC"),"事件表每行需要 CAP-01 和 REF-UTC，其他时基请使用单次回放");
+  const param=id=>{
+   const v=$(id).value.trim();
+   ensure(!v||/^\d+$/.test(v),"事件参数须为正整数或留空");return v?Number(v):null;
+  };
+  return {kind:"events",input:fromTable(csv),manual,gap:param("rgap"),modulus:param("rmod"),capture:"CAP-01",clock:"REF-UTC",rev:reviewRevision};
+ }
+ function singleSource(d){
+  if(d.capture)return {kind:"clock",input:d.capture};
+  ensure(d.format==="trace1"&&d.frames.length,"没有可带入的帧，请用带帧的单次记录");
+  return {kind:"frames",input:d.projection};
+ }
+ function parseInput(text){
+  const raw=cleanText(text);
+  if(!raw.trimStart().startsWith("{"))return {source:projectionCSV(raw)};
+  const x=Precision.parse(raw,8388608);
+  if(x.schema==="window-replay/1"){
+   ensure(typeof x.selection==="string"&&x.selection.length<1024&&typeof x.scope==="string"&&["a","b"].includes(x.pane)&&typeof x.zoom==="boolean","复读设置缺失");
+   return {source:x.source,restore:x};
+  }
+  if(x.schema==="trace-report/1"||x.schema==="trace-run/1")return {source:{kind:"joint",input:x.schema==="trace-run/1"?x:x.input}};
+  return {source:singleSource(session(raw).d)};
+ }
+ async function prepare(src){
+  ensure(src&&typeof src.kind==="string","轨迹格式错误");
+  const {kind,input}=src;
+  let data,source,title,notes="",start;
+  if(kind==="builtin"){
+   ensure(src.rev===reviewRevision,"内置数据版次不一致");
+   return {source:base,data:reviewData,title:"原版合成",notes,initial:initialState};
+  }
+  if(kind==="events"||kind==="frames"){
+   const p=restoreProjection(input);
+   ensure(p.format===(kind==="events"?"windows":"trace1"),"输入类型不一致");
+   const d=assemble(p);
+   ensure(!d.blocked.length&&!d.issues.some(v=>!["coverage","missing","aliasConflict"].includes(v.code)),"观测的时间、顺序、计数或格式冲突，先用单次回放核对");
+   source={kind,input:d.projection};
+   if(kind==="events"){
+    ensure(src.rev===reviewRevision&&src.capture==="CAP-01"&&src.clock==="REF-UTC"&&p.records.every(v=>v.dev!=="SYS"),"事件表时基或版本不一致");
+    const {gap,modulus,manual}=src;
+    ensure(typeof manual==="boolean"&&(gap===null||Number.isInteger(gap)&&gap>=1&&gap<=3600)&&(modulus===null||Number.isInteger(modulus)&&modulus>=2&&modulus<=4294967296),"模数范围 2–4294967296，缺口 1–3600 秒");
+    Object.assign(source,{manual,gap,modulus,rev:reviewRevision,capture:"CAP-01",clock:"REF-UTC"});
+    const events=eventRows(d,utc(reviewData.epoch),"CSV");
+    const active=events.filter(e=>e.us>=0&&e.us<=reviewData.duration_us);
+    ensure(active.length,"所有事件均在参考观察窗之外");
+    const count=active.length;
+    const t0=utc(reviewData.epoch),offset=d.epoch-t0;
+    for(const device of d.devices){
+     const o={device,gap,modulus,traceWindow:0};
+     const trace=traceReview(d,o,pairIntervals(d,o));
+     for(const z of trace.changes)if(z.us+offset>=0&&z.us+offset<=reviewData.duration_us)
+      active.push({us:z.us+offset,device,kind:"alias_change",source:"CSV",lines:z.refs,old:z.old,new:z.new});
+     for(const z of trace.intervals)if(z.to+offset>=0&&z.to+offset<=reviewData.duration_us)
+      active.push({us:z.to+offset,device,kind:"counter_interval",source:"CSV",lines:z.refs,delta:z.delta,association:z.association});
+    }
+    data={...reviewData,events:reviewData.events.filter(e=>e.source!=="CSV").concat(active).sort((a,b)=>a.us-b.us)};
+    title="合成参考帧 + 自定义 CSV";
+    notes=(manual?"手动确认时基":"文件声明时基")+" · 模数 "+(modulus??"未知")+" · 缺口 "+(gap??"未知")+" s · 已替换 CSV 层，窗内 "+count+" 条，窗外 "+(events.length-count)+" 条，合并重复 "+d.duplicates+" 条。原始物理行随记录保留。";
+    start=initialState;
+   }else{
+    ensure(d.frames.length&&d.frames[0].us>=d.frames[0].ms*1000-.5&&!d.interruptions.length,"需要连续帧，缺帧或异常时基请先在单次回放核对");
+    const streams={};
+    for(const [k,t] of Object.entries(d.streams))streams[k]={...t,points:t.points.map(p=>({...p,raw_us:p.aligned_us}))};
+    data={...d,epoch:stamp(d.epoch),streams,events:eventRows(d,d.epoch,"CSV")};
+    title="独立帧轨迹";notes="按输入参考时钟显示，无原始偏移或 GPU 分类。";
+   }
+  }else if(kind==="clock"||kind==="joint"){
+   const bound=kind==="joint"?jointRun(input).input:null;
+   const d=clockCapture(bound?bound.capture:input);
+   const g=bound?gpuAnalysis(d,bound.gpu):null;
+   source={kind,input:bound??d.capture};
+   data={...d,epoch:stamp(d.epoch),streams:{...d.streams,...g?.streams},intervals:g?.intervals??[],events:eventRows(d,d.epoch,"FRAME")};
+   title=bound?"联合轨迹":"四路校时轨迹";
+   start=bound?.selection;
+   notes="根据输入锚点重新拟合。"+(g?"GPU 区段已重算。":"无 GPU 分类。")+"事件隔离或窗外 "+d.issues.length+" 条。";
+  }else throw Error("不支持的轨迹类型");
+  ensure(data.frames.length&&data.duration_us>=50000,"轨迹必须包含帧且至少 50 ms");
+  if(!start){
+   const center=data.frames.reduce((a,b)=>a.ms>=b.ms?a:b).us;
+   const width=Math.min(2000000,Math.max(50000,Math.floor(data.duration_us/4)));
+   const a=around(data,center,width);
+   start={a,b:around(data,center<data.duration_us/2?data.duration_us:0,width),cursor:center,mode:"aligned"};
+  }
+  ensure(globalThis.crypto?.subtle,"此浏览器环境无法生成数据版本，请用本地文件或安全页面打开");
+  const bytes=new TextEncoder().encode(JSON.stringify(source));
+  ensure(bytes.length<=8387000,"标准化轨迹过大，请缩短至 8 MiB 内");
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  data.revision=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+  return {data,source,title,notes,initial:validate(data,start)};
+ }
+ const listScopes=data=>["*",...new Set(data.events.map(e=>e.source+"/"+(e.device??"HOST")))];
+ const doc=()=>({schema:"window-replay/1",source:ctx.source,selection:saveCSV(ctx.data,s),pane,scope,zoom:zoomed});
+ function error(e){
+  pause();const msg=String(e?.message||"读取失败");
+  put("rerror",msg);put("rboundError",msg);message(e);
+ }
+ function clear(){put("rerror","");put("rboundError","");message()}
+ function safe(fn){try{fn()}catch(e){error(e)}}
+ function persist(){
+  clearTimeout(cacheTimer);
+  if(!$("rremember").checked)return;
+  try{
+   sessionStorage.setItem(storeKey,JSON.stringify(doc()));
+   put("rstorage","已暂存本页已应用的轨迹和选区。关闭标签页后失效。");
+  }catch{
+   forget();put("rstorage","无法暂存，请导出完整复读文件。");
+  }
+ }
+ function forget(){
+  clearTimeout(cacheTimer);$("rremember").checked=false;
+  try{sessionStorage.removeItem(storeKey);put("rstorage","已清除本页暂存。")}catch{put("rstorage","浏览器不允许访问本页暂存。")}
+ }
+ function pause(){cancelAnimationFrame(playing);playing=0;put("rplay","循环播放 A")}
+ function change(next,p=pane,filter=scope,zoom=zoomed,context=ctx){
+  const report=compare(context.data,next);
+  ensure(listScopes(context.data).includes(filter),"事件来源已失效");
+  pause();brush=null;revisionTicket++;ctx=context;s=next;pane=p;scope=filter;zoomed=zoom;
+  switchWork("review");clear();render(report);persist();
+ }
+ function csvSelect(raw){
+  if(raw.split(/\r?\n/)[1]?.split(",")[1]===reviewRevision&&ctx.source.kind!=="builtin"&&mode!=="review"){
+   const orig={source:base,data:reviewData,title:"原版合成",notes:"",initial:initialState};
+   change(restoreCSV(reviewData,raw),"a","*",false,orig);
+  }else change(restoreCSV(ctx.data,raw));
+ }
+ async function loadSource(loader,remember=false){
+  pause();const ticket=++revisionTicket;
+  try{
+   const obj=await loader();
+   if(ticket!==revisionTicket)return;
+   if(typeof obj==="string"&&obj.replace(/^\uFEFF/,"").startsWith("schema,revision,")){csvSelect(obj);return}
+   const {source,restore:r}=typeof obj==="string"?parseInput(obj):obj;
+   const context=await prepare(source);
+   if(ticket!==revisionTicket)return;
+   const selection=r?restoreCSV(context.data,r.selection):context.initial;
+   if(remember)$("rremember").checked=true;
+   change(selection,r?.pane??"a",r?.scope??"*",r?.zoom??false,context);
+   $("rtext").value="";$("rimport").open=false;
+  }catch(e){if(ticket===revisionTicket){if(remember)forget();error(e)}}
+ }
 
+ function advance(s,elapsedUs) {
+    const [a,b]=s.a;
+    return {...s,cursor:a+((s.cursor-a+Math.round(elapsedUs))%(b-a))};
+}
+
+function draw(preview=s){
+  const w=plot.clientWidth,h=plot.clientHeight;
+  if(mode!=="review"||w<150||h<220)return;
+  const d=ctx.data,[lo,hi]=zoomed?s[pane]:[0,d.duration_us],left=56,right=w-14;
+  const scale=(right-left)/(hi-lo),x=t=>left+(Math.min(hi,Math.max(lo,t))-lo)*scale;
+  const bottom=h-176;
+  view={w,lo,hi,left,scale,x};
+  plot.setAttribute("viewBox","0 0 "+w+" "+h);
+  let html="";
+  for(const k of ["b","a"]){
+   const [l,r]=preview[k],color=k==="a"?"var(--warn)":"var(--accent)";
+   if(l>=hi||r<=lo)continue;
+   html+='<rect x="'+x(l)+'" width="'+(x(r)-x(l))+'" y="4" height="'+(h-28)+'" fill="'+color+'" fill-opacity=".1" stroke="'+color+'" stroke-width="'+(pane===k?2:1)+'"/>';
+  }
+  const grid=w<600?3:6;
+  for(let i=0;i<=grid;i++){
+   const t=lo+(hi-lo)*i/grid,xx=x(t);
+   html+='<path d="M'+xx+' 4V'+(h-24)+'" stroke="var(--edge)" stroke-dasharray="2 3"/><text y="'+(h-6)+'" x="'+xx+'" text-anchor="'+(i===grid?'end':i?'middle':'start')+'">'+fmt(t/1e6,hi-lo<1e6?4:2)+'s</text>';
+  }
+  const frames=d.frames.filter(f=>inside(f.us,[lo,hi]));
+  const max=Math.max(50,...frames.map(f=>Math.ceil(f.ms/10)*10));
+  const y=v=>bottom-v*(bottom-16)/max;
+  for(const v of [max,SPIKE]){
+   html+='<text x="4" y="'+(y(v)+4)+'">'+fmt(v,1)+'</text><path d="M'+left+' '+y(v)+'H'+right+'" stroke="var(--sub)" stroke-dasharray="4 4"/>';
+  }
+  html+='<text x="4" y="'+bottom+'">ms</text>';
+  for(const spikes of [false,true]){
+   const path=frames.filter(f=>(f.ms>=SPIKE)===spikes).map(f=>"M"+x(f.us).toFixed(2)+" "+bottom+"V"+y(f.ms).toFixed(2)).join("");
+   if(path)html+='<path stroke="'+(spikes?'var(--warn)':'var(--graph)')+'" stroke-width="'+(spikes?2:1)+'" d="'+path+'"/>';
+  }
+  for(const [k,label,color,cap,baseY] of [["core_mhz","MHz","var(--violet)",2000,bottom+40],["disk_busy_pct","磁盘 %","var(--accent)",100,bottom+80]]){
+   const tr=d.streams[k],a=tr?values(tr,s.mode).filter(([t])=>t>=lo&&t<=hi):[];
+   let path="",last=null;
+   const high=Math.max(cap,...a.map(v=>v[1]));
+   for(const [t,v] of a){
+    path+=(last===null||t-last>tr.period_us*1.5?"M":"L")+x(t).toFixed(2)+" "+(baseY-32*v/high).toFixed(2);
+    last=t;
+   }
+   html+='<text x="4" y="'+(baseY-10)+'">'+label+'</text><path d="M'+left+' '+baseY+'H'+right+'" stroke="var(--edge)"/>';
+   html+=a.length?'<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2"><title>0–'+high+'</title></path>':'<text x="66" y="'+(baseY-10)+'">无有效采样</text>';
+  }
+  html+='<text x="4" y="'+(bottom+98)+'">GPU</text>';
+  if(s.mode==="aligned"&&d.intervals.length){
+   for(const z of d.intervals)if(z.start_us<hi&&z.end_us>lo){
+    const color=({possible_limit:"var(--warn)",steady:"var(--accent)",unknown:"var(--sub)",idle:"var(--edge)",low_load:"var(--graph)"})[z.state];
+    html+='<rect x="'+x(z.start_us)+'" y="'+(bottom+88)+'" width="'+(x(z.end_us)-x(z.start_us))+'" height="11" fill="'+color+'"><title>'+z.label+'</title></rect>';
+   }
+  }else html+='<text x="66" y="'+(bottom+98)+'">'+(s.mode==="raw"?"原始时钟下暂停判断":"无分段证据")+'</text>';
+  ["FRAME","FIELD","CSV"].forEach((source,i)=>{
+   const yy=bottom+113+i*16;
+   html+='<text x="4" y="'+(yy+4)+'">'+source+'</text>';
+   const points=new Set();
+   for(const e of d.events)if(e.source===source&&shown(e)&&e.us>=lo&&e.us<=hi)points.add(Math.round(x(e.us)));
+   for(const n of points)html+='<circle cx="'+n+'" cy="'+yy+'" r="3.5" fill="'+["var(--graph)","var(--violet)","var(--accent)"][i]+'"/>';
+  });
+  plot.innerHTML=html+'<path id="rneedle" stroke="var(--ink)" stroke-width="1.5"/>';
+  needle();
+ }
+ function needle(){
+  if(!view||!$("rneedle"))return;
+  const {lo,hi,x}=view;
+  $("rneedle").setAttribute("d",s.cursor<lo||s.cursor>hi?"":"M"+x(s.cursor)+" 3V"+(plot.clientHeight-24));
+ }
+ function pointer(e){
+  const r=plot.getBoundingClientRect();
+  return Math.round(Math.max(view.lo,Math.min(view.hi,view.lo+((e.clientX-r.left)*view.w/r.width-view.left)/view.scale)));
+ }
+ plot.onpointerdown=e=>{
+  if(!view||!e.isPrimary||e.button!==0)return;
+  pause();plot.setPointerCapture(e.pointerId);brush={start:pointer(e),id:e.pointerId};
+ };
+ function dragTo(e,done){
+  if(!brush||brush.id!==e.pointerId)return;
+  const {start}=brush,end=pointer(e);
+  if(done)brush=null;
+  const range=Math.abs(start-end)*view.scale<5?around(ctx.data,end,s[pane][1]-s[pane][0]):[Math.min(start,end),Math.max(start,end)];
+  if(!done){draw({...s,[pane]:range});return}
+  try{focus(pane,range)}catch(err){draw();error(err)}
+ }
+ plot.onpointermove=e=>dragTo(e,false);
+ plot.onpointerup=e=>dragTo(e,true);
+ plot.onpointercancel=()=>{brush=null;draw()};
+ new ResizeObserver(()=>{brush=null;draw()}).observe(plot);
+ function focus(k,range){
+  const a=summarize(ctx.data,range,s.mode);
+  change({...s,[k]:range,cursor:k==="a"?a.worst?.us??range[0]:s.cursor},k);
+ }
+ function swap(cursor){
+  change({...s,a:s.b,b:s.a,cursor:cursor??summarize(ctx.data,s.b,s.mode).worst?.us??s.b[0]},"a");
+ }
+ function readCursor(){
+  const t=inspect(ctx.data,s.cursor,s.mode);
+  $("rcursor").value=s.cursor;needle();
+  const a=[sec(s.cursor)+" s",t.frame?"#"+t.frame.id+" · "+fmt(t.frame.ms)+" ms":"无呈现帧",s.mode==="raw"?"暂停 GPU 判断":t.state?.label??"无分段"];
+  for(const k in t.readings)a.push(fields[k]+" "+fmt(t.readings[k]?.value));
+  put("rread",a.join("　"));
+ }
+ function play(){
+  if(playing){pause();persist();return}
+  put("rplay","暂停播放");
+  let last=performance.now();
+  function tick(now){
+   if(mode!=="review"){pause();return}
+   if(now-last>=33){s=advance(s,(now-last)*1000);last=now;readCursor()}
+   playing=requestAnimationFrame(tick);
+  }
+  playing=requestAnimationFrame(tick);
+ }
+function shown(e){return scope==="*"||scope===e.source+"/"+(e.device??"HOST")}
+ function render(report=compare(ctx.data,s)){
+  const d=ctx.data,{a,b}=report;
+  if(ctx.source.kind==="events"){
+   $("rgap").value=ctx.source.gap??"";
+   $("rmod").value=ctx.source.modulus??"";
+  }
+  put("rsource",ctx.title+" · "+d.frames.length+" 帧 · "+sec(d.duration_us)+" s · "+d.epoch+" · "+d.revision.slice(0,10)+"　"+ctx.notes);
+  for(const k of ["a","b"]){
+   s[k].forEach((t,i)=>$("r"+k+i).value=sec(t));
+   $("rpick"+k.toUpperCase()).setAttribute("aria-pressed",String(pane===k));
+  }
+  $("rmode").value=s.mode;
+  $("rcursor").min=s.a[0];$("rcursor").max=s.a[1];
+  put("rzoom",zoomed?"显示全程":"放大选窗");
+  const peaks=d.frames.filter(f=>f.ms>=SPIKE).sort((x,y)=>y.ms-x.ms);
+  $("rpeak").replaceChildren(new Option(peaks.length?"定位尖峰帧":"未观察到尖峰",""));
+  for(const f of peaks)$("rpeak").append(new Option("#"+f.id+" · "+fmt(f.ms)+" ms · "+sec(f.us)+" s",f.id));
+  $("rpeak").disabled=!peaks.length;
+  $("rscope").replaceChildren(...listScopes(d).map(k=>new Option(k==="*"?"全部来源":k,k)));
+  $("rscope").value=scope;
+  put("rdelta","P99 · A − B　"+fmt(report.p99Delta)+" ms");
+  const flags=report.flags.slice();
+  if(!d.intervals.length)flags.push("未提供 GPU 区段");
+  if(ctx.source.kind==="frames")flags.push("单表未验证跨源校时");
+  if(scope!=="*")flags.push("来源筛选只影响标记和事件列表");
+  put("revidence",report.evidence==="暂停跨源判断"||ctx.source.kind==="frames"?"暂停跨源判断":flags.length?"证据有限":report.evidence);
+  put("rflags",flags.join(" · ")||"仅观察到时间共现，无法确认根因。");
+  const w=report.worstState;
+  put("rwhere",w?"A 窗最慢帧位于 "+sec(w.start_us)+"–"+sec(w.end_us)+" s · "+w.label+" · "+w.reason:"当前选区没有可用的联合分段证据。");
+  const stats=[];
+  const row=(name,f)=>stats.push([name,f(a),f(b)]);
+  row("帧 / 尖峰",v=>v.n+" / "+v.spikes.length);
+  row("尖峰占比",v=>v.n?fmt(v.spikeRate*100,2)+"%":"—");
+  row("最慢帧 · ms",v=>v.worst?"#"+v.worst.id+" · "+fmt(v.worst.ms):"—");
+  row("P99 · ms",v=>fmt(v.p99));
+  row("磁盘峰值时差 ms",v=>v.worst&&v.metrics.disk_busy_pct?.peak_us!=null?fmt((v.metrics.disk_busy_pct.peak_us-v.worst.us)/1000):"—");
+  for(const [k,label] of [["possible_limit","可能受限 s"],["unknown","证据不足 s"]])row(label,v=>s.mode==="raw"||!d.intervals.length?"—":fmt((v.gpu[k]||0)/1e6));
+  for(const k in fields){
+   const peak=clockKeys.includes(k);
+   row(fields[k]+(peak?" 峰值":" 均值"),v=>{
+    const m=v.metrics[k];
+    return !m?.count?"缺测":fmt(peak?m.peak:m.mean)+(m.missing?" †":"");
+   });
+  }
+  $("rscores").innerHTML=table(["指标","A 尖峰窗","B 基线窗"],stats);
+  $("rclocks").innerHTML=table(["通道","首偏移 ms","漂移 ppm","残差 ms","对时"],Object.entries(d.streams).map(([k,{clock:c}])=>[
+   fields[k],c.first_offset_us==null?"—":fmt(c.first_offset_us/1000),fmt(c.drift_ppm),c.max_residual_us==null?"—":fmt(c.max_residual_us/1000),
+   ctx.source.kind==="frames"?"输入声明":c.status==="aligned"?"可用":"拒绝"
+  ]));
+  const list=[];
+  for(const [k,v] of [["a",a],["b",b]])for(const e of v.events.filter(shown)){
+   const lag=v.worst?" · "+lagText(e.us-v.worst.us)+" ms":"";
+   const kind=nativeKinds[e.kind]??({alias_change:"别名变化",counter_interval:"计数区间",sampling_gap:"采样缺口"})[e.kind]??e.kind;
+   const details=[e.old&&e.new?e.old+" → "+e.new:"",e.bounded===false?"两侧采样不足":"",e.delta!=null?"Δ "+e.delta:"",e.association==="temporal_candidate"?"仅时间候选":""].filter(Boolean).join(" · ");
+   list.push('<button data-pane="'+k+'" data-time="'+e.us+'"><b class="'+k+'c">'+k.toUpperCase()+" · "+sec(e.us)+' s</b>　'+kind+'　'+e.source+" / "+(e.device??"HOST")+'<small>'+referenceText(e.lines)+lag+'　'+details+'</small></button>');
+  }
+  $("revents").innerHTML=list.join("")||"<p>窗口内没有该来源的记录，不能由此排除事件。</p>";
+  draw();readCursor();
+ }
+ function reset(){change(ctx.initial,"a","*",false)}
+ function save(){pause();downloadWork("selection.csv",saveCSV(ctx.data,s),"text/csv")}
+ $("reviewTab").onclick=()=>change(s);
+ $("rdefault").onclick=reset;
+ $("reviewBounds").onsubmit=e=>{
+  e.preventDefault();safe(()=>{
+   const range=k=>[0,1].map(i=>{
+    const text=$("r"+k+i).value.trim();
+    ensure(/^\d+(\.\d{1,6})?$/.test(text),"请输入非负秒数，最多六位小数");
+    return Math.round(Number(text)*1e6);
+   });
+   const a=range("a"),b=range("b");
+   change({a,b,cursor:Math.min(a[1],Math.max(a[0],s.cursor)),mode:$("rmode").value});
+  });
+ };
+ $("rpickA").onclick=()=>change(s,"a");
+ $("rpickB").onclick=()=>change(s,"b");
+ $("rscope").onchange=e=>change(s,pane,e.target.value);
+ $("rswap").onclick=()=>swap();
+ $("rzoom").onclick=()=>change(s,pane,scope,!zoomed);
+ $("rpeak").onchange=e=>{
+  const f=ctx.data.frames.find(v=>v.id===+e.target.value);
+  if(f)focus("a",around(ctx.data,f.us));
+ };
+ $("rworst").onclick=()=>focus("a",s.a);
+ $("rplay").onclick=play;
+ $("rcursor").oninput=e=>{
+  pause();s={...s,cursor:+e.target.value};readCursor();
+  clearTimeout(cacheTimer);cacheTimer=setTimeout(persist,250);
+ };
+ $("revents").onclick=e=>{
+  const btn=e.target.closest("[data-pane]");if(!btn)return;
+  const t=+btn.dataset.time;
+  if(btn.dataset.pane==="b")swap(t);else change({...s,cursor:t},"a");
+ };
+ $("selectionSave").onclick=()=>safe(save);
+ $("rexport").onclick=()=>safe(()=>{pause();downloadWork("window-replay.json",doc())});
+ $("rremember").onchange=e=>e.target.checked?persist():forget();
+ $("rforget").onclick=forget;
+ $("rload").onclick=()=>$("rfile").click();
+ $("rfile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;e.target.value="";
+  loadSource(async()=>{
+   ensure(f.size<=8388608,"文件超过 8 MiB");
+   return new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer());
+  });
+ };
+ for(const [id,name] of [["rexample","example.csv"],["rclock","clock.json"],["rjoint","joint.json"]]){
+  $(id).onclick=()=>document.querySelector('a[download][href="./'+name+'"]').click();
+ }
+ $("rtemplate").onclick=()=>downloadWork("events.csv",sampleCSV,"text/csv");
+ $("rfill").onclick=()=>$("rtext").value=sampleCSV;
+ $("rpaste").onclick=()=>loadSource(()=>$("rtext").value);
+ $("rbuiltin").onclick=()=>loadSource(()=>({source:base}));
+ $("rfromSingle").onclick=()=>loadSource(()=>({source:singleSource(state.d)}));
+ $("rfromJoint").onclick=()=>loadSource(()=>{
+  ensure(joint,"请先在联合复算页载入一条联合轨迹");
+  return {source:{kind:"joint",input:joint.input}};
+ });
+ function leave(){if(mode==="review")persist();pause();brush=null;revisionTicket++}
+ window.addEventListener("pagehide",()=>{if(mode==="review"){pause();persist()}});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode==="review"){pause();persist()}});
+ function restore(){
+  try{
+   const raw=sessionStorage.getItem(storeKey);
+   if(raw)loadSource(()=>{
+    const p=parseInput(raw);ensure(p.restore,"暂存格式错误");return p;
+   },true);
+  }catch{put("rstorage","暂存不可用，请使用完整复读文件。")}
+ }
+ return {leave,restore,save:()=>ctx.source.kind==="builtin"?save():$("rexport").click(),csvSelect,load:raw=>loadSource(()=>raw)};
+}
+
+const dual=makeDual();
 let joint=null;
 const jointLabels={...fields};
 function showJoint(doc){
@@ -477,3 +863,5 @@ $("jpairOpen").onclick=()=>{paired=pairedReport(joint.input.paired);$("scope").v
 
 messages.aliasConflict="同刻别名冲突";
 openInput(demo.csv);
+
+dual.restore();

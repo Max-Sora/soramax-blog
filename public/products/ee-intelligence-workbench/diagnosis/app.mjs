@@ -1,3 +1,4 @@
+import {readWorkspace} from './workspace.mjs';
 import {makeReportBundle,readReportBundle,reportHtml,checkpointReview,makeHistoryReview,readTrainingInput} from './report.mjs';
 import {scopeLines} from '../lib/history-scope.mjs';
 import sampleTraining from '../samples/training-with-checkpoints.json' with {type:'json'};
@@ -41,7 +42,7 @@ $('export-project').onclick=()=>safe(()=>download('ee-project.json',exportProjec
 render();
 
 let reportLanguage='zh';
-function previewReport(bundle){const box=$('retrospective');box.replaceChildren(el('h3',bundle.language==='zh'?'已重算的中英交接复盘 · 未闭环':'Recomputed retrospective handoff · Open'),el('p','Python normalizer not run; categorical evidence remains unmeasured.'),scopeBlock(bundle.derived.audit.statistics,'报告证据范围 / Report evidence scope'),el('pre',JSON.stringify(bundle.derived,null,2)));showHistory();}
+function previewReport(bundle){const box=$('retrospective');box.replaceChildren(el('h3',bundle.language==='zh'?'已重算的中英交接复盘 · 未闭环':'Recomputed retrospective handoff · Open'),el('p','Python normalizer not run; categorical evidence remains unmeasured.'),scopeBlock(bundle.derived.audit.statistics,'报告证据范围 / Report evidence scope'),el('pre',JSON.stringify(bundle.derived,null,2)));paintEligibility(bundle);showHistory();}
 for(const lang of ['zh','en'])$('report-'+lang).onclick=()=>safe(()=>{const bundle=makeReportBundle(session.export(),lang);reportLanguage=lang;previewReport(bundle);$('report-json').value=JSON.stringify(bundle);download(`retrospective-${lang}.html`,reportHtml(bundle),'text/html');});
 $('report-bundle').onclick=()=>safe(()=>{const bundle=makeReportBundle(session.export(),reportLanguage);$('report-json').value=JSON.stringify(bundle);download('retrospective-handoff.json',JSON.stringify(bundle));});
 function importReport(text){const bundle=readReportBundle(text);session.import(bundle.training);reportLanguage=bundle.language;$('confirmed').checked=false;clear();render();previewReport(bundle);$('report-json').value=JSON.stringify(bundle);}
@@ -49,3 +50,7 @@ $('report-import').onclick=()=>safe(()=>importReport($('report-json').value));
 $('report-file').onchange=async()=>{try{const f=$('report-file').files[0];if(!f||f.size>1048576)throw Error('1 MiB maximum');importReport(await f.text());$('status').textContent='报告交接数据已重算并只读回导 / Recomputed report imported';}catch(e){$('status').textContent=e.message+' · State retained';}};
 $('export-review').onclick=()=>safe(()=>{const data=makeHistoryReview(session.export());download('history-review.json',JSON.stringify(data));});
 showHistory();
+
+function paintEligibility(bundle){const box=el('section','');box.id='row-eligibility';box.append(el('h3','逐行统计资格 / Row eligibility'));const stats=bundle.derived.audit.statistics;box.append(el('p',stats?`失败 / failure ${stats.failures}；分母 / denominator ${stats.denominator}；比例 / rate ${stats.rate===null?'未知 / unknown':stats.rate}`:'未提供历史 / No history supplied'));for(const row of bundle.derived.audit.rowEligibility??[])box.append(el('p',`${row.index+1}. ${row.zh} ${row.en}`));$('retrospective').prepend(box);}
+$('workspace-export').onclick=()=>{try{const state=session.state(),data=readWorkspace({schema:'ee-workspace/1',training:JSON.parse(session.export()),project,checkpoint:state.replay,reportLanguage,showReport:!!$('retrospective').children.length});download('ee-workspace.json',JSON.stringify(data));$('workspace-status').textContent='已保存已确认状态 / Confirmed state saved';}catch(e){$('workspace-status').textContent=e.message+' · State retained';}};
+$('workspace-file').onchange=async()=>{try{const f=$('workspace-file').files[0];if(!f||f.size>1048576)throw Error('1 MiB maximum');const data=readWorkspace(await f.text()),next=createSession();next.import(data.training);next.replay(data.checkpoint);const report=data.showReport?makeReportBundle(data.training,data.reportLanguage):null;session=next;project=data.project;reportLanguage=data.reportLanguage;$('confirmed').checked=false;clear();render();if(report)previewReport(report);$('workspace-status').textContent='已恢复，只读 / Workspace restored read-only';}catch(e){$('workspace-status').textContent=e.message+' · State retained';}};

@@ -2,11 +2,18 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <title>帧序 · 章节校对台</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./studio.css">
-<script defer src="./editor.js"></script><script defer src="./timing.js"></script><script defer src="./studio.js"></script><script defer src="./align.js"></script><script defer src="./pulse.js"></script><script defer src="./exchange.js"></script><script defer src="./panel.js"></script></head>
+<script defer src="./editor.js"></script><script defer src="./timing.js"></script><script defer src="./studio.js"></script><script defer src="./align.js"></script><script defer src="./pulse.js"></script><script defer src="./exchange.js"></script><script defer src="./panel.js"></script><style>
+#labLink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:5px}
+.actions{flex-wrap:wrap} #reviewList{display:grid;gap:5px;max-height:32vh;overflow:auto;margin:10px 0}
+#reviewList button{white-space:pre-line;text-align:left;overflow-wrap:anywhere;min-height:44px;height:auto;line-height:1.45}
+#reviewList time{display:block;color:inherit;font:13px monospace}
+#review summary{cursor:pointer;padding:14px 0;font-weight:600}
+#review{margin:12px 0} #review input{max-width:100%;width:100%}
+</style></head>
 <body data-pagefind-body><header><nav><strong><svg width="28" height="26" viewBox="0 0 28 26" fill="currentColor" aria-hidden="true"><path d="M0 3h5v20H0zm8 5h5v10H8zm8-8h5v26h-5zm8 5h4v16h-4z"/></svg>帧序</strong><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><button id="help">使用说明</button></nav></header>
 <main>
 <div class="bar top"><div><small>CHAPTER STUDIO</small><h1>章节校对台</h1></div>
-<div class="actions"><button id="pulse">逐击校对</button><button id="input">导入与对齐</button><button id="download" class="blue">导出字幕 ↓</button></div></div>
+<div class="actions"><a data-no-swup id="labLink" href="./timing/index.html">脉冲实验室 ↗</a><button id="pulse">逐击校对</button><button id="input">导入与对齐</button><button id="download" class="blue">导出字幕 ↓</button></div></div>
 <div id="screen" hidden></div>
 <div class="timeline">
 <div class="bar"><div><small id="origin">自制样例</small><div id="clock"></div></div>
@@ -29,7 +36,7 @@
 <div id="why"></div>
 <div class="actions"><button id="apply" class="blue">应用修改</button><button id="add">新增章节</button><button id="merge">合入上章</button></div>
 </div></section>
-<footer><span id="metrics"></span><button id="reimport">回读章节 VTT / SRT</button><button id="save">保存工程</button></footer>
+<details id="review"><summary>逐句核对与定位</summary><label>搜索字幕，两种语言均可<input id="findCue" type="search" placeholder="输入关键词，选择一句跳至原时间" maxlength="120"></label><p id="reviewCount"></p><div id="reviewList"></div><button id="moreLines">更多字幕</button></details><footer><span id="metrics"></span><button id="reimport">回读章节 VTT / SRT</button><button id="save">保存工程</button></footer>
 <input id="vttFile" type="file" hidden accept=".vtt,.srt">
 </main>
 <dialog id="importer"><div class="bar"><h2>导入与对齐</h2><button class="close">关闭</button></div>
@@ -37,6 +44,7 @@
 <div class="actions"><button id="browse">选择本地文件</button><button id="demo">载入示例</button></div><input type="file" id="file" hidden accept=".txt,.vtt,.srt,.json">
 <label>每行填写起始毫秒、结束毫秒、正文<textarea id="text" rows="6" spellcheck="false"></textarea></label>
 <div class="spec"><label>目标片长 · ms<input id="duration" inputmode="numeric"></label><label>帧率 · fps<select id="rate"></select></label><label>分章空档 · ms<input id="pause" inputmode="numeric"></label></div>
+<div class="spec"><label>重复合并 · ms<input id="repeat" inputmode="numeric"></label><label>标记吸附 · ms<input id="snap" inputmode="numeric"></label></div><p>相近标记按重复窗口成组。停顿产生的候选章点可吸附到窗口内的标记。填 0 可只匹配同一时刻。</p>
 <div class="actions clocktools"><button id="loadMarks">导入帧表或标记</button><button id="fixed">恢复固定帧率</button></div>
 <input id="markFile" type="file" hidden accept=".json,.csv,.txt">
 <div id="axisInfo" role="status"></div>
@@ -48,7 +56,8 @@
 <p id="hint">时间已经对齐时留空。生成后替换当前工程。打开 JSON 工程会直接恢复已保存的章节。</p>
 <div id="warn" role="alert"></div><div class="actions"><button id="build" class="blue">对齐并生成章节</button><button id="only">仅用标记建章</button></div></dialog>
 <dialog id="exporter"><div class="bar"><h2>导出章节与字幕</h2><button class="close">关闭</button></div><p>章节覆盖整个片段，字幕保留对白时间。SRT 与 VTT 可导入「字幕校时」。桌面 JSON 保存当前章点和依据。章节文件可在本页底部回读。</p><pre id="out"></pre>
-<div class="actions"><button id="vtt" class="blue">下载章节 VTT</button><button id="srt">下载章节 SRT</button><button id="captions">下载字幕 VTT</button></div><div class="actions clocktools"><button id="native">导出桌面工程</button><button id="txt">章节 TXT</button></div><div class="actions"><button id="dual">校验并下载双语 SRT</button><button id="clip">当前章双语节选</button></div><p>双语导出要求每条中英文分行，节选保留全片时间。交接时主文件选字幕，章节框选章节 SRT。</p><p id="exportStatus" role="status"></p></dialog>
+<div class="actions"><button id="vtt" class="blue">下载章节 VTT</button><button id="srt">下载章节 SRT</button><button id="captions">下载字幕 VTT</button></div><div class="actions clocktools"><button id="native">导出桌面工程</button><button id="txt">章节 TXT</button></div><div class="actions"><button id="dual">校验并下载双语 SRT</button><button id="clip">当前章双语节选</button></div><p>双语导出要求每条中英文分行，节选保留全片时间。交接时主文件选字幕，章节框选章节 SRT。</p><div class="actions"><button id="bundle" class="blue">保存核对包</button><button id="dualBundle">保存双语核对包</button></div>
+<p>核对包包含工程、章节 SRT / VTT、字幕 VTT 和当前视图。双语版另含全片与分章双语 SRT。关联视频时仅保存文件摘要，限 64 MiB。用「导入与对齐」重开并核验，再选原视频。普通工程不保存视频身份。</p><p id="exportStatus" role="status"></p></dialog>
 <dialog id="guide"><div class="bar"><h2>操作与原理</h2><button class="close">关闭</button></div>
 <h3>工程、回放与本地预览</h3><p>桌面工程的字幕已经校时。直接选择工程文件恢复章点，原始锚点只保留作依据。重新生成会开始新工程。仅用标记建章会以帧号生成占位文字。保存工程可保留当前游标与最近 80 步章点，拖动历史条查看，重新编辑后会替换后续步骤。桌面格式只保存当前快照。</p>
 <p>定位自有视频时请选择与片长相符的本地 WebM 或 MP4。时间轴和播放键控制静音预览，帧号来自导入的时钟。只在本页使用文件，关闭或更换工程后需重新选择。没有视频也能使用全部章点操作。</p>

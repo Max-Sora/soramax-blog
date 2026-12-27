@@ -1,0 +1,7 @@
+---
+import Replay from "@/components/workbench/Replay.svelte";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+---
+<MainGridLayout title="RTL timing replay" description="Inspect simulated handshakes and compare routed internal timing estimates.">
+  <Replay client:load kind="rtl-replay" />
+</MainGridLayout>

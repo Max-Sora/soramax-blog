@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>离线验机工作台 · Benchline</title>
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="./workshop.css">
+<script src="./workshop.js" defer></script>
+</head>
+<body data-pagefind-body>
+<header><nav><a href="../" data-no-swup><b>↖　Benchline</b></a><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a></nav></header>
+<main>
+<section class="intro">
+<div><p class="kicker">BENCHLINE　/　WORKSHOP</p><h1>离线验机工作台</h1>
+<p>从采购筛选到售后核验。下载一次，在本机运行六项工具，再把两次结果放在这里对照。</p></div>
+<div class="download"><a id="download" download href="./benchline.zip">下载源码与合成样例　↓</a>
+<small>ZIP · 76234 字节 · 仅需本机运行环境</small></div>
+</section>
+<details id="integrity"><summary>校验下载件与运行环境</summary>
+<p>核对压缩包的 SHA-256，解压后在含 run.py 的目录运行以下命令。脚本会核对文件内容。无需管理员权限或安装第三方模块。</p>
+<code id="sha">ff70fceac2e06086c8151a7f11d1382e3a891d337b75e29047d1064e7bc7aa3b</code><label><span class="pick">选择 ZIP 核对<input type="file" id="zip" accept=".zip"></span></label>
+<p id="check" role="status"></p><code>python -I -B run.py check</code>
+</details><p id="message" role="status"></p>
+<div class="desk">
+<aside><h2>选择任务</h2><div id="tools"></div></aside>
+<article>
+<div class="row"><h2 id="name"></h2><span id="runtime"></span></div>
+<p id="purpose"></p>
+<h3>01　准备输入</h3><p id="sample"></p>
+<h3>02　运行分析</h3><p>解压后在含 run.py 的 benchline 目录中打开终端。</p>
+<div class="switch"><button type="button" id="base">基准样例</button><button type="button" id="contrast">对照样例</button><button type="button" id="custom">自造输入</button></div>
+<p id="setting"></p>
+<div class="cmd"><code id="command"></code><button type="button" id="select">选中命令</button></div>
+<p id="output"></p><p id="extra"></p>
+<h3>03　对照两次结果</h3>
+<p>分别选择两次运行生成的 result.json。网页仅在本机提取摘要，详细结论请打开各自的 report.html。</p>
+<div class="inputs"><label>第一次<span class="pick">选择结果 JSON<input id="first" type="file" accept=".json"></span></label><label>第二次<span class="pick">选择结果 JSON<input id="second" type="file" accept=".json"></span></label></div>
+<p id="error" role="alert"></p>
+<table aria-label="两次运行摘要"><thead><tr><th>指标</th><th>第一次</th><th>第二次</th></tr></thead><tbody id="results"></tbody></table>
+<div class="row"><small id="state" role="status"></small><button type="button" id="clear">清空对照</button></div>
+</article>
+</div>
+<footer>仅处理自造材料，不扫描设备，不上传文件。摘要不验证设备身份或保修资格。</footer>
+</main>
+</body>
+</html>

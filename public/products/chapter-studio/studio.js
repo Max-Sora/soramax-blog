@@ -92,26 +92,28 @@ function show(i,seek=true){
  $('undo').disabled=!e.back.length;$('redo').disabled=!e.forward.length
  const m=lab.matches
  $('metrics').textContent=lab.cues.length+' 条字幕  /  '+m.filter(r=>r.delta!=null).length+' 配对  /  '+m.filter(r=>r.frame===null).length+' 缺标  /  '+m.filter(r=>r.cue===null).length+' 多标'
- draw();listing();setTime(seek?p.start:time)
+ draw();listing();reviewLines();setTime(seek?p.start:time)
  if(!detail)$('rows').scrollTop=Math.max(0,$('rows').children[i].offsetTop-$('rows').children[0].offsetTop-$('rows').clientHeight/2)
 }
 function use(next,label,fromPulse=false){
  if(!fromPulse)window.dispatchEvent(new Event("chapter-source-changed"))
  detachVideo()
+ $('findCue').value=next.reviewView?.query??''
+ $('review').open=next.reviewView?.open??false
  lab=next;origin=label;detail=false
  time=lab.view?.time??0
- show(lab.view?.selected??0,false)
+ detail=!!lab.reviewView?.detail;show(lab.view?.selected??0,false)
  if($('importer').open)$('importer').close()
- message('已载入 '+lab.editor.points.length+' 章。'+(lab.source?'桌面字幕保留已校时间。':'选择章节，调整标题或起点。'))
+ message('已载入 '+lab.editor.points.length+' 章。'+(lab.source?'桌面字幕保留已校时间。':'选择章节，调整标题或起点。')+(lab.media?' 重连时须选择原视频。':'')+(lab.trialLink?' 通过保存工程回传实验室。':''))
 }
 const fields=['text','duration','rate','pause','frames','anchors']
 let binding=null,revision=0
-let segments=null,repeat=350,snap=450
-function draft(){return {...Object.fromEntries(fields.map(k=>[k,$(k).value])),segments,repeat,snap}}
+let segments=null
+function draft(){return {...Object.fromEntries(fields.map(k=>[k,$(k).value])),segments,repeat:$('repeat').value,snap:$('snap').value}}
 function fill(settings){
  revision++;binding=null
  segments=settings.segments??null
- repeat=settings.repeat??350;snap=settings.snap??450
+ $('repeat').value=settings.repeat??350;$('snap').value=settings.snap??450
  for(const k of fields)$(k).value=settings[k]
  $('warn').textContent=''
  $('rate').disabled=!!segments
@@ -164,7 +166,10 @@ for(const id of ['file','vttFile'])$(id).onchange=guard(async()=>{
  if(id==='vttFile'){
   if(!(/^WEBVTT\s/.test(text)||(/\.srt$/i.test(f.name)&&text.includes('-->'))))throw Error('请选择章节 WebVTT 或 SRT')
   T.replace(lab,text);detail=false;show(0);message('已回读章节，保留原始字幕。可撤销。')
- }else if(/\.json$/i.test(f.name))use(T.restore(text),'已恢复工程')
+ }else if(/\.json$/i.test(f.name)){
+  const loaded=await readBundle(text)
+  if(job===revision)use(loaded,'已恢复工程')
+ }
  else{
   const rows=T.parse(text)
   fill({text,duration:Math.max(...rows.map(r=>r.end)),rate:lab.settings.rate,pause:1200,frames:'',anchors:''})
@@ -219,7 +224,7 @@ on('download',()=>{
 on('vtt',()=>download('chapters.vtt',exported.chapters,'text/vtt'))
 on('captions',()=>download('captions.vtt',exported.captions,'text/vtt'))
 on('save',()=>{
- const text=T.project(lab,{selected,time});T.restore(text)
+ const text=T.serialize(currentProject());T.restore(text)
  download('chapters.json',text,'application/json');message('已生成工程文件，包含当前输入与修订。')
 })
 use(T.build(T.sample),'自制示例')
@@ -254,8 +259,10 @@ $('videoFile').onchange=guard(async()=>{
   })
   if(job!==videoJob){release(v);return}
   if(!v.videoWidth||!Number.isFinite(v.duration)||Math.abs(v.duration*1000-lab.settings.duration)>1)throw Error('视频片长与工程不符，原工程未改变')
+  if(lab.media&&await mediaHash(f)!==lab.media)throw Error('视频与核对包的摘要不符，请选择原文件')
+  if(job!==videoJob){release(v);return}
   detachVideo()
-  video=v;$('screen').replaceChildren(v);$('screen').hidden=$('detach').hidden=false
+  v.local=f;video=v;$('screen').replaceChildren(v);$('screen').hidden=$('detach').hidden=false
   v.onerror=()=>{if(video===v){detachVideo();message('解码中断，已解除关联。',true)}}
   setTime(time);message('本地静音预览已关联。选章节、定位帧或播放。')
  }catch(e){release(v);if(job===videoJob)throw e}
@@ -291,4 +298,68 @@ for(const id of ['dual','clip'])on(id,()=>{
  const cues=T.parse(value)
  $('exportStatus').textContent='回读 '+cues.length+' 条'+(cues.some(c=>c.end-c.start<50)?' · 存在不足 50 ms 的交集，请复核':'')
  download(id==='dual'?'bilingual.srt':'excerpt.srt',value,'application/x-subrip')
+})
+
+function reviewLines(count=40){
+ const query=$('findCue').value.toLowerCase().trim(),box=$('reviewList')
+ box.replaceChildren()
+ const rows=lab.cues.filter(c=>c.text.toLowerCase().includes(query))
+ $('reviewCount').textContent=rows.length+' 条匹配 · 按字幕起点定位，跨章字幕在双语节选中按边界切分'
+ for(const c of rows.slice(0,count)){
+  const index=lab.editor.points.findLastIndex(p=>p.start<=c.start)
+  const end=lab.editor.points[index+1]?.start??Infinity
+  const b=node('button','')
+  b.append(node('time',T.stamp(c.start)+' → '+T.stamp(c.end)+'  · 第 '+(index+1)+' 章'+(end<c.end?' · 跨章':'')),node('span',c.text))
+  b.onclick=guard(()=>{detail=false;show(index);setTime(c.start);message('已定位到 '+T.stamp(c.start))})
+  box.append(b)
+ }
+ $('moreLines').hidden=rows.length<=count
+ $('moreLines').onclick=()=>reviewLines(count+40)
+}
+$('findCue').oninput=()=>reviewLines()
+async function mediaHash(file){
+ if(file.size>64*1024**2)throw Error('核对包视频限 64 MiB，可移除预览或另存普通工程')
+ const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+}
+function outputs(value,dual){
+ const result={chapters:T.srt(value),timeline:T.vtt(T.chapterRows(value)),captions:T.vtt(value.cues)}
+ if(dual){
+  const {srt,excerpts}=Exchange.bilingual(value)
+  Object.assign(result,{bilingual:srt,excerpts})
+ }
+ return result
+}
+function currentProject(){
+ const project=JSON.parse(T.project(lab,{selected,time}))
+ if(lab.trialLink)project.trialLink=lab.trialLink
+ return project
+}
+function restoreProject(project){
+ const restored=T.restore(T.serialize(project))
+ if(project?.trialLink!==undefined){
+  if(typeof project.trialLink!=='string'||!/^[a-f0-9]{64}$/.test(project.trialLink))throw Error('实验关联摘要无效')
+  restored.trialLink=project.trialLink
+ }
+ return restored
+}
+async function readBundle(text){
+ const data=JSON.parse(text)
+ if(data?.schema!=='chapter-bundle/1')return restoreProject(data)
+ const {seal,...body}=data,{project,outputs:files,media,review,dual}=body
+ if(await Pulse.digest(body)!==seal)throw Error('核对包摘要不符，未替换工程')
+ if(typeof dual!=='boolean'||!(media===null||typeof media==='string'&&/^[0-9a-f]{64}$/.test(media))||
+ typeof review?.query!=='string'||review.query.length>120||typeof review.detail!=='boolean'||typeof review.open!=='boolean')throw Error('核对包字段不完整')
+ const value=restoreProject(project)
+ if(await Pulse.digest(outputs(value,dual))!==await Pulse.digest(files))throw Error('字幕与工程复算不一致')
+ return Object.assign(value,{media,reviewView:review})
+}
+for(const id of ['bundle','dualBundle'])on(id,async()=>{
+ const dual=id==='dualBundle',file=video?.local
+ const body={schema:'chapter-bundle/1',dual,project:currentProject(),outputs:outputs(lab,dual),
+ review:{open:$('review').open,query:$('findCue').value,detail},media:file?await mediaHash(file):lab.media??null}
+ const text=T.serialize({...body,seal:await Pulse.digest(body)})
+ await readBundle(text)
+ download(dual?'bilingual-bundle.json':'chapter-bundle.json',text,'application/json')
+ $('exportStatus').textContent='已复算 '+body.project.points.length+' 章'+(dual?' · 双语节选 '+body.outputs.excerpts.filter(Boolean).length+' 份':'')
 })

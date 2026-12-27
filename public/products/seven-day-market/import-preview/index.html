@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="data:,">
+<title>整合包导入预演 · SoraMax</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./engine.js" defer></script>
+<script src="./data.js" defer></script>
+<script src="./ui.js" defer></script>
+</head>
+<body data-pagefind-body>
+<header><div class="wrap head">
+<div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path fill="#14624f" d="M1 19l16 8 16-8v6l-16 8-16-8z"/><path fill="#4caa80" d="M1 11l16 8 16-8v5l-16 8-16-8z"/><path fill="#a7d85a" d="M1 8l16-8 16 8-16 8z"/></svg>SoraMax <small>本地工具</small></div>
+<nav><button id="read">回读计划</button><input hidden id="file" type="file" accept=".json,application/json"><button id="save" class="primary" disabled>导出计划 ↓</button></nav>
+</div></header>
+<main class="wrap">
+<section class="intro">
+<div><h1>整合包导入预演</h1><p>选择场景，逐项核对目标环境。只在浏览器计算，不扫描电脑或安装文件。</p></div>
+<a href="#guide">使用说明 ↓</a>
+</section>
+<div id="modes" role="group" aria-label="预演场景"></div>
+<div class="bar"><span id="context"></span><button id="example" class="link">恢复示例</button></div>
+<p id="notice" role="status"></p>
+<noscript>请启用 JavaScript 后重新打开页面。</noscript>
+<a id="quick" href="#panel"></a>
+<div class="workspace">
+<form id="inputs" autocomplete="off">
+<div class="line"><h2>目标环境</h2><button type="button" class="link" id="reset">清空条件</button></div>
+<fieldset hidden id="spec"><legend>包要求</legend>
+<div class="pair"><label>包格式<select id="sf"><option value="mrpack">.mrpack</option><option value="zip">.zip</option></select></label><label>Java 主版本<input id="sj" inputmode="numeric"></label></div>
+<div class="pair"><label>游戏版本<input id="sm" placeholder="1.20.1"></label><label>原包字节数<input id="sb" inputmode="numeric"></label></div>
+<div class="pair"><label>加载器<select id="sl"></select></label><label>构建号<input id="sv"></label></div>
+</fieldset>
+<fieldset><legend>平台与导入</legend>
+<div class="pair"><label>操作系统<select id="platform"></select></label><label>启动器<select id="launcher"></select></label></div>
+<label>本机版本支持的格式<select id="formats"></select></label>
+<small>切换系统或启动器后，请重新核实格式。</small>
+</fieldset>
+<fieldset><legend>运行环境</legend>
+<div class="pair"><label>Java 主版本<input id="java" inputmode="numeric" placeholder="如 17"></label><label>位数<select id="bits"><option value="">未确认</option><option value="64">64 位</option><option value="32">32 位</option></select></label></div>
+<label>游戏版本<input id="mc" placeholder="如 1.20.1"></label>
+<div class="pair"><label>加载器<select id="loader"></select></label><label>构建号<input id="build" placeholder="如 47.4.18"></label></div>
+</fieldset>
+<fieldset><legend>配置与存储</legend>
+<label>原配置处理<select id="config"></select></label>
+<div class="pair space"><label>同卷可用空间<input id="space" inputmode="decimal" placeholder="未知请留空"></label><label>单位<select id="unit"><option>GiB</option><option>MiB</option><option>B</option></select></label></div>
+</fieldset>
+<a class="jump" href="#panel">查看预演结果 ↓</a>
+</form>
+<section id="panel" aria-label="预演结果">
+<div class="line"><h2>兼容性对照</h2><small id="tally">7 项检查</small></div>
+<p id="summary" aria-live="polite"></p>
+<div id="results"></div>
+<p class="hint">展开任一行可查看依据与下一步。内存建议不计入磁盘预算。</p>
+</section>
+</div>
+<section id="guide">
+<h2>使用说明</h2>
+<ol><li>首次打开及切换场景时填入假设值。选「自填清单」可录入包要求，再填写目标环境。清空条件会保留包要求。未知项留空。</li>
+<li>按当前系统和启动器版本的真实支持情况声明格式。.zip 指可由启动器识别的整合包。游戏版本与加载器构建号须精确匹配，Java 主版本不同标为待核实。</li>
+<li>可用空间按 GiB 或 MiB 输入时最多 9 位小数，向下取整至字节。新暂存原包只给出下限，升级演示只计算增量和独立副本，不计系统开销。</li>
+<li>导出的 JSON 会包含系统、所填版本和精确可用字节数，分享前可留空容量。回读只接受本页同一规则生成、最大 64 KiB 的计划，重新计算后核对全部字段。无法验证声明真伪或文件出处。</li></ol>
+</section>
+<footer>无需安装依赖，使用支持现代 JavaScript 的浏览器即可。全部示例均为虚构数据。预演结论只对所填条件成立，不保证实际安装或启动。</footer>
+</main>
+</body></html>

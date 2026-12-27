@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Lecture Crop</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-pagefind-body>
+  <header><nav aria-label="Main"><a href="/projects/" data-no-swup>Projects</a><a href="/tools/" data-no-swup>Tools</a><a href="../" data-no-swup>Drawing Review</a></nav></header>
+  <main>
+    <div class="intro"><h1>Lecture Crop</h1><p>Review the trim on each half of a lecture spread, then apply the plan to a vector PDF locally.</p></div>
+    <section class="entry" aria-label="Workspace source">
+      <div class="actions"><label class="file">Import workspace JSON<input id="workspace" type="file" accept=".json,application/json" aria-describedby="workspace-help"></label><a class="button" href="./lecture-crop-local.zip" download>Download local source kit</a></div>
+      <p id="workspace-help" class="hint">Prepare the PDF with the kit and import the workspace it creates. Workspace limit 8 MiB.</p>
+      <details id="instructions">
+        <summary>Prepare a PDF and save a cropped copy</summary>
+        <ol>
+          <li>Unzip the source kit. From its folder, with Python, PyMuPDF and NumPy installed, prepare your PDF.<code class="command">python -B lecture_crop.py prepare spreads.pdf --out workspace.json</code>To try anonymous synthetic spreads, first run <code>python -B lecture_crop.py example demo</code> and use <code>demo/spreads.pdf</code>.</li>
+          <li>Import <code>workspace.json</code>. Choose a half-page and apply margins in PDF points. Undo, Restore half and Auto crop affect the selected half. Save the plan or reopen it with the same workspace.</li>
+          <li>Export from the original PDF using the downloaded plan. Use a fresh output name.<code class="command">python -B lecture_crop.py export spreads.pdf --plan crop-plan.json --out lecture-copy.pdf</code></li>
+        </ol>
+        <p class="hint">Supports unrotated two-page spreads with one dark center gutter. For the generated sample, the kit includes a reference-based verification command. Use PDF cropping only for page layout.</p>
+        <p class="hint hash">Kit SHA-256 <code id="kit-sha">5ef8d890c93c2d56bb69ddefec1ba820d341443052dfa6df01f4e04862cd7fc7</code></p>
+      </details>
+      <p id="feedback" role="status" aria-live="polite">Open a workspace to view its crop suggestions.</p>
+    </section>
+    <div id="editor" hidden>
+      <section class="controls" aria-label="Crop controls">
+        <div class="actions"><label>Half-page<select id="page"></select></label><button id="undo" type="button">Undo</button><button id="restore" type="button">Restore half</button><button id="auto" type="button">Auto crop</button></div>
+        <form id="margins" aria-label="Crop margins">
+          <div class="fields"><label>Left (pt)<input id="left" type="number" min="0" step="any" required></label><label>Top (pt)<input id="top" type="number" min="0" step="any" required></label><label>Right (pt)<input id="right" type="number" min="0" step="any" required></label><label>Bottom (pt)<input id="bottom" type="number" min="0" step="any" required></label></div>
+          <button type="submit">Apply margins</button>
+        </form>
+        <p id="dimensions" class="hint" aria-live="polite"></p>
+        <div class="actions"><button id="save" type="button">Save crop plan</button><label class="file">Import plan JSON<input id="plan" type="file" accept=".json,application/json"></label></div>
+      </section>
+      <section class="views" aria-label="Crop previews">
+        <div><h2>Original spread</h2><canvas id="original" role="img" aria-label="Original spread and crop outlines"></canvas></div>
+        <div><h2>Selected crop</h2><canvas id="cropped" role="img" aria-label="Selected half-page crop preview"></canvas></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

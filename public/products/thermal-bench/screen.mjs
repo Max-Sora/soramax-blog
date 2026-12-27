@@ -190,3 +190,5 @@ export function restore(text,archive,models,seal){
 }
 
 export {prepare,parse,equal}
+
+export {physical,decide}

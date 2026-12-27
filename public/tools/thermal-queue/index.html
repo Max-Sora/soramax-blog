@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'">
+<title>热扫描实验室 · Thermal Queue</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./ui.css"><script defer src="./data.js"></script><script defer src="./app.js"></script>
+</head><body data-pagefind-body>
+<header><div class="wrap bar"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M2 10 16 3 30 10 16 17Z M2 16 16 23 30 16 M2 22 16 29 30 22"/></svg>THERMAL QUEUE</div>
+<nav><a href="#cases">选择工况</a><a href="#kit">本机工具包 ↓</a></nav></div></header>
+<main class="wrap">
+<div class="intro"><div><h1>热扫描实验室</h1><p>对比四层教学板的温度分布，选择满足温差与节点预算的网格。</p></div><span class="tag">合成仿真 · 36 个工况</span></div>
+<div class="desk">
+<section class="monitor">
+<div class="line"><h2>顶面温度场</h2><div class="picker"><button id="prev" aria-label="上一工况">‹</button><label><select id="focus" aria-label="查看工况"></select></label><button id="next" aria-label="下一工况">›</button></div></div>
+<div class="stats"><div><small>峰值温度</small><strong id="peak"></strong></div><div><small>总热功率</small><strong id="power"></strong></div><div><small>负载电流</small><strong id="amps"></strong></div></div>
+<div class="plot"><canvas id="field" width="960" height="640" tabindex="0" aria-label="点击格点或用方向键查看温度"></canvas></div>
+<div class="scale"><span id="low"></span><i></i><span id="high"></span></div>
+<div class="line read"><output id="readout"></output><button id="hot">定位热点</button></div>
+<p id="parameters"></p></section>
+<section class="panel settings"><div class="line"><h2>网格预算</h2><button class="link" id="reset">重置示例</button></div>
+<p>按已勾选的 <b id="count"></b> 个工况实时计算</p>
+<div class="segments"><button id="mixed" aria-pressed="true">逐案选网格</button><button id="same" aria-pressed="false">统一网格</button></div>
+<div class="inputs">
+<label>总节点上限<input id="total" type="number" min="1" max="1000000000000" step="1" inputmode="numeric" required></label>
+<label>单次节点上限<input id="single" type="number" min="1" max="1000000000000" step="1" inputmode="numeric" required></label>
+<label>峰温差上限 (K)<input id="delta" type="number" min="0" max="1000000000" step="any" inputmode="decimal" required></label>
+<label>均方根差上限 (K)<input id="rms" type="number" min="0" max="1000000000" step="any" inputmode="decimal" required></label>
+<label>最大单格差 (K)<input id="cell" type="number" min="0" max="1000000000" step="any" inputmode="decimal" required></label>
+<div class="reference">参考步长<strong>0.25 mm</strong></div></div>
+<div id="decision" aria-live="polite"></div>
+<div class="actions"><button class="primary" id="table">导出 CSV</button><button id="request">下载配置</button></div></section></div>
+<section class="panel batch" id="cases"><div class="line"><h2>工况选择</h2><div><button class="link" id="all">全选</button><button class="link" id="clear">清空</button></div></div>
+<p>点编号加入或移出预算。选中带 ✓ 的工况后，可在下表查看网格差异。</p>
+<div id="group"></div>
+<div class="list" id="list"></div>
+<details><summary>计算方法与边界</summary><p>四层板为 24 × 16 mm，环境温度 25 °C。编号按负载、换热系数、孔壁镀厚和附加热源的组合排列。页面读取教学板的离线仿真数据，热图为 1 mm 网格，每个工况单独着色。点击格点或用方向键读取温度，坐标从左上角起算。</p><p>候选步长为 1 和 0.5 mm，分别含 1,536 和 6,144 个节点。每种候选与下一档及 0.25 mm 参考档对比。按面积平均细格后计算顶面均方根差与最大单格差，每项取两组对比中的较大值。表内为三位小数，筛选按未舍入的数值进行。</p><p>逐案模式先取每案满足限制的最少节点方案，再检查合计。统一模式要求同一网格对所有工况可行且合计不超预算。网格间差异不能保证物理精度。节点数不代表运行时间或内存。</p></details></section>
+<section id="kit" class="panel kit"><div class="line"><h2>本机源码工具包</h2><span class="tag">Python 3.12+</span></div>
+<p>解压到可写文件夹，在该目录中逐条运行。整数队列只需标准库。热扫描、预算与调度另需预装 NumPy 2.x、SciPy 1.14+。建议 Windows 或支持进程亲和的 Linux，至少两颗可用逻辑核心。</p>
+<div class="cmds">
+<div><b>复算预算</b><code>python -B budget.py example.json</code><p>也可将网页下载的配置放入工具目录，用文件名替换 example.json。</p></div>
+<div><b>整数队列</b><code>python -B queue_run.py run --name trial --crash --verify</code><p>模拟工人退出，检查分片重领和重复结果。</p></div>
+<div><b>热扫描</b><code>python -B scan.py --crash</code><p>双进程重算 36 项，对比串行结果。</p></div>
+<div><b>双租户调度</b><code>python -B scheduler.py run sample</code><p>比较排队、限流、故障与损坏恢复。重跑请换新名称。</p></div></div>
+<div class="downloads"><a class="primary" id="zip" download href="../../offline-kits/thermal-queue.zip">下载源码 ZIP ↓</a><a download href="../../offline-kits/thermal-queue.zip.sha256">下载 SHA-256</a></div>
+<p class="hash">SHA-256　322c2c9bbb2f83e7dbfe4cf97d354be48f00bb501643928590b2eab2369f27a1</p></section>
+</main></body></html>

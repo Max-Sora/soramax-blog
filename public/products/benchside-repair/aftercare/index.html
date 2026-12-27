@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,"><title>返修复核 · Benchside</title>
+<style>
+*{box-sizing:border-box}html{--bg:#f4f6f3;--ink:#163532;--sub:#516562;--line:#cedbd5;--paper:#fff;--green:#006652;--soft:#e4f3eb;--warn:#8a4006;--warm:#fff0d9;color-scheme:light dark}
+@media(prefers-color-scheme:dark){html{--bg:#0f201e;--ink:#e4f6f0;--sub:#b1c8c1;--line:#38544e;--paper:#182f2c;--green:#9be0c7;--soft:#204439;--warn:#ffcd8d;--warm:#493325}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1120px,92%);margin:auto}nav,.row,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:9px}.bar{justify-content:space-between}
+header{background:var(--paper);border-bottom:1px solid var(--line)}nav{min-height:64px;padding:8px 0}nav b{font-size:21px;letter-spacing:-1px;margin-right:auto}nav b i{font-style:normal;background:#075947;color:#c0f7ce;border-radius:9px;padding:2px 6px}
+a,button,summary,.file{cursor:pointer;font:inherit;font-weight:600;color:var(--green)}
+button,select,.file,input,textarea,.pack{border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:14px;min-height:44px;padding:9px 12px;max-width:100%}
+input,select,textarea{font-size:16px;color:inherit;min-width:0}.file{position:relative;overflow:hidden;display:inline-flex;align-items:center}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}a{text-underline-offset:3px;padding:8px 4px}
+button:hover,.file:hover,.pack:hover{border-color:var(--green)}:focus-visible,.file:focus-within{outline:3px solid #dc941d;outline-offset:2px}
+.primary,button[aria-pressed=true]{background:#075947;color:#fff}button:disabled{opacity:.5;cursor:default}
+h1,h2,p,h3{margin:0}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em}h2{font-size:19px}h3{font-size:16px}main{padding:24px 0 42px}
+p,small,.sub{color:var(--sub);font-size:14px}small{font-weight:700;letter-spacing:.08em;font-size:12px}
+.box,details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+summary{min-height:38px;display:list-item;line-height:38px}
+#notice{padding:10px 14px;border-radius:8px;margin-top:14px;background:var(--soft);color:var(--green);font-weight:600;overflow-wrap:anywhere}
+#notice.warn,.warn{color:var(--warn);background:var(--warm)}
+.flex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.source{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.source .file{justify-content:space-between;background:var(--bg)}.source small{letter-spacing:0;overflow-wrap:anywhere}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);background:#123e39;color:#f5fffb;border-radius:14px;margin:14px 0;padding:18px 0}
+#stats section{padding:0 22px;border-left:1px solid #ffffff45}#stats section:first-child{border:0}
+#stats strong{font-size:32px;letter-spacing:-1px;line-height:1.3;color:#bdffdb}#stats p{color:#deefea}
+#stats span{font-weight:700;font-size:13px}.track{background:#ffffff38;height:5px;border-radius:5px;margin:9px 0;overflow:hidden}.track div{height:100%;background:#aaf0cb}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;vertical-align:top;padding:12px 9px;border-bottom:1px solid var(--line)}th{color:var(--sub);font-size:13px}.scroll{overflow:auto}
+#cases details{margin:0;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:10px 0}
+#cases summary{line-height:1.6;padding:9px 0}#cases details p{margin:5px 0}em{font-style:normal;border-radius:6px;background:var(--soft);padding:3px 7px;font-size:13px}
+#draft label{display:flex;flex-direction:column;gap:5px;color:var(--sub);font-weight:600;font-size:13px}
+textarea{width:100%;display:block;font:14px/1.6 ui-monospace,monospace;resize:vertical}
+#draft>*,#draft .row,#audit>.row{margin-top:12px}.hidden,[hidden]{display:none!important}
+#edit{padding:14px 0 0;border-top:1px solid var(--line)}
+#reviewList{margin:10px 0;padding-left:22px}footer{padding:10px 0;font-size:13px;color:var(--sub)}
+@media(max-width:680px){
+main{padding-top:15px}nav{gap:6px}nav b{font-size:18px}a,button,.file,.pack{font-size:13px;padding:10px 9px}
+nav a{padding:8px 4px}.box,details{padding:13px}.flex{grid-template-columns:1fr;gap:8px}
+.source{display:grid;grid-template-columns:1fr 1fr;align-items:center}.row,.bar{gap:7px}
+#stats{grid-template-columns:1fr;padding:0 15px}#stats section{border:none;border-top:1px solid #ffffff45;padding:12px 0;display:grid;grid-template-columns:1fr auto;align-items:center}
+#stats strong{font-size:25px}#stats p,.track{grid-column:1/-1;font-size:13px}.track{margin:5px 0}
+#draft input,#draft select{width:100%}#draft label{max-width:100%}
+td,th{padding:8px 6px}#audit table{min-width:500px}#cases summary{font-size:14px}
+}
+</style></head>
+<body data-pagefind-body><header><nav><b><i>≋</i> Benchside</b><a class="site" href="../" data-no-swup>维修工作台</a><a class="site" href="/projects/" data-no-swup>Projects</a><a class="site" href="/tools/" data-no-swup>Tools</a></nav></header>
+<main>
+<div class="bar"><div><small>REPAIR　/　FOLLOW-UP</small><h1>返修复核</h1></div>
+<div class="row"><label class="file">重开报告<input id="load" type="file" accept=".json"></label><button class="primary" id="save" disabled>导出复核报告</button></div></div>
+<p>仅限匿名模拟数据。核对工单、安装去向与返修记录，缺证工单单独列出。</p>
+<div class="box">
+<div class="bar"><h2>核对资料</h2><div class="row"><button id="full">完整观察</button><button id="undo">撤销记录</button><button id="gaps">缺月示例</button></div></div>
+<div class="flex" id="sources"></div>
+<div class="row"><button id="calculate" class="primary">校验并复算</button><button id="toggle" aria-expanded="false">编辑跟进资料</button><button id="reset">还原已核验输入</button></div>
+<div id="draft" hidden>
+<p>先选工作簿与库存备份，再载入关联表。若首次配对，可为当前两份文件生成待核表。日期和覆盖情况须明确填写。</p>
+<div class="row"><label>观察截止日<input id="cutoff" type="date"></label><button id="template">生成待核表</button><button id="editRows">读取下方草稿</button></div>
+<div id="edit" hidden><label>工单与库存去向<select id="pick"></select></label><div id="form"></div><button id="apply" class="primary">更新草稿并复算</button></div>
+<label>跟进表 JSON · 可粘贴修改，编辑后请复算<textarea id="text" rows="8" spellcheck="false"></textarea></label>
+<button id="raw">按上方 JSON 复算</button></div>
+<div id="notice" role="status">正在核验样例</div></div>
+<div class="bar"><h2>已核验结果</h2><span id="headline" class="sub"></span></div>
+<div id="stats"></div>
+<p>每个窗口仅计入已观察满相应天数的工单。端点当天计入，多次返修只算一单。无分母显示“—”。</p>
+<div class="box" id="audit"><div class="bar"><h2>逐单证据</h2><button id="filter" aria-pressed="false">只看待核</button></div>
+<div id="cases"></div>
+<h3 style="margin-top:16px">去向待核</h3><ul id="reviewList"></ul>
+<h3>保修与原因</h3><div class="scroll"><table><thead><tr><th>窗口</th><th>保内</th><th>仅保外</th><th>保修未知</th><th>缺原因</th><th>观察不足</th></tr></thead><tbody id="warranty"></tbody></table></div>
+<p id="undoList"></p><div class="row"><button id="work">下载工作簿</button><button id="stock">下载库存备份</button><button id="side">下载跟进表</button></div></div>
+<details><summary>复核方法与文件限制</summary>
+<p>只读复核。工作簿重放状态和报价，核对已有结算明细，不推断付款。库存按顺序重放，只有未撤销的安装和返修可引用。跟进表用两份原文件的 SHA-256 绑定，改动空格也会改变摘要。摘要仅用于发现不一致。</p>
+<p>跟进表须逐月声明自关闭日或当月首日连续观察到月末，截止月只需到截止日。缺月整单待核。保修结束日当天计保内。95% Wilson 区间描述抽样不确定性，无法弥补缺失记录。</p>
+<p>工作簿限 256 KiB，库存和跟进表各限 1 MiB，报告限 8 MiB。仅接受本页公开库存格式，不兼容其他库存系统。报告包含三份完整合成输入，请勿载入真实资料。修改后先复算再导出，刷新后需重开文件。</p>
+</details>
+<footer class="bar">匿名演练 · 仅在当前页面计算 · 不写回维修台账<a class="pack site" href="./review.zip" download data-no-swup>下载离线复核包</a></footer>
+</main><script>
+'use strict'
+const ReturnReview=(()=>{
+const enc=new TextEncoder()
+const json=JSON.stringify
+const max=1048576
+function ok(condition,message='字段类型或内容不符'){if(!condition)throw Error(message)}
+function int(n,lo=1,hi=999999){ok(Number.isSafeInteger(n)&&n>=lo&&n<=hi,'整数类型或范围错误');return n}
+function keys(obj,required,optional=''){
+ const names=required.split(' '),all=new Set([...names,...optional.split(' ').filter(Boolean)])
+ ok(obj&&typeof obj==='object'&&!Array.isArray(obj)&&names.every(k=>Object.hasOwn(obj,k))&&Object.keys(obj).every(k=>all.has(k)),'缺字段或有未声明字段')
+}
+function list(a,n=5000){ok(Array.isArray(a)&&a.length<=n,'清单格式错误或超限');return a}
+function size(text,n=max){ok(typeof text==='string'&&enc.encode(text).length<=n,'文件过大或无法读取');return text}
+function parse(text,limit=max){
+ size(text,limit)
+ let data
+ try{data=JSON.parse(text)}catch{throw Error('JSON 文件损坏')}
+ const levels=[]
+ for(const [v] of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}\[\]]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)){
+  if(v==='['||v==='{')ok(levels.push(new Set())<=24,'嵌套过深')
+  else if(v===']'||v==='}')levels.pop()
+  else if(v.endsWith(':')){
+   const k=JSON.parse(v.slice(0,-1)),seen=levels.at(-1)
+   ok(!seen.has(k)&&!['__proto__','prototype','constructor'].includes(k),'重复或不允许的字段')
+   seen.add(k)
+  }else if(!v.startsWith('"'))ok(/^\d{1,16}(\.\d{1,6})?$/.test(v)&&Number(v)<=Number.MAX_SAFE_INTEGER,'数值精度或格式错误')
+ }
+ return data
+}
+function canonical(obj){
+ if(Array.isArray(obj))return '['+obj.map(canonical).join(',')+']'
+ if(obj&&typeof obj==='object')return '{'+Object.keys(obj).sort().map(k=>json(k)+':'+canonical(obj[k])).join(',')+'}'
+ return json(obj)
+}
+async function hash(text){
+ const raw=await crypto.subtle.digest('SHA-256',enc.encode(text))
+ return Array.from(new Uint8Array(raw),x=>x.toString(16).padStart(2,'0')).join('')
+}
+function day(s){
+ ok(typeof s==='string'&&/^20\d\d-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s,'需有效的 2000–2099 日历日期')
+ return Date.parse(s)/86400000
+}
+function checksum(events){
+ let h=0x811c9dc5
+ for(const byte of enc.encode(json(events)))h=Math.imul(h^byte,0x01000193)
+ return (h>>>0).toString(16).padStart(8,'0')
+}
+const fees={slow:2500,boot:4000,heat:3000,network:2000}
+function quote(q){
+ keys(q,'issue visit miles parts partLow partHigh hoursLow hoursHigh hourly')
+ ok(typeof q.issue==='string'&&Object.hasOwn(fees,q.issue)&&['onsite','dropoff'].includes(q.visit)&&['known','none','unknown'].includes(q.parts),'估价类型不符')
+ const cents=(n,high=99999)=>{ok(Number.isFinite(n)&&n>=0&&n<=high&&/^\d+(\.\d{1,2})?$/.test(String(n)),'估价范围错误');return Math.round(n*100)}
+ const miles=cents(q.miles,100)
+ ok(q.visit==='onsite'||miles===0)
+ const p=q.parts==='known'?[cents(q.partLow),cents(q.partHigh)]:[0,0]
+ if(q.parts!=='known')ok(q.partLow===null&&q.partHigh===null)
+ const hours=[cents(q.hoursLow,100),cents(q.hoursHigh,100)]
+ ok(p[0]<=p[1]&&hours[0]<=hours[1])
+ return {q,p,hours,rate:cents(q.hourly),fixed:fees[q.issue]+(q.visit==='onsite'?1500+2*miles:0)}
+}
+function linkInfo(link,o,origins){
+ keys(link,'origin actual tests')
+ const src=link.origin
+ if(src!==null){
+  keys(src,'schema caseId currency findings parts')
+  ok(src.schema==='repair-intake/1'&&src.currency==='USD'&&typeof src.caseId==='string'&&/^demo(-\d{1,6})?$/.test(src.caseId))
+  for(const code of list(src.findings,64))ok(['display','storage','memory','power','slow','boot','heat','network'].includes(code))
+  let sum=0
+  for(const p of list(src.parts,128)){
+   keys(p,'sku quantity unitCents')
+   ok(['p1','p2','p3','p4','SSD','RAM','FAN','BAT'].includes(p.sku))
+   sum+=int(p.quantity,1,9999)*int(p.unitCents,0,9999900);ok(sum<=9999900)
+  }
+  const unique=json([src.caseId,src.findings.slice().sort(),src.parts.map(canonical).sort()])
+  ok(!origins.has(unique),'重复验机记录');origins.add(unique)
+ }
+ let elapsed=0
+ for(const t of list(link.tests,20)){
+  ok(['repairing','completed','collected'].includes(o.stage))
+  keys(t,'minutes r23_multi time_spy')
+  elapsed=int(t.minutes,elapsed+1,525600)
+  let paired=false
+  for(const pair of [t.r23_multi,t.time_spy]){
+   ok(list(pair,2).length===2)
+   for(const group of pair)for(const n of list(group,25))int(n,1,10000000)
+   if(pair.every(g=>g.length))paired=true
+  }
+  ok(paired,'缺少有效复测对照')
+ }
+ if(link.actual===null)return false
+ const a=link.actual,{rate,p,hours,fixed}=o.current
+ keys(a,'version hours100 partsCents extraCents totalCents')
+ for(const n of Object.values(a))int(n,0,9999999999)
+ ok(o.complete&&o.decision==='approve'&&a.version===o.versions.length,'结算授权不一致')
+ int(a.hours100,...hours);int(a.partsCents,...p)
+ ok(a.extraCents===Math.round(rate/2)&&a.totalCents===fixed+Math.round(rate*a.hours100/100)+a.partsCents+a.extraCents,'结算金额不一致')
+ return true
+}
+function tickets(text){
+ const book=parse(text,262144)
+ keys(book,'format ledger links selected')
+ const {ledger,links}=book
+ keys(ledger,'format events check')
+ ok(book.format==='repair-workshop/1'&&ledger.format==='benchside-ledger/1','仅接受完整匿名维修工作簿')
+ const events=list(ledger.events)
+ ok(checksum(events)===ledger.check,'工单事件校验不符')
+ const orders=new Map()
+ for(const [i,e] of events.entries()){
+  keys(e,'seq id action data at')
+  const {id,action,data,seq,at}=e
+  int(id,101,1100);int(at,946684800000,4102444799999)
+  ok(seq===i+1&&typeof action==='string','工单事件次序错误')
+  if(action==='create'){
+   ok(id===orders.size+101,'新建编号不连续')
+   const current=quote(data)
+   orders.set(id,{ticket:id,current,versions:[current],stage:'received',decision:null,complete:null})
+   continue
+  }
+  const o=orders.get(id)
+  ok(o,'未建单')
+  if(action==='revise'||action==='restore'){
+   ok(!o.complete,'完工后不可改价')
+   const changed=action==='revise'?quote(data):o.versions[int(data,1,o.versions.length)-1]
+   ok(canonical(changed)!==canonical(o.current),'重复改价')
+   o.current=changed;o.decision=null
+   if(o.stage==='repairing')o.stage='approval'
+  }else{
+   const rules={diagnose:['received','diagnosis'],review:['diagnosis','approval'],approve:['approval','repairing'],decline:['approval','repairing'],withdraw:['repairing','approval'],complete:['repairing','completed'],collect:['completed','collected']}
+   ok(data===null&&Object.hasOwn(rules,action)&&rules[action][0]===o.stage,'工单状态转换错误')
+   if(action==='withdraw'){ok(o.decision==='approve');o.decision=null}
+   if(['approve','decline'].includes(action)){ok(o.current.q.parts!=='unknown');o.decision=action}
+   if(action==='complete')o.complete={seq,date:new Date(at).toISOString().slice(0,10)}
+   o.stage=rules[action][1]
+  }
+  if(['revise','restore','approve','decline','withdraw'].includes(action))o.versions.push(o.current)
+ }
+ ok(orders.has(book.selected)&&list(links,1000).length===orders.size,'工作簿关联缺失')
+ const seen=new Set()
+ return Array.from(orders.values(),(o,i)=>({ticket:o.ticket,stage:o.stage,complete:o.complete,settlementEvidence:linkInfo(links[i],o,seen)}))
+}
+
+function replay(stream){
+ const jobs=new Map(),tickets=new Set(),items=new Map(),active=new Map(),reversed=[]
+ for(const [i,e] of list(stream).entries()){
+  ok(e&&e.seq===i+1,'库存事件序号不连续')
+  const {seq,type,job,part}=e
+  if(type==='open'){
+   keys(e,'seq type job ticket')
+   int(job);int(e.ticket,101,1100)
+   ok(!jobs.has(job)&&!tickets.has(e.ticket),'重复工单或去向')
+   jobs.set(job,e.ticket);tickets.add(e.ticket)
+  }else if(type==='receive'){
+   keys(e,'seq type part sku')
+   int(part);ok(!items.has(part)&&['RAM','FAN','SSD','BAT'].includes(e.sku),'配件重复或类型错误')
+   items.set(part,null)
+  }else if(type==='install'){
+   keys(e,'seq type part job')
+   ok(jobs.has(int(job))&&items.get(int(part))===null,'配件不可用或去向不存在')
+   items.set(part,seq);active.set(seq,e)
+  }else if(type==='rework'){
+   keys(e,'seq type job install')
+   const installation=active.get(int(e.install))
+   ok(jobs.has(int(job))&&installation?.type==='install'&&installation.job===job,'返修未归属有效安装')
+   active.set(seq,e)
+  }else if(type==='undo'){
+   keys(e,'seq type target')
+   const original=active.get(int(e.target))
+   ok(original,'撤销目标失效')
+   if(original.type==='install'){
+    for(const r of active.values())ok(r.install!==e.target,'请先撤销依赖该安装的返修')
+    items.set(original.part,null)
+   }
+   active.delete(e.target);reversed.push(e.target)
+  }else throw Error('未知库存动作')
+ }
+ return {jobs,active:[...active.values()],reversed}
+}
+async function makeStock(stream){
+ replay(stream)
+ const base={format:'repair-stock/1',synthetic:true,events:stream}
+ return size(json({...base,check:await hash(canonical(base))}))
+}
+async function stock(text){
+ const raw=parse(text)
+ keys(raw,'format synthetic events check')
+ const {format,synthetic,events,check}=raw
+ ok(format==='repair-stock/1'&&synthetic===true,'请选择公开版合成库存备份')
+ ok(check===await hash(canonical({format,synthetic,events})),'库存备份校验失败')
+ return replay(events)
+}
+function range(start,cutoff){
+ const months={}
+ let current=day(start)
+ while(current<=cutoff){
+  const d=new Date(current*86400000)
+  const last=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)/86400000
+  months[d.toISOString().slice(0,7)]=new Date(Math.min(last,cutoff)*86400000).toISOString().slice(0,10)
+  current=last+1
+ }
+ return months
+}
+async function template(work,inventory,as_of){
+ const ids=new Set(tickets(work).map(x=>x.ticket)),{jobs}=await stock(inventory)
+ day(as_of)
+ const bindings=[]
+ for(const [job,ticket] of jobs)if(ids.has(ticket))bindings.push({ticket,job,closed_on:null,warranty_end:null,followup_complete:false,date_evidence:null,coverage:{},returns:null})
+ return {schema:'repair-review/1',synthetic:true,as_of,workbook_sha256:await hash(work),stock_sha256:await hash(inventory),bindings}
+}
+const periods=[7,30,90]
+function inspect(o,row,inventory,cutoff){
+ const audit={...o,job:row?.job??null,issues:[],gaps:[],windows:{}}
+ const {issues,gaps}=audit
+ if(!row){issues.push('未绑定');return audit}
+ const {job,closed_on:closed,warranty_end:expiry,followup_complete:complete,date_evidence:proof}=row
+ ok(inventory.jobs.get(job)===o.ticket,'工单与库存去向归属不一致')
+ const events=inventory.active.filter(x=>x.job===job)
+ const active=kind=>events.filter(x=>x.type===kind).map(x=>x.seq)
+ audit.installs=active('install');audit.reworks=active('rework')
+ if(!audit.installs.length)issues.push('缺有效初装')
+ if(!o.complete)issues.push('未完工')
+ const start=closed==null?null:day(closed)
+ audit.closed=closed??null
+ if(start===null)issues.push('缺关闭日')
+ else ok(start<=cutoff&&(!o.complete||start>=day(o.complete.date)),'关闭日早于完工或晚于截止日')
+ if(expiry!=null)ok(day(expiry)>=(start??0),'保修日早于关闭日')
+ if(proof==null)issues.push('缺日期声明')
+ else ok(proof==='synthetic','日期来源不符')
+ if(complete!=null)ok(typeof complete==='boolean','随访声明须为布尔值')
+ if(!complete)issues.push('随访未确认')
+ const coverage=row.coverage===undefined?{}:row.coverage
+ ok(coverage&&typeof coverage==='object'&&!Array.isArray(coverage),'月份清单无效')
+ const expected=start===null?{}:range(closed,cutoff)
+ for(const [m,s] of Object.entries(coverage)){
+  ok(/^20\d\d-(0[1-9]|1[0-2])$/.test(m)&&(start===null||Object.hasOwn(expected,m)),'月份越界')
+  if(s!=null)ok(day(s)>=(start??0)&&day(s)<=cutoff&&s.startsWith(m+'-'),'月份日期不一致')
+ }
+ for(const [month,target] of Object.entries(expected)){
+  if(coverage[month]!==target)gaps.push({month,through:coverage[month]??null,target})
+ }
+ if(gaps.length)issues.push('缺完整月份')
+ const seen=new Set(),visits=[]
+ if(row.returns==null)issues.push('缺返修清单')
+ else {
+  for(const r of list(row.returns)){
+   keys(r,'event_seq','date reason')
+   const seq=int(r.event_seq)
+   ok(audit.reworks.includes(seq)&&!seen.has(seq),'返修事件已撤销、重复或属于其他工单')
+   seen.add(seq)
+   ok(r.reason==null||['same_symptom','new_symptom','unknown',''].includes(r.reason),'返修原因代码错误')
+   if(r.date==null){issues.push('缺返修日');continue}
+   const d=day(r.date)
+   ok(d<=cutoff&&(start===null||d>=start),'返修日越界')
+   visits.push({seq,date:r.date,offset:start===null?null:d-start,reason:r.reason||null,warranty:expiry==null?null:d<=day(expiry)})
+  }
+  if(seen.size!==audit.reworks.length)issues.push('有效返修未列全')
+ }
+ audit.visits=visits
+ if(!issues.length){
+  audit.observed=cutoff-start
+  for(const n of periods)audit.windows[n]=audit.observed<n?'观察不足':visits.some(v=>v.offset<=n)?'已返修':'未见返修'
+ }
+ return audit
+}
+const round=x=>Number(x.toFixed(6))
+function stats(rows,days){
+ const all=rows.filter(r=>!r.issues.length)
+ const eligible=all.filter(r=>r.observed>=days)
+ const returned=eligible.map(r=>r.visits.filter(v=>v.offset<=days)).filter(a=>a.length)
+ const n=eligible.length,k=returned.length,z=1.959963984540054
+ const rate=n?k/n:null
+ let interval=null
+ if(n){
+  const center=(k+z*z/2)/(n+z*z)
+  const error=z*Math.sqrt(k*(1-rate)+z*z/4)/(n+z*z)
+  interval=[round(Math.max(0,center-error)),round(Math.min(1,center+error))]
+ }
+ const inside=returned.filter(a=>a.some(v=>v.warranty===true)).length
+ const outside=returned.filter(a=>a.every(v=>v.warranty===false)).length
+ return {days,eligible:n,short:all.length-n,returned:k,rate:n?round(rate):null,wilson95:interval,inside,outside,unknownWarranty:k-inside-outside,missingReason:returned.filter(a=>a.some(v=>!v.reason)).length}
+}
+async function analyze(work,inventory,...sheets){
+ ok(sheets.length&&sheets.length<=12,'需要 1–12 份跟进表')
+ ok(sheets.reduce((n,s)=>n+enc.encode(s).length,0)<=max,'跟进表合计超过 1 MiB')
+ const orders=tickets(work),inv=await stock(inventory),used=new Set(),bound=new Map()
+ const digests={workbook_sha256:await hash(work),stock_sha256:await hash(inventory)}
+ let duplicates=0,as_of=null
+ for(const sheet of sheets){
+  const input=parse(sheet)
+  keys(input,'schema synthetic as_of workbook_sha256 stock_sha256 bindings')
+  ok(input.schema==='repair-review/1'&&input.synthetic===true,'仅接受合成跟进表')
+  ok(Object.entries(digests).every(([k,v])=>input[k]===v),'原文件摘要不匹配，请核对备份版本')
+  day(input.as_of)
+  ok(!as_of||as_of===input.as_of,'混用截止日')
+  as_of=input.as_of
+  for(const row of list(input.bindings,1000)){
+   keys(row,'ticket job','closed_on warranty_end returns coverage followup_complete date_evidence')
+   const ticket=int(row.ticket,101,1100),job=int(row.job)
+   ok(orders.some(o=>o.ticket===ticket),'工单不存在')
+   if(bound.has(ticket)){
+    ok(canonical(bound.get(ticket))===canonical(row),'同单资料冲突')
+    duplicates++;continue
+   }
+   ok(!used.has(job),'同一去向绑定多单')
+   used.add(job);bound.set(ticket,row)
+  }
+ }
+ const audit=orders.map(o=>inspect(o,bound.get(o.ticket),inv,day(as_of)))
+ const queue=[]
+ for(const [job,ticket] of inv.jobs){
+  const item=audit.find(r=>r.job===job)
+  if(!item||item.issues.length)queue.push({job,ticket,issues:item?.issues??['去向未绑定']})
+ }
+ const excluded=audit.filter(r=>r.issues.length).length
+ return {format:'repair-findings/1',synthetic:true,as_of,...digests,duplicates,undo:inv.reversed,orders:orders.length,jobs:inv.jobs.size,excluded,queue,audit,windows:periods.map(n=>stats(audit,n))}
+}
+async function report(files){
+ const findings=await analyze(...files)
+ return size(json({format:'repair-bundle/1',files,findings}),8388608)
+}
+async function reopen(text){
+ const raw=parse(text,8388608)
+ keys(raw,'format files findings')
+ ok(raw.format==='repair-bundle/1'&&list(raw.files,14).every(s=>typeof s==='string'),'报告结构不符')
+ const checked=await report(raw.files)
+ ok(canonical(parse(checked,8388608))===canonical(raw),'报告与原始数据重算不一致')
+ return checked
+}
+
+async function example(mode='full'){
+ const events=[],links=[]
+ for(let i=0;i<4;i++){
+  const id=101+i
+  const actions=i===3?['create','diagnose']:['create','diagnose','review',i?'decline':'approve','complete']
+  for(const action of actions){
+   const data=action==='create'?{issue:'slow',visit:'onsite',miles:5,parts:'known',partLow:38,partHigh:48,hoursLow:1,hoursHigh:1.5,hourly:86}:null
+   events.push({seq:events.length+1,id,action,data,at:Date.UTC(2028,1,28,9,events.length)})
+  }
+  links.push({origin:null,actual:i?null:{version:2,hours100:100,partsCents:4200,extraCents:4300,totalCents:22100},tests:[]})
+ }
+ const work=json({format:'repair-workshop/1',ledger:{format:'benchside-ledger/1',events,check:checksum(events)},links,selected:101})
+ const stream=[]
+ function add(type,props){stream.push({seq:stream.length+1,type,...props})}
+ for(let i=0;i<4;i++){
+  const job=51+i,part=31+i
+  add('open',{job,ticket:101+i})
+  if(i<3){add('receive',{part,sku:['SSD','RAM','FAN'][i]});add('install',{part,job})}
+ }
+ for(let i=0;i<3;i++)add('rework',{job:51+i,install:3+3*i})
+ if(mode==='undo'){for(const target of [11,13,9])add('undo',{target})}
+ const inventory=await makeStock(stream)
+ const side=await template(work,inventory,'2028-05-30')
+ side.bindings.pop()
+ side.bindings.forEach((r,i)=>{
+  r.closed_on=i===1?'2028-03-02':'2028-03-01'
+  r.warranty_end=['2028-03-08','2028-03-31',null][i]
+  r.followup_complete=true;r.date_evidence='synthetic'
+  r.coverage={'2028-03':'2028-03-31','2028-04':'2028-04-30','2028-05':'2028-05-30'}
+  r.returns=mode==='undo'&&i!==1?[]:[{event_seq:11+i,date:['2028-03-08','2028-04-01','2028-05-30'][i],reason:['same_symptom','new_symptom',null][i]}]
+ })
+ if(mode==='gaps'){
+  side.bindings[0].coverage['2028-04']='2028-04-17'
+  delete side.bindings[1].coverage['2028-03']
+  side.bindings[2].closed_on=null
+ }
+ return [work,inventory,JSON.stringify(side,null,2)]
+}
+return {analyze,template,example,report,reopen,makeStock,parse,stock,tickets,hash}
+})()
+if(typeof module==='object'&&module.exports)module.exports=ReturnReview
+
+
+const $=id=>document.getElementById(id)
+const api=ReturnReview,limit=1048576
+const safe=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const titles=['维修工作簿','库存备份','跟进表']
+const names=['workshop.json','stock.json','followup.json']
+let inputs=[],accepted=null,sheet=null,source=null,busy=false,only=false,dirty=false
+document.querySelectorAll('.site').forEach(a=>a.hidden=location.protocol==='file:')
+function notice(text,warn=false){$('notice').textContent=text;$('notice').className=warn?'warn':''}
+function staged(){dirty=true;notice('资料已修改，结果和下载仍为上次核验版本。',true)}
+function action(id,fn,event='onclick'){
+ $(id)[event]=async e=>{
+  if(busy)return
+  const main=document.querySelector('main')
+  busy=true;main.inert=true
+  try{await fn(e)}
+  catch(err){
+   notice('未采纳 · '+err.message+'。保留上次核验结果。',true)
+   $('notice').scrollIntoView({block:'nearest'})
+  }finally{main.inert=false;busy=false}
+ }
+}
+async function file(e,cap){
+ const f=e.target.files[0];e.target.value=''
+ if(!f||f.size>cap)throw Error('文件为空或超限')
+ return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await f.arrayBuffer())
+}
+function download(name,text){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+}
+function status(){
+ inputs.forEach((s,i)=>$('size'+i).textContent=(new TextEncoder().encode(s).length).toLocaleString('en-US')+' 字节')
+}
+function stage(files){
+ inputs=files.slice()
+ $('text').value=inputs[2]
+ $('edit').hidden=true
+ status()
+}
+function pct(r){return r==null?'—':(100*r).toFixed(1)+'%'}
+function render(){
+ const r=accepted.findings
+ $('headline').textContent='截至 '+r.as_of+' · '+r.orders+' 单 · 待核 '+r.excluded+' 单'
+ $('stats').innerHTML=r.windows.map(w=>'<section><span>'+w.days+' 日 · '+w.returned+' / '+w.eligible+' 单</span><strong>'+pct(w.rate)+'</strong><div class="track"><div style="width:'+100*(w.rate??0)+'%"></div></div><p>95% 区间　'+(w.wilson95?.map(pct).join(' – ')??'—')+'</p></section>').join('')
+ const numbers=a=>a.map(n=>'#'+n).join('、')||'无'
+ $('cases').innerHTML=r.audit.filter(a=>!only||a.issues.length).map(a=>'<details><summary>维修 '+a.ticket+'　/　去向 '+(a.job??'—')+'　<em class="'+(a.issues.length?'warn':'')+'">'+(a.issues.join(' · ')||'可统计')+'</em></summary>'+
+ '<p>完工 '+(a.complete?'#'+a.complete.seq+' · '+a.complete.date:'未确认')+'　关闭 '+(a.closed??'未提供')+'　结算明细 '+(a.settlementEvidence?'已复算':'未知')+'</p>'+
+ '<p>有效初装 '+numbers(a.installs||[])+'　有效返修 '+numbers(a.reworks||[])+'</p>'+
+ (a.visits||[]).map(v=>'<p>#'+v.seq+' · '+v.date+' · '+(v.offset===null?'关闭日待核':'第 '+v.offset+' 日')+' · '+({same_symptom:'同症状',new_symptom:'新症状',unknown:'原因未知'}[v.reason]||'原因缺失')+'</p>').join('')+
+ a.gaps.map(g=>'<p>'+g.month+' 已报 '+(g.through??'缺失')+'，须至 '+g.target+'</p>').join('')+
+ (a.issues.length?'': '<p>'+Object.entries(a.windows).map(([n,state])=>n+' 日 '+state).join('　')+'</p>')+'</details>').join('')||'<p>无待核工单</p>'
+ $('reviewList').innerHTML=r.queue.map(v=>'<li>去向 '+v.job+' · 维修 '+v.ticket+' · '+v.issues.join('、')+'</li>').join('')||'<li>无</li>'
+ $('warranty').innerHTML=r.windows.map(w=>'<tr>'+[w.days+' 日',w.inside,w.outside,w.unknownWarranty,w.missingReason,w.short].map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')
+ $('undoList').textContent='已撤销事件 '+numbers(r.undo)+' · 去重 '+r.duplicates+' 行'
+ $('filter').setAttribute('aria-pressed',only)
+ $('save').disabled=false
+}
+function commit(text){
+ const next=JSON.parse(text)
+ if(next.files.length!==3)throw Error('多表报告请在离线命令行复核')
+ accepted=next
+ stage(accepted.files)
+ $('cutoff').value=accepted.findings.as_of
+ dirty=false;only=false;render()
+ notice('核验完成 · '+(accepted.findings.orders-accepted.findings.excluded)+' 单资料齐全，'+accepted.findings.excluded+' 单待核。')
+}
+async function calculate(){
+ const result=await api.report(inputs)
+ commit(result)
+}
+$('sources').innerHTML=titles.map((name,i)=>'<div class="source"><label class="file">'+name+'<span>选择 ↑</span><input id="file'+i+'" type="file" accept=".json"></label><small id="size'+i+'"></small></div>').join('')
+for(const i of [0,1,2]){
+ action('file'+i,async e=>{
+  const raw=await file(e,i===0?262144:limit)
+  if(!i)api.tickets(raw)
+  if(i===1)await api.stock(raw)
+  if(i===2)api.parse(raw)
+  inputs[i]=raw;stage(inputs);staged()
+ },'onchange')
+ action(['work','stock','side'][i],()=>download(names[i],accepted.files[i]))
+}
+for(const mode of ['full','undo','gaps'])action(mode,async()=>commit(await api.report(await api.example(mode))))
+action('save',()=>{download('review.json',JSON.stringify(accepted));notice(dirty?'已导出上次核验结果，草稿未包含。':'已导出完整报告，可在本页重开。',dirty)})
+action('load',async e=>commit(await api.reopen(await file(e,8*limit))),'onchange')
+action('calculate',calculate);action('raw',calculate)
+action('reset',()=>commit(JSON.stringify(accepted)))
+action('filter',()=>{only=!only;render()})
+function dates(row){
+ const closed=$('closed').value
+ $('months').replaceChildren()
+ if(!closed||closed>sheet.as_of||!/^20\d\d-/.test(closed))return
+ let month=closed.slice(0,7)
+ const fields=[]
+ while(month<=sheet.as_of.slice(0,7)&&fields.length<1200){
+  const t=new Date(month+'-01T00:00:00Z')
+  t.setUTCMonth(t.getUTCMonth()+1)
+  const end=new Date(t.getTime()-86400000).toISOString().slice(0,10)
+  const target=end<sheet.as_of?end:sheet.as_of
+  fields.push('<label>覆盖至 · 需到 '+target+'<input type="date" data-month="'+month+'" value="'+safe(row.coverage?.[month]??'')+'"></label>')
+  month=t.toISOString().slice(0,7)
+ }
+ $('months').innerHTML=fields.join('')
+}
+function fields(){
+ const row=sheet.bindings[Number($('pick').value)]
+ const hits=source.active.filter(e=>e.job===row.job&&e.type==='rework')
+ const date=(label,id,value)=>'<label>'+label+'<input id="'+id+'" type="date" value="'+safe(value??'')+'"></label>'
+ const flag=(label,id,on)=>'<label>'+label+'<select id="'+id+'"><option value="0">未确认</option><option value="1" '+(on?'selected':'')+'>确认</option></select></label>'
+ $('form').innerHTML='<div class="flex">'+date('关闭日','closed',row.closed_on)+date('保修末日','expiry',row.warranty_end)+date('截止日 · 整批','asof',sheet.as_of)+'</div><div class="flex">'+flag('日期为合成声明','proof',row.date_evidence==='synthetic')+flag('随访完整','follow',row.followup_complete===true)+flag('有效返修已全部列出','provided',Array.isArray(row.returns))+'</div><div class="flex" id="months"></div>'+
+ hits.map(e=>{
+  const v=(row.returns??[]).find(x=>x.event_seq===e.seq)
+  return '<div class="flex">'+date('返修 #'+e.seq,'when'+e.seq,v?.date)+'<label>原因<select id="why'+e.seq+'">'+[['','未提供'],['same_symptom','同症状'],['new_symptom','新症状'],['unknown','未知']].map(([k,vv])=>'<option value="'+k+'" '+(v?.reason===k?'selected':'')+'>'+vv+'</option>').join('')+'</select></label></div>'
+ }).join('')
+ $('closed').onchange=()=>dates(row)
+ $('asof').onchange=()=>{sheet.as_of=$('asof').value;dates(row)}
+ dates(row)
+}
+async function editor(){
+ const draft=api.parse(inputs[2])
+ await api.analyze(...inputs)
+ source=await api.stock(inputs[1])
+ sheet=draft
+ if(!sheet.bindings.length)throw Error('没有可编辑的对应关系')
+ $('pick').innerHTML=sheet.bindings.map((r,i)=>'<option value="'+i+'">维修 '+r.ticket+' / 去向 '+r.job+'</option>').join('')
+ $('edit').hidden=false
+ fields()
+}
+action('toggle',async()=>{
+ const d=$('draft')
+ d.hidden=!d.hidden;$('toggle').setAttribute('aria-expanded',!d.hidden)
+ if(!d.hidden)await editor()
+})
+action('template',async()=>{
+ const draft=await api.template(inputs[0],inputs[1],$('cutoff').value)
+ inputs[2]=JSON.stringify(draft,null,2);stage(inputs);staged();await editor()
+})
+action('editRows',editor)
+$('pick').onchange=fields
+$('text').oninput=()=>{inputs[2]=$('text').value;$('edit').hidden=true;status();staged()}
+action('apply',async()=>{
+ const row=sheet.bindings[Number($('pick').value)]
+ row.closed_on=$('closed').value||null;row.warranty_end=$('expiry').value||null
+ row.date_evidence=$('proof').value==='1'?'synthetic':null
+ row.followup_complete=$('follow').value==='1'
+ row.coverage=Object.fromEntries([...$('months').children].map(label=>label.querySelector('input')).filter(i=>i.value).map(i=>[i.dataset.month,i.value]))
+ row.returns=$('provided').value==='1'?source.active.filter(e=>e.job===row.job&&e.type==='rework').map(e=>({event_seq:e.seq,date:$('when'+e.seq).value||null,reason:$('why'+e.seq).value||null})):null
+ inputs[2]=JSON.stringify(sheet,null,2)
+ $('text').value=inputs[2];status();staged();await calculate()
+})
+$('full').click()
+
+</script></body></html>

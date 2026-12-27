@@ -8,7 +8,8 @@ import {slip,versionTable,changes} from './slip.mjs'
 import * as flow from './workflow.mjs'
 import {emptyBooks,verifyReceipt} from './accounts.mjs'
 import {showBooks,breakdown} from './books.mjs'
-import {protect} from './registry.mjs'
+import {byteLimit,localRecord,extendLedger,checkWorkbook} from './local-book.mjs'
+import {protect,readLocal} from './registry.mjs'
 let busy=false
 const warning=()=>flow.missingEvidence(w)?'<p class="error" role="alert">'+flow.evidenceMessage+'</p>':''
 let books=emptyBooks()
@@ -29,7 +30,7 @@ function fail(e){msg(e.messages?.[0]||e.message,true);$('notice').scrollIntoView
 function on(id,fn,key='onclick'){if($(id))$(id)[key]=async event=>{
   if(busy)return
   busy=true
-  try{msg();await fn(event)}catch(e){fail(e)}finally{busy=false}
+  try{msg();await fn(event)}catch(e){fail(e)}finally{busy=false;localState()}
 }}
 function download(name,data,cap=262144){
   const blob=new Blob([typeof data==='string'?data:JSON.stringify(data)],{type:name.endsWith('.html')?'text/html':name.endsWith('.csv')?'text/csv':'application/json'})
@@ -159,9 +160,10 @@ function ticket(){
     '<h3>工单记录</h3>'+o.history.map(h=>line('#'+h.event.seq+' '+titles[h.event.action],moneyRange(h.price.total))).join(''),
     '<h2>工单台账 · '+w.book.orders.length+'</h2><div class="form">'+select('filter','筛选状态',{'':'全部',...statusNames},'')+'<label>编号或故障<input id="search"></label></div><div id="list"></div>'+row(btn('new','新增工单'),btn('ledger','仅导出台账 · 不含结算'),btn('toBooks','历史收支 / 存档'))+historyPanel())
   on('replay',inspectPast)
+  $('eventSeq').oninput=()=>$('snapshot').replaceChildren()
   function list(){
     const entries=findOrders(w.book,$('filter').value,$('search').value)
-    $('list').innerHTML=entries.map(x=>line(btn('o'+x.id,'IRV-'+x.id,x.id===o.id),statusNames[x.stage])).join('')||'无匹配工单'
+    $('list').innerHTML=entries.map(x=>line(btn('o'+x.id,'IRV-'+x.id,x.id===o.id)+'<small>'+issues[x.input.issue][english]+' · V'+x.versions.length+'</small>',statusNames[x.stage])).join('')||'无匹配工单'
     for(const x of entries)on('o'+x.id,()=>{w.selected=x.id;if(editing){editing=false;origin=null;f=flow.fieldsFor(order().input)}html=null;ticket()})
   }
   on('language',()=>{english=1-english;ticket()})
@@ -170,7 +172,7 @@ function ticket(){
   on('edit',()=>{f=flow.fieldsFor(o.input);editing=true;origin=meta().origin;draw(0)})
   on('restore',()=>{w=flow.transact(w,'restore',Number($('ver').value));ticket()})
   on('bill',()=>draw(2));on('after',()=>draw(3))
-  on('ledger',()=>download('ledger.json',backup(w.book)))
+  on('ledger',()=>download('ledger.json',backup(w.book),byteLimit))
   on('toBooks',()=>draw(5))
   on('new',()=>newQuote(flow.fieldsFor(sampleInput())))
   for(const a of actions(o))on(a,()=>{w=flow.transact(w,a);ticket()})
@@ -199,7 +201,7 @@ function billing(){
   }
   for(const k of Object.keys(keys)){on(k,review,'oninput');$(k).disabled=!!meta().actual}
   on('mid',billing)
-  on('confirm',async()=>{w=await protect(flow.confirmBill(w,actual(),html),'confirm');billing()})
+  on('confirm',async()=>{w=await protect(flow.confirmBill(w,actual(),html),'confirm',null,null,localGuard());billing()})
   review()
 }
 function service(){
@@ -217,12 +219,12 @@ function routes(){
   grid('<h2>安排上门与店内维修</h2><p>子页为独立演示。跳转前请导出工作簿。先导出台账，依次在子页以文件传递上门方案、资源班表和单日方案。</p>'+row(btn('send','导出当前台账'))+
    [['route','上门路线','时间窗、路线矩阵、取消重排'],['bench','工位与设备','联合预约、封锁与候补'],['day','单日核对','台账 + 上门方案 + 班表'],['proof','最优性对照','比较路线与确认冲突'],['dispatch','派工与回写','选择、验证并导出排班样例']].map(([path,name,desc])=>line(`<a href="./${path}/" data-no-swup>${name} ↗</a>`,desc)).join(''),
    '<h2>为什么有的工单排不进？</h2><p>同一人不能同时在途和占用店内时段。先排除取消单，再核对工位和资源。路线矩阵需手填，空值代表禁行。</p><p>单日精确比较最多 12 张有效工单，超限请使用派工页的启发式方案。未排入并不证明无解。</p>')
-  on('send',()=>{if(!order())throw Error('请先建单');download('ledger.json',backup(w.book))})
+  on('send',()=>{if(!order())throw Error('请先建单');download('ledger.json',backup(w.book),byteLimit)})
 }
 let pointer=null
 async function savePoint(printable){
   const item=await checkpoint(w,books,english,printable)
-  await protect(w,'confirm',null,{...item,previous:pointer})
+  await protect(w,'confirm',null,{...item,previous:pointer},localGuard())
   pointer=item.revision
   download(printable?'settlement.html':'resume.json',item.content,2097152)
   msg('已生成全簿断点 · '+w.book.events.length+' 项事件。请保留最新文件。')
@@ -245,6 +247,8 @@ function historyPanel(){
   return '<h3>事件回看 · 全簿 '+n+' 项</h3>'+row(input('eventSeq','截至事件 #',n),btn('replay','回放至此'))+'<div id="snapshot" role="status"></div><p class="note">只读快照，不撤销后续操作。保存断点可在刷新后续接全簿。</p>'
 }
 function inspectPast(){
+  $('snapshot').replaceChildren()
+  if(!/^[1-9]\d{0,3}$/.test($('eventSeq').value))throw Error('请输入有效的正整数事件序号')
   const past=replayAt(w.book,Number($('eventSeq').value))
   const event=past.events.at(-1)
   const target=past.orders[event.id-101]
@@ -256,8 +260,23 @@ on('save',()=>{if(!order())throw Error('请先建单，独立估单请用估单 
 on('file',async e=>{
   const file=e.target.files[0];e.target.value=''
   if(!file)return
+  if(file.size>byteLimit)throw Error('文件超过 2 MB')
+  let text
+  try{text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())}
+  catch{throw Error('文件无法读取，请使用 UTF-8')}
+  if(!/\.html$/i.test(file.name)){
+    let kind
+    try{kind=JSON.parse(text)?.format}catch{throw Error('JSON 格式错误，当前记录未更改')}
+    if(kind==='benchside-ledger/1'){
+      const next=extendLedger(w,text)
+      const count=next.book.events.length-w.book.events.length
+      w=await protect(next,'import',w)
+      editing=false;html=null;origin=null;f=flow.fieldsFor(order().input);draw(1)
+      msg('已追加 '+count+' 项事件，保留原有收支。历史台账不授予结算权限。')
+      return
+    }
+  }
   if(file.size>262144)throw Error('文件超过 256 KiB')
-  const text=await file.text()
   if(/\.html$/i.test(file.name)){
     if(!order())throw Error('请先选择核对工单')
     readEstimate(text);html=text;draw(2);return
@@ -265,12 +284,13 @@ on('file',async e=>{
   if(JSON.parse(text).format==='benchside-settlement/1'){
     const verified=verifyReceipt(w,text)
     if(!w.links[verified.id-101].actual&&!confirm('已逐项核对。是否在本工作簿锁定 IRV-'+verified.id+' 的结算？'))return
-    w=await protect(flow.confirmBill({...w,selected:verified.id},verified.actual),'confirm')
+    w=await protect(flow.confirmBill({...w,selected:verified.id},verified.actual),'confirm',null,null,localGuard())
     html=null;editing=false;origin=null;f=flow.fieldsFor(order().input);draw(2)
     msg('结算与版本及授权一致。重复导入不会重复确认。');return
   }
   const x=flow.readFileData(text)
   if(x.w){
+    checkWorkbook(w,books,x.w)
     if(hasData()&&!confirm('替换全部工单和收支？如需保留，请先导出双语档案。'))return
     w=await protect(x.w,'import',w);pointer=null;books=emptyBooks();editing=false;origin=null;html=null;f=flow.fieldsFor(order().input);draw(1)
     msg('已逐条回放并重算。'+(flow.missingEvidence(w)?'缺少结算证据，仅供核对。':'结算明细已锁定。'))
@@ -279,4 +299,56 @@ on('file',async e=>{
     msg(x.origin?'已载入匿名交接。请选择症状，验机发现不会自动决定报价。':'已载入参考报价，请核对后建单。不会转移旧授权。')
   }
 },'onchange')
-draw()
+let saved=null,baseline=null,storageReady=false
+const identity=()=>[w.book,w.links,w.selected,books,english]
+const sameView=()=>baseline&&identity().every((x,i)=>x===baseline[i])
+const localGuard=()=>saved?{expected:saved.stamp}:null
+function localState(){
+  $('saveLocal').disabled=!storageReady||!order()
+  $('openLocal').disabled=!storageReady||!saved
+  $('autoOpen').disabled=!storageReady
+  const pending=hasData()&&(!sameView()||$('autoOpen').checked!==saved?.auto)
+  const info=!storageReady?'存储不可用':saved?
+    '第 '+saved.generation+' 版 · '+saved.w.book.orders.length+' 单 / '+saved.w.book.events.length+' 项事件':'尚无副本'
+  $('localStatus').textContent=info+(pending?' · 当前未保存':sameView()?' · 已保存':'')
+}
+async function openStored(next){
+  const copy=await resume(next.content)
+  await protect(copy.w,'import',w,null,{expected:next.stamp})
+  saved=next
+  w=copy.w;books=copy.data;english=copy.lang;pointer=copy.revision
+  editing=false;origin=null;html=null;f=flow.fieldsFor(order().input)
+  $('autoOpen').checked=next.auto
+  baseline=identity()
+  draw(1)
+  msg('已恢复本机第 '+next.generation+' 版 · 选中 IRV-'+w.selected+'。历史记录不授予首次结算权限。')
+}
+on('openLocal',async()=>{
+  const next=await readLocal()
+  if(!next)throw Error('未找到本机副本')
+  if(hasData()&&!sameView()&&!confirm('载入本机副本将替换当前未保存内容。请先导出工作簿和收支。继续吗？'))return
+  await openStored(next)
+})
+on('saveLocal',async()=>{
+  const {verified,record}=await localRecord(w,books,english,$('autoOpen').checked,saved)
+  if(saved&&saved.key!==verified.key&&!confirm('当前台账与本机副本不同。保存会替换本机副本，请先另存原档。继续吗？'))return
+  await protect(w,'confirm',null,{key:verified.key,revision:verified.revision,previous:pointer},
+    {expected:saved?.stamp??null,record})
+  saved=verified;pointer=verified.revision;baseline=identity()
+  msg('已保存到本机。'+(saved.auto?'刷新后恢复本版。':'刷新后请点“打开本机”。')+' 继续修改后请再次保存。')
+})
+$('autoOpen').onchange=localState
+async function startDesk(){
+  busy=true
+  try{
+    saved=await readLocal()
+    storageReady=true
+    $('autoOpen').checked=!!saved?.auto
+    if(saved?.auto)await openStored(saved)
+    else draw()
+  }catch(e){
+    draw()
+    fail(e)
+  }finally{busy=false;localState()}
+}
+startDesk()

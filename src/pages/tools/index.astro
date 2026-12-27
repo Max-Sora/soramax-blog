@@ -29,6 +29,206 @@ const labs = [
 	["Thermal bench", "/products/thermal-bench/"],
 	["Rent & move planner", "/tools/rent-move/"],
 ];
+const workshops = [
+	{
+		label: "Signals & circuits",
+		links: [
+			["RTL timing replay", "/tools/ee-intelligence/rtl-replay/"],
+			["FIFO depth", "/products/signal-bench/depth/"],
+			["Timing & stalls", "/products/signal-bench/timing/"],
+			["DDR routing", "/products/signal-bench/lane/"],
+			["Board preflight", "/products/signal-bench/preflight/"],
+			["Board connections", "/products/serial-scope/board-check/"],
+			["Scheduling & tolerances", "/products/circuit-bench/studies/"],
+			["Thermal queue", "/tools/thermal-queue/"],
+		],
+	},
+	{
+		label: "Cases & inspection",
+		links: [
+			["PC inspection kit", "/tools/pc-kit/"],
+			["Inspection workshop", "/products/benchline/workshop/"],
+			["Case observations", "/tools/case-observations/"],
+			["Measurement & assembly", "/products/measurement-review/assembly/"],
+			["Diagnostic pack", "/products/ee-diagnosis/diagnostic-pack/"],
+			["Simulation casebook", "/products/ee-diagnosis/simulation-casebook/"],
+			["Case editor", "/products/ee-diagnosis/simulation-casebook/editor.html"],
+			["Repair follow-up", "/products/benchside-repair/aftercare/"],
+			["Case studio", "/products/ee-intelligence-workbench/diagnosis/"],
+			["Formula reader", "/products/ee-intelligence-workbench/formulas/"],
+		],
+	},
+	{
+		label: "Media & planning",
+		links: [
+			["Subtitle timing", "/tools/retime/"],
+			["Bilingual subtitles", "/tools/subtitles/"],
+			["Delivery checks", "/products/subtitle-timing/delivery/"],
+			["Alignment review", "/products/subtitle-timing/bilingual/"],
+			["Pulse practice", "/products/chapter-studio/timing/"],
+			["Lecture crop", "/products/drawing-review/lecture-crop/"],
+			["Video size budget", "/products/sizebudget/"],
+			["Opening ledger", "/tools/opening-ledger/"],
+			["Pack import preview", "/products/seven-day-market/import-preview/"],
+		],
+	},
+];
+const downloads = [
+	[
+		"Assembly replay",
+		"Browser",
+		"/downloads/assembly-offline.zip",
+		"4.3",
+		"cf969a9020e7d26b0c8a869419fffdf3458e0d89f745622a3841345dbddc9217",
+	],
+	[
+		"Board connections",
+		"Python 3.10+ · KiCad for board extraction",
+		"/products/serial-scope/board-check/board-lab.zip",
+		"18.9",
+		"84cfe525f4145fb86b6443be209e7bc0ca68aee0636527f6f3b6696ee0b9207c",
+	],
+	[
+		"Case simulator",
+		"Python + Node.js · teaching model only",
+		"/products/ee-diagnosis/simulation-casebook/simulation-tools.zip",
+		"34.1",
+		"8f88d8e57d4e01253a7c454d2a51a5fefa21ec22771324518efdbf1ef949608c",
+	],
+	[
+		"Current mirror matching",
+		"Python 3.11+",
+		"/products/circuit-bench/studies/matching.zip",
+		"71.8",
+		"1bbd29dd0dc0525ba4b52f07e19f359a26221d40511e689ec063d90b34708d7e",
+	],
+	[
+		"DDR timing",
+		"Python 3.11+",
+		"/products/circuit-bench/studies/timing.zip",
+		"11.8",
+		"453e674b566f9cd4170abc57efb9c2a84cd2de2651af9b18789e8cdd1b778a6d",
+	],
+	[
+		"Delay simulation",
+		"Python 3.10+",
+		"/products/pump-schedule-replay/downloads/delay-simulation.zip",
+		"5.1",
+		"190bc112d5670a06ef0f264c8ee0cf05a869a5475c1fb9883134d4664968b7f1",
+	],
+	[
+		"Evidence merge",
+		"Python 3",
+		"/downloads/evidence-review.zip",
+		"11.1",
+		"7112dd73aebc820a7299c5f534dec683b818620a7d31e89dcac9817ea1e9088d",
+	],
+	[
+		"Fan interference",
+		"Python 3.10+",
+		"/products/pump-schedule-replay/downloads/fan-simulation.zip",
+		"14.8",
+		"a22110bf502d34a862fb3c347b6897e696f2bf6bf7420aee774705434e453e4a",
+	],
+	[
+		"Inspection workshop",
+		"Python 3.11+ · Node.js 18+ for service and history",
+		"/products/benchline/workshop/benchline.zip",
+		"74.4",
+		"ff70fceac2e06086c8151a7f11d1382e3a891d337b75e29047d1064e7bc7aa3b",
+	],
+	[
+		"Lecture crop",
+		"Python + PyMuPDF + NumPy",
+		"/products/drawing-review/lecture-crop/lecture-crop-local.zip",
+		"7.7",
+		"5ef8d890c93c2d56bb69ddefec1ba820d341443052dfa6df01f4e04862cd7fc7",
+	],
+	[
+		"Measurement review",
+		"Python 3.9+",
+		"/downloads/measurement-offline.zip",
+		"14.8",
+		"e73047a815b33f63d9177901886b06b5c541351e0e31aa1d566cd0b9a5152e6e",
+	],
+	[
+		"PC inspection",
+		"Windows · Python 3.11+",
+		"/offline-kits/PC-Inspection-1.0.0-web.zip",
+		"26.1",
+		"ae93a8fb552fb4af6cc5000e4d50f2e0ff35aea7cd1e364aa4df282750f248e4",
+	],
+	[
+		"PCB preflight",
+		"Python 3.11+",
+		"/products/signal-bench/preflight/inspection.zip",
+		"12.0",
+		"2b363745738208476e3ab4cb946b17b5e741062e26602101374ea937be5fa927",
+	],
+	[
+		"Pump peak demand",
+		"Python 3.11+",
+		"/products/circuit-bench/studies/peak.zip",
+		"13.2",
+		"f1d23e45a4caa524bb0b7f5d6231d51ef47d98071e5697486c1230fa137c0d34",
+	],
+	[
+		"Pump simulation",
+		"Python 3.10+",
+		"/products/pump-schedule-replay/downloads/pump-simulation.zip",
+		"4.4",
+		"3e390ee6fb8131fa8fb39f70166dd818197ca429f4eae54f643b2b6963a19658",
+	],
+	[
+		"Rail review",
+		"Python 3",
+		"/downloads/rail-review.zip",
+		"8.2",
+		"056c1c27be180670d85b0e8fdf647be35fd3b769e51287e6613261492169d372",
+	],
+	[
+		"Repair follow-up",
+		"Browser · Node.js for CLI",
+		"/products/benchside-repair/aftercare/review.zip",
+		"37.6",
+		"d5c48785ac7e4ea0a43e65a5aa4f81149de2e3eeefac3b155453b3a018bbf324",
+	],
+	[
+		"Return windows",
+		"Python 3",
+		"/downloads/return-observation.zip",
+		"2.6",
+		"314f914f93bb222364f7fd8d88a315561039ae7ee9f273cc78ddcd77a7d3a25f",
+	],
+	[
+		"Schedule & display",
+		"Python · supply fonts for display rendering",
+		"/products/offline-agenda/downloads/agenda-offline.zip",
+		"12.0",
+		"3e4edfaf806bf1c7cab6d6938af6df2b8db286307403e40ac658160e05bb3683",
+	],
+	[
+		"Subtitle studio",
+		"Browser",
+		"/offline-kits/Subtitle-Kit-1.0-web.zip",
+		"7.8",
+		"80fcbfd27ae31472384820289704c4f9a55203f09cd3fb749402dd9dab64c7ec",
+	],
+	[
+		"Thermal queue",
+		"Python 3.12+ · NumPy & SciPy for scans",
+		"/offline-kits/thermal-queue.zip",
+		"36.8",
+		"322c2c9bbb2f83e7dbfe4cf97d354be48f00bb501643928590b2eab2369f27a1",
+	],
+	[
+		"Video size budget",
+		"Python 3.10+ · FFmpeg & ffprobe for encoding",
+		"/products/sizebudget/sizebudget.zip",
+		"9.1",
+		"64e9f2be44b25da06b257aac3716a4e92c2c5465d3ef057b0a89f4bf89756529",
+	],
+];
 const tools = [
 	[
 		"Scope lab",
@@ -99,7 +299,7 @@ const tools = [
 		<h2 class="mt-2 text-3xl font-bold">Tools</h2>
 		<p class="mt-2 text-sm text-[var(--content-meta)]">Try the built-in examples first. Use anonymized files and save your work before leaving a tool.</p>
 		<p class="mt-3 font-bold"><a href="#labs">Browse more labs ↓</a> · <a href="/games/" data-no-swup>Games &amp; simulations →</a></p>
-	</header>
+	<p class="mt-3 font-bold"><a href="#workshops">More workspaces ↓</a> · <a href="#downloads">Offline kits ↓</a></p></header>
 	<nav class="grid gap-4 sm:grid-cols-2" aria-label="Tools">
 		{tools.map(([name, href, summary]) => (
 			<a href={href} data-no-swup class="card-base p-6 hover:text-[var(--primary)] focus-visible:outline-2">
@@ -117,4 +317,20 @@ const tools = [
 			))}
 		</nav>
 	</section>
+<section class="card-base mt-5 p-5 sm:p-7" id="workshops" data-pagefind-body>
+<h2 class="text-2xl font-bold">More workspaces</h2>
+<p class="mt-2 mb-4">Use sample data or anonymous inputs. Simulations are for practice, not equipment certification.</p>
+{workshops.map(group=><div class="mb-5"><h3 class="font-bold mb-2">{group.label}</h3>
+<nav aria-label={group.label} class="grid gap-2 sm:grid-cols-2">
+{group.links.map(([name,href])=><a class="rounded-lg border border-[var(--line-divider)] p-3 font-semibold hover:text-[var(--primary)]" href={href} data-no-swup>{name} →</a>)}
+</nav></div>)}
+</section>
+<section class="card-base mt-5 p-5 sm:p-7" id="downloads" data-pagefind-body>
+<h2 class="text-2xl font-bold">Offline kits</h2>
+<p class="my-3">Extract the complete ZIP into a new folder and read its README before running an example. Runtimes are not bundled. Compare the SHA-256 with your download.</p>
+<ul class="grid gap-3 sm:grid-cols-2">{downloads.map(([name,needs,href,size,digest])=><li class="min-w-0 rounded-lg p-3 border border-[var(--line-divider)]">
+<a href={href} download data-no-swup class="font-bold text-[var(--primary)]">{name} ↓</a><small class="block mt-1">ZIP · {size} KiB · {needs}</small>
+<details class="mt-2 text-sm"><summary class="cursor-pointer">SHA-256</summary><code class="block break-all text-xs mt-2">{digest}</code></details>
+</li>)}</ul>
+</section>
 </MainGridLayout>

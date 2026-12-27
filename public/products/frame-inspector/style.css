@@ -122,3 +122,29 @@ footer{padding:16px 0 34px}
 #jointForm input{width:100%}
 #jointForm label{min-width:6.2rem;flex:1 1 7rem}
 @media print{#jgpu{max-height:none;overflow:visible}}
+
+#reviewLab{--violet:#8754ba;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+@media(prefers-color-scheme:dark){#reviewLab{--violet:#cdabff}}
+#reviewLab .line,#reviewLab .tools{margin:8px 0}
+#reviewLab .remember{flex-direction:row;align-items:center;gap:8px;cursor:pointer}
+#rremember{width:18px;height:18px;min-height:18px;accent-color:var(--accent)}
+#rerror:not(:empty){color:var(--warn);padding:8px 0}
+#rplot{display:block;width:100%;height:334px;touch-action:none;cursor:crosshair;background:var(--shade);border-radius:5px}
+#rplot text{font:12px Consolas,monospace;fill:var(--sub)}
+#rtools #rpickA[aria-pressed=true]{background:var(--warn)}
+#rpeak{flex:1;min-width:170px;max-width:420px}
+#rimport a{padding:10px 4px}
+#rread{padding:8px;background:var(--shade)}
+#rcursor{min-width:50px;accent-color:var(--warn);padding:0;flex:1}
+#rflags{color:var(--warn)}
+#reviewLab .rgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;padding:18px 0}
+#reviewLab .rgrid>div{min-width:0}
+#reviewLab .rgrid h3{margin:6px 0}
+#reviewLab .rgrid .line{margin:0 0 8px}
+#revents{max-height:440px;overflow:auto}
+#revents button{display:block;width:100%;padding:10px 4px;border:none;border-radius:0;border-bottom:1px solid var(--edge);text-align:left;overflow-wrap:anywhere}
+#revents small{display:block}
+#revents button:hover{background:var(--shade)}
+#rwhere,#rflags{padding-top:8px}
+@media(max-width:800px){#reviewLab .rgrid{display:block}#reviewLab .rgrid .line{margin-top:20px}#reviewLab .line .tools>*{flex:1}#reviewBounds{grid-template-columns:1fr 1fr}#rtools{display:grid;grid-template-columns:1fr 1fr 1fr}#rpeak{grid-column:span 2;min-width:0}#rplot{height:300px}#rplot text{font-size:11px}#rscores th:first-child{width:38%}#reviewLab .range{flex-basis:100%}#rplay,#rworst{flex:1}#rtools button{padding:5px 2px}#rstorage{display:block}}
+@media print{#reviewLab #revents{max-height:none;overflow:visible}#reviewLab #revents button{display:block}#reviewLab .rgrid{display:block}}

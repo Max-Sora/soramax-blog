@@ -26,6 +26,29 @@ declare global {
 	}
 }
 
+// Accessing the storage property itself can throw, even in a typeof check.
+export function readPreference(key: string): string | null {
+	if (typeof window === "undefined") return null;
+	try {
+		return window.localStorage.getItem(key);
+	} catch {
+		return null;
+	}
+}
+
+export function writePreference(key: string, value: string | null): void {
+	if (typeof window === "undefined") return;
+	try {
+		const storage = window.localStorage;
+		// Never replace an unreadable preference with its fallback.
+		if (storage.getItem(key) === value) return;
+		if (value === null) storage.removeItem(key);
+		else storage.setItem(key, value);
+	} catch {
+		// Blocked or full: the document can still apply the in-memory setting.
+	}
+}
+
 export function getDefaultHue(): number {
 	const fallback = "250";
 	// 检查是否在浏览器环境中
@@ -61,11 +84,7 @@ export function resolveTheme(theme: LIGHT_DARK_MODE): LIGHT_DARK_MODE {
 }
 
 export function getHue(): number {
-	// 先检查全局对象
-	if (typeof window === "undefined" || !window.localStorage) {
-		return getDefaultHue();
-	}
-	const stored = localStorage.getItem("hue");
+	const stored = readPreference("hue");
 	return stored ? Number.parseInt(stored, 10) : getDefaultHue();
 }
 
@@ -73,12 +92,11 @@ export function setHue(hue: number): void {
 	// 先检查是否在浏览器环境
 	if (
 		typeof window === "undefined" ||
-		!window.localStorage ||
 		typeof document === "undefined"
 	) {
 		return;
 	}
-	localStorage.setItem("hue", String(hue));
+	writePreference("hue", String(hue));
 	const r = document.querySelector(":root") as HTMLElement;
 	if (!r) {
 		return;
@@ -154,18 +172,13 @@ let systemThemeListener:
 
 export function setTheme(theme: LIGHT_DARK_MODE): void {
 	// 检查是否在浏览器环境中
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.setItem !== "function"
-	) {
-		return;
-	}
+	if (typeof window === "undefined") return;
 
 	// 先应用主题
 	applyThemeToDocument(theme);
 
 	// 保存到localStorage
-	localStorage.setItem("theme", theme);
+	writePreference("theme", theme);
 
 	// 如果切换到 system 模式，需要监听系统主题变化
 	if (theme === SYSTEM_MODE) {
@@ -247,26 +260,14 @@ function cleanupSystemThemeListener() {
 }
 
 export function getStoredTheme(): LIGHT_DARK_MODE {
-	// 检查是否在浏览器环境中
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
-		return getDefaultTheme();
-	}
 	return (
-		(localStorage.getItem("theme") as LIGHT_DARK_MODE) || getDefaultTheme()
+		(readPreference("theme") as LIGHT_DARK_MODE) || getDefaultTheme()
 	);
 }
 
 // 初始化主题监听器（用于页面加载后）
 export function initThemeListener() {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
-		return;
-	}
+	if (typeof window === "undefined") return;
 
 	const theme = getStoredTheme();
 
@@ -841,13 +842,8 @@ function adjustMainContentTransparency(enable: boolean) {
 
 export function setWallpaperMode(mode: WALLPAPER_MODE): void {
 	// 检查是否在浏览器环境中
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.setItem !== "function"
-	) {
-		return;
-	}
-	localStorage.setItem("wallpaperMode", mode);
+	if (typeof window === "undefined") return;
+	writePreference("wallpaperMode", mode);
 	applyWallpaperModeToDocument(mode);
 	if (typeof window !== "undefined") {
 		window.dispatchEvent(
@@ -866,22 +862,14 @@ export function initWallpaperMode(): void {
 }
 
 export function getStoredWallpaperMode(): WALLPAPER_MODE {
-	// 检查是否在浏览器环境中
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
-		return backgroundWallpaper.mode;
-	}
 
 	const isSwitchable = backgroundWallpaper.switchable ?? true;
 	if (!isSwitchable) {
-		localStorage.removeItem("wallpaperMode");
 		return backgroundWallpaper.mode;
 	}
 
 	return (
-		(localStorage.getItem("wallpaperMode") as WALLPAPER_MODE) ||
+		(readPreference("wallpaperMode") as WALLPAPER_MODE) ||
 		backgroundWallpaper.mode
 	);
 }
@@ -904,13 +892,7 @@ export function getDefaultOverlayCardOpacity(): number {
 }
 
 export function getStoredOverlayOpacity(): number {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
-		return getDefaultOverlayOpacity();
-	}
-	const stored = localStorage.getItem("overlayOpacity");
+	const stored = readPreference("overlayOpacity");
 	if (stored === null) {
 		return getDefaultOverlayOpacity();
 	}
@@ -922,13 +904,7 @@ export function getStoredOverlayOpacity(): number {
 }
 
 export function getStoredOverlayBlur(): number {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
-		return getDefaultOverlayBlur();
-	}
-	const stored = localStorage.getItem("overlayBlur");
+	const stored = readPreference("overlayBlur");
 	if (stored === null) {
 		return getDefaultOverlayBlur();
 	}
@@ -940,13 +916,7 @@ export function getStoredOverlayBlur(): number {
 }
 
 export function getStoredOverlayCardOpacity(): number {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
-		return getDefaultOverlayCardOpacity();
-	}
-	const stored = localStorage.getItem("overlayCardOpacity");
+	const stored = readPreference("overlayCardOpacity");
 	if (stored === null) {
 		return getDefaultOverlayCardOpacity();
 	}
@@ -995,34 +965,19 @@ export function applyOverlayCardOpacityToDocument(cardOpacity: number): void {
 
 export function setOverlayOpacity(opacity: number): void {
 	const safeOpacity = clampNumber(opacity, 0, 1);
-	if (
-		typeof localStorage !== "undefined" &&
-		typeof localStorage.setItem === "function"
-	) {
-		localStorage.setItem("overlayOpacity", String(safeOpacity));
-	}
+	writePreference("overlayOpacity", String(safeOpacity));
 	applyOverlayOpacityToDocument(safeOpacity);
 }
 
 export function setOverlayBlur(blur: number): void {
 	const safeBlur = clampNumber(blur, 0, 20);
-	if (
-		typeof localStorage !== "undefined" &&
-		typeof localStorage.setItem === "function"
-	) {
-		localStorage.setItem("overlayBlur", String(safeBlur));
-	}
+	writePreference("overlayBlur", String(safeBlur));
 	applyOverlayBlurToDocument(safeBlur);
 }
 
 export function setOverlayCardOpacity(cardOpacity: number): void {
 	const safeCardOpacity = clampNumber(cardOpacity, 0, 1);
-	if (
-		typeof localStorage !== "undefined" &&
-		typeof localStorage.setItem === "function"
-	) {
-		localStorage.setItem("overlayCardOpacity", String(safeCardOpacity));
-	}
+	writePreference("overlayCardOpacity", String(safeCardOpacity));
 	applyOverlayCardOpacityToDocument(safeCardOpacity);
 }
 
@@ -1047,13 +1002,7 @@ export function getDefaultWavesEnabled(): boolean {
 }
 
 export function getStoredWavesEnabled(): boolean {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
-		return getDefaultWavesEnabled();
-	}
-	const stored = localStorage.getItem("wavesEnabled");
+	const stored = readPreference("wavesEnabled");
 	if (stored === null) {
 		return getDefaultWavesEnabled();
 	}
@@ -1061,13 +1010,8 @@ export function getStoredWavesEnabled(): boolean {
 }
 
 export function setWavesEnabled(enabled: boolean): void {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.setItem !== "function"
-	) {
-		return;
-	}
-	localStorage.setItem("wavesEnabled", String(enabled));
+	if (typeof window === "undefined") return;
+	writePreference("wavesEnabled", String(enabled));
 	applyWavesEnabledToDocument(enabled);
 }
 
@@ -1104,13 +1048,7 @@ export function getDefaultGradientEnabled(): boolean {
 }
 
 export function getStoredGradientEnabled(): boolean {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
-		return getDefaultGradientEnabled();
-	}
-	const stored = localStorage.getItem("gradientEnabled");
+	const stored = readPreference("gradientEnabled");
 	if (stored === null) {
 		return getDefaultGradientEnabled();
 	}
@@ -1118,13 +1056,8 @@ export function getStoredGradientEnabled(): boolean {
 }
 
 export function setGradientEnabled(enabled: boolean): void {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.setItem !== "function"
-	) {
-		return;
-	}
-	localStorage.setItem("gradientEnabled", String(enabled));
+	if (typeof window === "undefined") return;
+	writePreference("gradientEnabled", String(enabled));
 	applyGradientEnabledToDocument(enabled);
 }
 
@@ -1154,10 +1087,7 @@ export function getDefaultSakuraEnabled(): boolean {
 }
 
 export function getStoredSakuraEnabled(): boolean {
-	if (typeof localStorage === "undefined") {
-		return getDefaultSakuraEnabled();
-	}
-	const stored = localStorage.getItem("sakuraEnabled");
+	const stored = readPreference("sakuraEnabled");
 	if (stored === null) {
 		return getDefaultSakuraEnabled();
 	}
@@ -1165,13 +1095,8 @@ export function getStoredSakuraEnabled(): boolean {
 }
 
 export function setSakuraEnabled(enabled: boolean): void {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.setItem !== "function"
-	) {
-		return;
-	}
-	localStorage.setItem("sakuraEnabled", String(enabled));
+	if (typeof window === "undefined") return;
+	writePreference("sakuraEnabled", String(enabled));
 	document.documentElement.setAttribute("data-sakura-enabled", String(enabled));
 	// 实时切换樱花特效
 	window.dispatchEvent(
@@ -1189,13 +1114,7 @@ export function getDefaultBannerCarouselEnabled(): boolean {
 }
 
 export function getStoredBannerTitleEnabled(): boolean {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
-		return getDefaultBannerTitleEnabled();
-	}
-	const stored = localStorage.getItem("bannerTitleEnabled");
+	const stored = readPreference("bannerTitleEnabled");
 	if (stored === null) {
 		return getDefaultBannerTitleEnabled();
 	}
@@ -1208,13 +1127,8 @@ export function getStoredBannerCarouselEnabled(): boolean {
 	if (!isSwitchable) {
 		return getDefaultBannerCarouselEnabled();
 	}
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
-		return getDefaultBannerCarouselEnabled();
-	}
-	const stored = localStorage.getItem("bannerCarouselEnabled");
+
+	const stored = readPreference("bannerCarouselEnabled");
 	if (stored === null) {
 		return getDefaultBannerCarouselEnabled();
 	}
@@ -1222,13 +1136,8 @@ export function getStoredBannerCarouselEnabled(): boolean {
 }
 
 export function setBannerTitleEnabled(enabled: boolean): void {
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.setItem !== "function"
-	) {
-		return;
-	}
-	localStorage.setItem("bannerTitleEnabled", String(enabled));
+	if (typeof window === "undefined") return;
+	writePreference("bannerTitleEnabled", String(enabled));
 	applyBannerTitleEnabledToDocument(enabled);
 }
 
@@ -1236,12 +1145,8 @@ export function setBannerCarouselEnabled(enabled: boolean): void {
 	const safeEnabled = !!enabled;
 	const isSwitchable =
 		backgroundWallpaper.common?.carousel?.switchable ?? false;
-	if (
-		isSwitchable &&
-		typeof localStorage !== "undefined" &&
-		typeof localStorage.setItem === "function"
-	) {
-		localStorage.setItem("bannerCarouselEnabled", String(safeEnabled));
+	if (isSwitchable) {
+		writePreference("bannerCarouselEnabled", String(safeEnabled));
 	}
 	applyBannerCarouselEnabledToDocument(safeEnabled);
 	if (typeof window !== "undefined") {

@@ -1,0 +1,37 @@
+---
+import shot from "@/assets/simulator-cards/sp.png";
+
+// Only published builds with a verified return path belong here.
+const silver = {
+	version: "V6.1",
+	published: "2026-12-30",
+	research: "https://sp.soramax.xyz/research/v61/r0.html?opening=0",
+	ranking: "https://sp.soramax.xyz/?opening=0",
+};
+---
+<section id="simulators" class="card-base mb-4" lang="zh-CN" aria-labelledby="silver-title" data-pagefind-body>
+	<img src={shot.src} width={shot.width} height={shot.height} alt="白银之城配队研究：第 626 行在第 540 刻首次出现伤害差异" decoding="async" />
+	<div class="copy">
+		<small>配队研究 · {silver.version} &nbsp; / &nbsp; <time datetime={silver.published}>{silver.published}</time></small>
+		<h2 id="silver-title">白银之城</h2>
+		<p>对比 680 组配队，逐击查看伤害从哪一刻开始不同。研究结果独立于正式榜。</p>
+		<nav aria-label="白银之城">
+			<a data-sim="sp" data-no-swup href={silver.research} referrerpolicy="no-referrer">打开研究版 <span aria-hidden="true">↗</span></a>
+			<a data-no-swup href={silver.ranking} referrerpolicy="no-referrer">查看正式榜</a>
+		</nav>
+	</div>
+</section>
+<style>
+	#simulators { display:flex; flex-wrap:wrap; align-items:center; gap:1.25rem; padding:clamp(1rem,2vw,1.5rem); scroll-margin-top:6rem }
+	img { flex: 1 1 17rem; min-width:0; width:100%; height:auto; border-radius:.65rem }
+	.copy { flex: 1 1 16rem; min-width:0 }
+	small { color:var(--content-meta); font-weight:600; font-size:.8rem; font-variant-numeric:tabular-nums }
+	h2 { margin:.25rem 0 .45rem; font-size:1.55rem; font-weight:750 }
+	p { color:var(--content-meta); font-size:.9rem; line-height:1.75 }
+	nav { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1.1rem; margin-top:1rem }
+	a { display:inline-flex; min-height:44px; align-items:center; font-size:.9rem; font-weight:650; gap:.6rem }
+	a[data-sim] { background:#15384a; border-radius:.55rem; color:#fff; padding:.6rem 1rem }
+	:global(.dark) a[data-sim] { background:#a2e7ee; color:#122432 }
+	a:hover { text-decoration:underline; text-underline-offset:4px }
+	a:focus-visible { outline:2px solid var(--primary); outline-offset:4px }
+</style>

@@ -116,15 +116,28 @@ const managerConfigStr = JSON.stringify({
     var loadVersion = 0; // incremented on each loadTrack to discard stale play() results
     var handledFailureVersion = -1;
     var consecutiveFailures = 0;
-    var savedIndex = parseInt(localStorage.getItem('music-player-index') || '0', 10);
+    function readPlayerPref(key) {
+        try { return window.localStorage.getItem(key); }
+        catch { return null; }
+    }
+    function savePlayerPref(key, value) {
+        try {
+            var storage = window.localStorage;
+            if (storage.getItem(key) !== value) storage.setItem(key, value);
+        } catch {
+            // Player controls still work for this page without persistence.
+        }
+    }
+    var savedVolume = readPlayerPref('music-player-volume');
+    var savedIndex = parseInt(readPlayerPref('music-player-index') || '0', 10);
     if (isNaN(savedIndex) || savedIndex < 0) savedIndex = 0;
     var state = {
         playlist: [],
         currentIndex: savedIndex,
         isPlaying: false,
         playMode: 0, // 0: list, 1: one, 2: random
-        volume: localStorage.getItem('music-player-volume') !== null
-            ? parseFloat(localStorage.getItem('music-player-volume'))
+        volume: savedVolume !== null
+            ? parseFloat(savedVolume)
             : (config.volume || 0.7),
         isMuted: false,
         lyrics: [],
@@ -292,7 +305,7 @@ const managerConfigStr = JSON.stringify({
     function loadTrack(index, autoPlay) {
         if (index < 0 || index >= state.playlist.length) return;
         state.currentIndex = index;
-        localStorage.setItem('music-player-index', index.toString());
+        savePlayerPref('music-player-index', index.toString());
         var track = state.playlist[index];
         var ver = ++loadVersion;
 
@@ -394,7 +407,7 @@ const managerConfigStr = JSON.stringify({
         state.isMuted = false;
         audio.volume = val;
         audio.muted = false;
-        localStorage.setItem('music-player-volume', val.toString());
+        savePlayerPref('music-player-volume', val.toString());
         emit('fm:volume', { volume: val, isMuted: false });
     }
 

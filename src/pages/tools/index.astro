@@ -1,4 +1,5 @@
 ---
+import SimulatorShelf from "@/components/tools/SimulatorShelf.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 
 const labs = [
@@ -300,6 +301,7 @@ const tools = [
 		<p class="mt-2 text-sm text-[var(--content-meta)]">Try the built-in examples first. Use anonymized files and save your work before leaving a tool.</p>
 		<p class="mt-3 font-bold"><a href="#labs">Browse more labs ↓</a> · <a href="/games/" data-no-swup>Games &amp; simulations →</a></p>
 	<p class="mt-3 font-bold"><a href="#workshops">More workspaces ↓</a> · <a href="#downloads">Offline kits ↓</a></p></header>
+	<SimulatorShelf />
 	<nav class="grid gap-4 sm:grid-cols-2" aria-label="Tools">
 		{tools.map(([name, href, summary]) => (
 			<a href={href} data-no-swup class="card-base p-6 hover:text-[var(--primary)] focus-visible:outline-2">

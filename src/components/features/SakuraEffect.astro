@@ -347,7 +347,12 @@ const config = sakuraConfig;
 			const setupSakura = () => {
 				if (window.sakuraInitialized) return;
 				// 检查用户是否在设置中关闭了樱花特效
-				var storedEnabled = localStorage.getItem("sakuraEnabled");
+				var storedEnabled = null;
+				try {
+					storedEnabled = window.localStorage.getItem("sakuraEnabled");
+				} catch {
+					// Use sakuraConfig.enable when preferences cannot be read.
+				}
 				var isEnabled = storedEnabled !== null ? storedEnabled === "true" : sakuraConfig.enable;
 				// 创建管理器并根据用户偏好决定是否启动
 				var cfg = Object.assign({}, sakuraConfig, { enable: isEnabled });
